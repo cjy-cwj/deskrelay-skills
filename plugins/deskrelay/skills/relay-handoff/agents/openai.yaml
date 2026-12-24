@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeskRelay · 任务交接"
+  short_description: "把长对话整理成可直接交给下一个 AI 的短交接单，标明已验证内容和下一步"
+  default_prompt: "用 $relay-handoff 把当前任务整理成可复制的交接单，保留限制和下一步，去掉隐私信息。"

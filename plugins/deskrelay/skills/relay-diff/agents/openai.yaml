@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeskRelay · 表格对比"
+  short_description: "按唯一编号对比两版 CSV 或 TSV，列出新增、删除与逐格改动"
+  default_prompt: "用 $relay-diff 按订单号对比两份导出表，生成可以筛选的离线差异报告。"

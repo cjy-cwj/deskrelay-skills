@@ -1,0 +1,12 @@
+{
+  "name": "dsh-deskrelay",
+  "version": "0.1.0",
+  "description": "DeskRelay · 任务交接、表格对比、离线排版",
+  "license": "MIT",
+  "author": "DeskRelay contributors",
+  "homepage": "https://cjy-cwj.github.io/deskrelay-skills/",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": ["index.mjs", "cordis.patch.yml", "skills", "assets", "LICENSE"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

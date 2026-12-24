@@ -1,0 +1,84 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { archive } from './zip.mjs';
+
+const root = new URL('../', import.meta.url);
+const repo = 'https://github.com/cjy-cwj/deskrelay-skills';
+const home = 'https://cjy-cwj.github.io/deskrelay-skills/';
+const plugin = 'plugins/deskrelay/';
+const folder = plugin + 'skills/';
+const read = async name => (await readFile(new URL(name, root), 'utf8')).replaceAll('\r\n', '\n');
+export const version = JSON.parse(await read('package.json')).version;
+const common = ['SKILL.md', 'agents/openai.yaml', 'scripts/run.mjs'];
+const skills = {
+  'relay-diff': [...common, 'assets/before.csv', 'assets/after.csv', 'scripts/diff.mjs', 'scripts/report.mjs'],
+  'relay-handoff': [...common, 'assets/example.json', 'scripts/handoff.mjs'],
+  'relay-page': [...common, 'assets/example.md', 'scripts/page.mjs']
+};
+const plugins = ['.codex-plugin/plugin.json', '.antigravity-plugin/plugin.json', 'assets/mark.svg', 'package.json', 'cordis.patch.yml', 'index.mjs', 'LICENSE'];
+const files = ['LICENSE', 'README.md', 'README.en.md', 'CONTRIBUTING.md', '.agents/plugins/marketplace.json', ...plugins.map(f => plugin + f)];
+
+async function client() {
+  const notes = JSON.parse(await read(folder + 'relay-handoff/assets/example.json'));
+  const before = await read(folder + 'relay-diff/assets/before.csv');
+  const after = await read(folder + 'relay-diff/assets/after.csv');
+  const markdown = await read(folder + 'relay-page/assets/example.md');
+  const data = JSON.stringify({ before, after, notes, markdown }).replaceAll('<', '\\u003c');
+  const parts = ["(() => {\n'use strict';", 'const demo = ' + data + ';'];
+  for (const file of ['relay-diff/scripts/diff.mjs', 'relay-diff/scripts/report.mjs', 'relay-handoff/scripts/handoff.mjs', 'relay-page/scripts/page.mjs']) {
+    const body = (await read(folder + file)).replace(/^export (?=function |const )/gmu, '');
+    if (/^(?:export|import)\s/mu.test(body)) throw Error('Unsupported browser module ' + file);
+    parts.push('// ' + file + '\n' + body);
+  }
+  parts.push(await read('site/client.mjs'), '})();');
+  const script = parts.join('\n');
+  if (/<\/script/iu.test(script)) throw Error('Invalid script terminator.');
+  return script;
+}
+
+export async function html(offline = false) {
+  const variables = {
+    STYLE: await read('site/style.css'), SCRIPT: await client(), VERSION: version,
+    ICON: Buffer.from(await read(plugin + 'assets/mark.svg')).toString('base64'),
+    REPO: repo, DOWNLOAD: offline ? home : './'
+  };
+  return (await read('site/index.html')).replace(/@@([A-Z]+)@@/gu, (_, key) => {
+    if (!Object.hasOwn(variables, key)) throw Error('Unknown variable ' + key);
+    return variables[key];
+  });
+}
+
+export async function release() {
+  const site = new Map([['.nojekyll', ''], ['index.html', await html()], ['LICENSE', await read('LICENSE')]]);
+  site.set('preview.png', await readFile(new URL('site/preview.png', root)));
+  const full = new Map([['deskrelay-skills/DeskRelay.html', await html(true)]]);
+  for (const file of files) full.set('deskrelay-skills/' + file, await read(file));
+  for (const [id, own] of Object.entries(skills)) {
+    const single = new Map([[id + '/LICENSE', await read('LICENSE')]]);
+    for (const name of own) {
+      const file = id + '/' + name;
+      const content = await read(folder + file);
+      single.set(file, content);
+      full.set('deskrelay-skills/' + folder + file, content);
+    }
+    site.set(id + '-' + version + '.zip', archive(single));
+  }
+  site.set('DeskRelay-' + version + '.zip', archive(full));
+  const sums = [];
+  for (const [key, content] of site) {
+    if (key.endsWith('.zip')) sums.push(createHash('sha256').update(content).digest('hex') + '  ' + key);
+  }
+  site.set('SHA256SUMS.txt', sums.sort().join('\n') + '\n');
+  return site;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const target = new URL('dist/', root);
+  await mkdir(target, { recursive: true });
+  const outputs = process.argv.includes('--preview') ? new Map([['index.html', await html()]]) : await release();
+  for (const [file, data] of outputs) {
+    await writeFile(new URL(file, target), data);
+    console.log(file, Buffer.byteLength(data));
+  }
+}
