@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'">
+  <title>DeskRelay · 任务交接、表格对比和 Markdown 离线排版</title>
+  <meta name="description" content="免费试用三个开源 Skill。整理跨对话交接单，按编号对比 CSV / TSV，把 Markdown 排成可打印的离线网页。支持 Codex、DeepSeek Harness 和 Antigravity。">
+  <meta property="og:title" content="DeskRelay · 三个能直接试用的 AI Skill">
+  <meta property="og:description" content="交接任务、对比表格、排版笔记。浏览器本地运行，可下载 Codex 与 DeepSeek Harness 插件。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cjy-cwj.github.io/deskrelay-skills/">
+  <meta property="og:image" content="https://cjy-cwj.github.io/deskrelay-skills/preview.png">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgNjQgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVza1JlbGF5Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzU3NDViZCIvPgogIDxwYXRoIGQ9Ik0xNCAxNWgxNmExNyAxNyAwIDEgMSAwIDM0aC03di04aDdhOSA5IDAgMSAwIDAtMThIMTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTEwIDMyaDE4bS01LTUgNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdmODliIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
+  <style>:root{color-scheme:light;--paper:#f6f6f9;--ink:#212131;--dim:#636377;--line:#e3e3eb;--accent:#5745bd;--tint:#f0edff;--rule:#d9d9e4;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-family:Inter,ui-sans-serif,system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-size:15px;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body,h1,h2,h3,p,pre,fieldset{margin:0}body{line-height:1.6}
+[hidden]{display:none!important}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button,select,textarea,input{font:inherit;color:inherit}button,select,input[type=checkbox]{cursor:pointer}button{border:0;background:none;padding:0}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #9386eb;outline-offset:3px}
+svg{display:inline-block;vertical-align:middle;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprites{position:absolute;width:0;height:0}code,pre{font-family:var(--mono);overflow-wrap:anywhere}::selection{background:#e4ddff;color:#272145}
+.wrap{width:min(1160px,100% - 80px);margin-inline:auto}.sitehead{border-bottom:1px solid var(--line);background:#fff}
+.headrow,.headrow nav,.logo,.btn,.plain,.source,.bar,.line,.filebar,.intro,.local,.tools,.tools a,.filters,.prompt,.methods,.footnote,footer,.cmd,.packlinks a{display:flex;align-items:center}
+.headrow{height:72px;gap:10px}.headrow nav{margin-left:auto;gap:26px}.logo{gap:10px;font-size:22px;font-weight:780;letter-spacing:-.04em;color:var(--ink)}
+.version{font:12px var(--mono);color:var(--dim);padding:3px 6px;background:var(--paper);border-radius:5px}.headrow nav>a:not(.btn){color:#46465c;font-weight:580;font-size:14px}.source{gap:3px}.source svg{width:14px}
+.btn,.plain{justify-content:center;gap:6px;white-space:nowrap;font-weight:580;font-size:14px;text-decoration:none}
+.btn{padding:10px 18px;line-height:1.35;border-radius:9px}.primary{background:var(--accent);color:#fff;box-shadow:inset 0 0 0 1px #1f0b6d1a}.primary:hover{background:#44329e}.btn:hover,.logo:hover{text-decoration:none}
+.plain{font-size:13px;color:var(--accent);min-height:32px}.plain:hover{color:#37247f;text-decoration:underline;text-underline-offset:4px}.plain svg{width:15px;height:15px}button:disabled{cursor:default;opacity:.48;text-decoration:none}
+.intro{align-items:end;justify-content:space-between;gap:16px;padding:47px 0 28px}
+h1{font-size:clamp(32px,3.3vw,47px);font-weight:760;line-height:1.25;letter-spacing:-.045em;text-wrap:balance}
+em{font-style:normal;color:var(--accent)}.intro p,#install>p{color:var(--dim);font-size:16px;margin-top:10px}.local{gap:6px;color:#43645a;font-size:13px;white-space:nowrap;padding:0 0 3px}.local svg{width:16px}
+.tools{gap:22px}.tools a{gap:8px;font-size:16px;font-weight:620;color:var(--dim);padding:12px 6px 14px;position:relative}
+.tools a:hover,.tools a[aria-current]{color:var(--accent);text-decoration:none}.tools a[aria-current]:after{content:"";position:absolute;bottom:-1px;left:2px;right:2px;height:3px;border-radius:4px;background:currentColor}
+.workbench{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0, 1.2fr);align-items:stretch;border:1px solid var(--rule);border-radius:0 16px 16px 16px;background:white;box-shadow:0 7px 26px #28294705,0 2px 5px #21213805}
+.workbench>section{min-width:0}.edit{border-right:1px solid var(--line)}.form{padding:19px 24px 22px;min-width:0}
+.bar{gap:15px;min-height:67px;padding:13px 24px;border-bottom:1px solid var(--line)}.bar h2{font-weight:670;font-size:17px;letter-spacing:-.02em}
+.edit .bar h2,.view .bar #badge{margin-right:auto}.edit #empty{color:var(--dim)}.bar .btn{font-size:13px;padding:9px 14px}
+#badge{font-size:12px;color:var(--dim)}.bar svg{width:16px}.line{gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.line label,.filebar label,legend,.field label{font-weight:640;color:#353548;font-size:14px}.muted,.help,legend span{color:var(--dim);font-size:13px;font-weight:400}
+.muted,.styles button,#to-page{margin-left:auto}select,#find{background:#fff;border:1px solid var(--rule);font-size:13px;border-radius:7px;padding:5px 10px;min-height:33px}
+.drop{border:1px solid var(--rule);border-radius:10px;margin-top:14px;overflow:hidden}.drop:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #5745bd11}
+.filebar{padding:5px 13px;gap:10px;border-bottom:1px solid var(--line);background:#fafafd;font-size:12px;color:var(--dim)}.filebar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.filebar button,.filebar label{flex:none}
+textarea{width:100%;resize:vertical;display:block;border:1px solid var(--rule);background:#fff;border-radius:9px;padding:11px 13px;font:14px/1.65 var(--mono);color:#313145;tab-size:4}
+.drop textarea{border:0;border-radius:0;outline:0;white-space:pre;min-height:114px}.styles{margin-bottom:12px}
+fieldset{min-width:0;border:none;padding:0;margin:16px 0 10px}legend{padding:0 0 7px}legend span{margin-left:6px;font-size:12px}#keys{display:flex;gap:7px;flex-wrap:wrap;max-height:130px;overflow:auto;padding:2px}
+#keys label{display:flex;gap:6px;align-items:center;line-height:1.35;font-size:13px;padding:6px 9px;border:1px solid var(--rule);border-radius:7px;cursor:pointer;overflow-wrap:anywhere}
+#keys label:has(input:checked){color:var(--accent);border-color:#c5bdf1;background:var(--tint)}input[type=checkbox]{accent-color:var(--accent);margin:0;min-width:14px;height:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.added{--hi:#147554;--lo:#ecf8f2}.removed{--hi:#b23e30;--lo:#fff0ed}.changed{--hi:#6146bf;--lo:#f2efff}.unchanged{--hi:#595a70;--lo:#f3f3f7}
+.stat{padding:11px 16px;background:var(--lo);color:var(--hi);border-radius:10px;font-size:13px;font-weight:570}.stat b{display:block;font-size:28px;letter-spacing:-.05em;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.filters{gap:8px;justify-content:space-between;margin:22px 0 12px}#filters{display:flex;gap:3px}
+#filters button,.methods button{white-space:nowrap;color:var(--dim);font-size:13px;padding:6px 10px;border-radius:7px;line-height:1.6}
+#filters [aria-pressed=true],.methods [aria-pressed=true]{color:var(--ink);font-weight:640;background:#eeeeF4}
+#filters button:hover,.methods button:hover{background:var(--tint);color:var(--accent)}#find{min-width:0;max-width:158px;width:36%}
+#changes{max-height:375px;overflow:auto}article{padding:14px 0;border-top:1px solid var(--line);font-size:14px}article h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-weight:650;font-size:14px}
+article h3 b{background:var(--lo);color:var(--hi);font-size:12px;font-weight:600;border-radius:5px;padding:2px 8px;flex:none}
+article h3 span,article p,article div{white-space:pre-wrap;overflow-wrap:anywhere}article h3 small{margin-left:auto;color:var(--dim);font-weight:400;font-size:12px}
+article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
+.detail{display:flex;flex-wrap:wrap;gap:6px 10px;margin:7px 0 0 48px}.detail span{color:var(--dim)}.detail del{color:#a44238;text-decoration-color:#c47e78}.detail ins{text-decoration:none;color:#106548;font-weight:600}
+#totals{margin-top:12px;padding-top:13px;border-top:1px solid var(--line)}#schema{margin:12px 0 0;padding:8px 10px;background:#fffae4;border-radius:7px;overflow-wrap:anywhere}.problem{margin:22px;padding:16px 18px;color:#933d30;background:#fff3ef;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+#notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:12px}
+.field{min-width:0;display:grid;gap:4px}.field textarea{font-size:14px;line-height:1.55;font-family:inherit;min-height:76px;padding:7px 10px}.field:first-child,.field:last-child,.field:nth-child(2){grid-column:1/-1}
+.check{display:flex;align-items:center;font-size:13px;gap:7px;color:var(--dim)}
+.pass-result{font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;white-space:pre-wrap;padding:0;max-height:630px;overflow:auto;margin:16px 0}
+#reader{border:1px solid var(--line);width:100%;height:490px;border-radius:9px;display:block;background:#fff}#reader-info,.styles+textarea+.help{margin-top:11px}
+.prompt{margin:16px 0 0;gap:18px;padding:14px 22px;border:1px solid #dfdaf6;border-radius:12px;background:#f0edff87;font-size:14px}
+.prompt code{font-family:inherit;flex:1;min-width:0}.prompt span{font-weight:650;color:var(--accent)}
+#install{margin:64px 0 36px}#install h2{font-size:28px;letter-spacing:-.04em}
+.methods{margin:22px 0 11px;gap:5px;flex-wrap:wrap}.methods button{padding:9px 13px;font-size:14px}
+.methods [aria-pressed=true]{background:#29283f;color:white}.guide{background:white;border:1px solid var(--line);padding:22px 24px;border-radius:14px}
+.guide code{font-size:.94em;color:#473896;background:var(--tint);border-radius:4px;padding:2px 4px}
+.packlinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:19px 0}.packlinks a{padding:15px 17px;border:1px solid var(--rule);color:var(--ink);font-weight:640;border-radius:10px;gap:14px}
+.packlinks a:hover{border-color:var(--accent);text-decoration:none;background:#fcfbff}.packlinks svg:first-child{color:var(--accent);width:24px;height:24px}
+.packlinks svg:last-child{margin-left:auto}.packlinks small{display:block;color:var(--dim);font:13px/1.65 var(--mono)}
+.cmd{margin:16px 0;border-radius:9px;padding:14px 16px;gap:15px;background:#f4f3f9;justify-content:space-between}
+.cmd pre{font-size:14px;white-space:pre-wrap;min-width:0;line-height:1.7}
+.footnote{margin-top:18px;gap:22px;flex-wrap:wrap;font-size:14px}footer{padding:24px 0 40px;border-top:1px solid var(--line);color:var(--dim);gap:20px;font-size:13px;justify-content:space-between}
+#toast{position:fixed;bottom:20px;max-width:90%;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:#222138;color:#fff;font-size:14px;box-shadow:0 3px 14px #0002;z-index:2}
+@media(max-width:1060px){.wrap{width:calc(100% - 48px)}.bar{gap:11px;padding:14px 17px}.form{padding:16px 17px}.filters{flex-wrap:wrap}.stat{padding:10px 12px}.local{font-size:12px}.workbench{grid-template-columns:1fr 1.1fr}.headrow nav{gap:19px}#notes{grid-template-columns:1fr}#badge{font-size:11px}}
+@media(max-width:865px){.wrap{width:min(700px,100% - 40px)}.workbench{grid-template-columns:minmax(0,1fr)}.edit{border-right:none;border-bottom:5px solid var(--paper)}.intro{align-items:start;flex-direction:column;gap:12px;padding:30px 0 15px}.intro p{font-size:15px}.bar{min-height:59px}.packlinks{grid-template-columns:1fr}.packlinks a{padding:10px 14px}.packlinks a span{display:flex;gap:10px;align-items:baseline}.prompt{gap:12px;flex-wrap:wrap;padding:12px 16px}.prompt code{flex-basis:100%;order:3}.prompt button{margin-left:auto}#install{margin-top:40px}footer{flex-wrap:wrap;gap:8px 14px}footer span:nth-child(2){order:3;flex-basis:100%}.pass-result{max-height:470px}#notes{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.wrap{width:calc(100% - 28px)}.sitehead .version,.headrow nav .source{display:none}.headrow{height:60px}.logo{font-size:18px;gap:6px}.logo img{width:28px;height:28px}.headrow nav{gap:13px}.headrow nav>a:not(.btn){font-size:13px}.btn{padding:9px 12px;font-size:13px}.btn svg{width:15px}.tools{justify-content:space-between;gap:3px}.tools a{font-size:14px;gap:5px;padding-inline:4px}.tools a svg{width:16px}.intro{padding-top:25px}h1{font-size:30px}.intro p,#install>p{font-size:14px}.form{padding:14px}.muted{font-size:12px}.stats{gap:6px}.stat{padding:10px;font-size:12px}.stat b{font-size:22px}.filters{margin:13px 0}.bar{padding:11px 14px;gap:10px}.bar h2{font-size:16px}.bar .btn{padding:8px 11px}#badge{font-size:0}.workbench{border-radius:0 0 12px 12px}#keys{gap:5px}#keys label{padding:6px 7px}#find{width:100%;max-width:none}#filters button{font-size:14px;padding:6px 12px}#notes{grid-template-columns:1fr}.guide{padding:16px}.cmd{flex-wrap:wrap}.methods{gap:2px}.methods button{padding:7px;font-size:13px}#install h2{font-size:25px}.footnote{gap:13px;font-size:13px}.detail,article p{padding-left:0;margin-left:2px;font-size:13px}#reader{height:430px}.prompt{gap:5px}.drop textarea{font-size:13px}.drop .filebar{gap:8px}}
+@media(max-width:365px){.headrow .btn svg,.tools svg{display:none}.headrow nav{gap:8px}.headrow{gap:4px}.headrow .btn{padding-inline:8px}.bar{gap:8px}.bar h2{font-size:14px}.version{display:none}.footnote{font-size:12px}.muted{margin-left:0}h1{font-size:27px}.stat{padding:9px 7px}.packlinks a span{display:block}.line{gap:7px}}
+</style>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v6h5M9 13h6M9 17h5"/></symbol>
+    <symbol id="i-pass" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m4 4-4 4M21 17H4l4-4m-4 4 4 4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+  </svg>
+  <header class="sitehead">
+    <div class="wrap headrow">
+      <a href="#diff" class="logo"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgNjQgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVza1JlbGF5Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzU3NDViZCIvPgogIDxwYXRoIGQ9Ik0xNCAxNWgxNmExNyAxNyAwIDEgMSAwIDM0aC03di04aDdhOSA5IDAgMSAwIDAtMThIMTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTEwIDMyaDE4bS01LTUgNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdmODliIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">DeskRelay</a>
+      <span class="version">v0.1.0</span>
+      <nav aria-label="网站导航">
+        <a href="#install">安装指南</a>
+        <a class="source" href="https://github.com/cjy-cwj/deskrelay-skills" target="_blank" rel="noopener">GitHub <svg><use href="#i-arrow"/></svg></a>
+        <a class="btn primary" href="./DeskRelay-0.1.0.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>交互试用需要启用 JavaScript。也可以下载整套插件，查看内附的安装说明。</noscript>
+    <div class="intro">
+      <div>
+        <h1 id="headline">两份表格，<em>哪里变了？</em></h1>
+        <p id="subtitle">按编号匹配两次导出，即使顺序打乱，也能找到新增、删除和改动。</p>
+      </div>
+      <div class="local"><svg><use href="#i-lock"/></svg>本页在浏览器内处理，文件不上传</div>
+    </div>
+    <nav class="tools" aria-label="选择工具">
+      <a href="#diff" data-tool="diff" aria-current="page"><svg><use href="#i-sheet"/></svg>表格对比</a>
+      <a href="#handoff" data-tool="handoff"><svg><use href="#i-pass"/></svg>任务交接</a>
+      <a href="#page" data-tool="page"><svg><use href="#i-note"/></svg>离线排版</a>
+    </nav>
+    <div class="workbench" id="workbench">
+      <section class="edit">
+        <div class="bar"><h2 id="source-title">两次导出</h2><button id="reset" class="plain"><svg><use href="#i-reset"/></svg>恢复示例</button><button id="empty" class="plain">清空</button></div>
+        <div id="edit-diff" class="form">
+          <div class="line"><label for="encoding">导入编码</label><select id="encoding"><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select><span class="muted">CSV / TSV · 每份 ≤ 8 MiB</span></div>
+          <div class="drop"><div class="filebar"><label for="before">旧表</label><span id="before-label">上午导出.csv</span><button class="plain" data-import="before"><svg><use href="#i-upload"/></svg>导入旧表</button></div>
+            <textarea id="before" rows="4" spellcheck="false" placeholder="粘贴旧表，第一行为表头"></textarea></div>
+          <div class="drop"><div class="filebar"><label for="after">新表</label><span id="after-label">晚间导出.csv</span><button class="plain" data-import="after"><svg><use href="#i-upload"/></svg>导入新表</button></div>
+            <textarea id="after" rows="4" spellcheck="false" placeholder="粘贴新表，第一行为表头"></textarea></div>
+          <fieldset><legend>匹配列 <span>可选多列组合</span></legend><div id="keys"></div></fieldset>
+          <div class="help">每个编号在一份表里只能出现一次。编号前的零和空格会保留。</div>
+        </div>
+        <div id="edit-handoff" class="form" hidden>
+          <p class="help">填写要点即可。带 * 的两项必填。请先移除私密信息。</p>
+          <div id="notes"></div>
+          <label class="check"><input id="brief" type="checkbox">精简版，省去已完成事项和验证依据</label>
+        </div>
+        <div id="edit-page" class="form" hidden>
+          <div class="line styles"><label for="theme">主题</label><select id="theme"><option value="paper">暖纸</option><option value="ink">墨紫</option><option value="sea">松绿</option></select>
+            <button class="plain" data-import="source"><svg><use href="#i-upload"/></svg>导入 Markdown</button></div>
+          <textarea id="source" rows="17" spellcheck="false" aria-label="Markdown 原文" placeholder="在这里输入 Markdown"></textarea>
+          <p class="help">支持常见标题、列表、引用、代码和简单表格。图片保留说明，原始 HTML 显示为文字。</p>
+        </div>
+        <input type="file" id="input-file" hidden>
+      </section>
+      <section class="view" aria-labelledby="result-title">
+        <div class="bar"><h2 id="result-title">对比结果</h2><span id="badge">读书会示例</span><button id="secondary" class="plain">存为 JSON</button><button id="download" class="btn primary"><svg><use href="#i-download"/></svg><span id="save-label">保存报告</span></button></div>
+        <p class="problem" role="alert" id="problem" hidden></p>
+        <div id="preview-diff" class="form">
+          <div class="stats" id="stats" aria-live="polite"></div>
+          <p id="schema" class="help" hidden></p>
+          <div class="filters"><div id="filters" aria-label="筛选差异"></div><input id="find" type="search" placeholder="查编号或内容" aria-label="查编号或内容"></div>
+          <div id="changes"></div>
+          <button class="plain" id="more" hidden>再看 30 条</button>
+          <p class="help" id="totals"></p>
+        </div>
+        <div id="preview-handoff" class="form" hidden>
+          <div class="line"><span id="note-count"></span><button class="plain" id="to-page">排成网页 →</button></div>
+          <pre class="pass-result" id="note-output"></pre>
+          <p class="help">仅遮盖部分常见敏感信息，复制或分享前请通读全文。</p>
+        </div>
+        <div id="preview-page" class="form" hidden>
+          <iframe id="reader" sandbox="" title="离线网页预览"></iframe>
+          <p id="reader-info" class="help"></p>
+        </div>
+      </section>
+    </div>
+    <div class="prompt">
+      <span>在 AI 里试</span><code id="example-prompt"></code><button class="plain" id="copy-prompt"><svg><use href="#i-copy"/></svg>复制提示词</button>
+    </div>
+    <section id="install">
+      <h2>带到你的 AI 工具里</h2>
+      <p>任选一种安装方式。插件已含全部三个 Skill，无需重复安装。脚本需要 Node.js 22 或更高版本。</p>
+      <div class="methods" aria-label="安装方式">
+        <button data-method="skills" aria-pressed="true">单个 Skill</button>
+        <button data-method="codex" aria-pressed="false">Codex 插件</button>
+        <button data-method="dsh" aria-pressed="false">DeepSeek Harness 插件</button>
+        <button data-method="agy" aria-pressed="false">Antigravity 插件</button>
+      </div>
+      <div id="guide-skills" class="guide">
+        <p>把解压后的 <code>relay-…</code> 文件夹放到项目根目录下的 <code>.agents/skills/</code>，在该项目新开对话。Codex CLI 用 <code>$</code> 选择，DeepSeek Harness 和 Antigravity 用 <code>/</code> 选择。</p>
+        <div class="packlinks">
+          <a href="./relay-diff-0.1.0.zip" download><svg><use href="#i-sheet"/></svg><span>表格对比<small>relay-diff</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-handoff-0.1.0.zip" download><svg><use href="#i-pass"/></svg><span>任务交接<small>relay-handoff</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-page-0.1.0.zip" download><svg><use href="#i-note"/></svg><span>离线排版<small>relay-page</small></span><svg><use href="#i-download"/></svg></a>
+        </div>
+        <p class="help">按官方目录规范，OpenCode 也可使用 <code>.agents/skills/</code>，Claude Code 使用 <code>.claude/skills/</code>。这两个客户端尚未实测。</p>
+      </div>
+      <div id="guide-codex" class="guide" hidden>
+        <p>下载整套并解压，在含 <code>.agents</code> 和 <code>plugins</code> 的目录执行以下两行。保留目录以便后续更新。</p>
+        <div class="cmd"><pre id="cmd-codex">codex plugin marketplace add .
+codex plugin add deskrelay@deskrelay-skills</pre><button class="plain" data-copy="cmd-codex">复制命令</button></div>
+        <p>新开会话，用 <code>/skills</code> 查看，或输入 <code>$deskrelay:relay-diff</code>。</p>
+      </div>
+      <div id="guide-dsh" class="guide" hidden>
+        <p>如已配置 DeepSeek Harness 命令行，在整套解压目录执行以下命令。将 <code>web</code> 换成你使用的配置名。插件会链接本地目录，请保留它。</p>
+        <div class="cmd"><pre id="cmd-dsh">dsh plugin --profile web add ./plugins/deskrelay --offline</pre><button class="plain" data-copy="cmd-dsh">复制命令</button></div>
+        <p>重新打开对应配置，用 <code>/relay-diff</code> 试用。桌面用户也可直接选择「单个 Skill」方式。</p>
+      </div>
+      <div id="guide-agy" class="guide" hidden>
+        <p>在整套解压目录中，第一行检查插件内容，确认来源和结果后执行第二行安装。</p>
+        <div class="cmd"><pre id="cmd-agy">agy plugin validate ./plugins/deskrelay --strict
+agy plugin install ./plugins/deskrelay</pre><button class="plain" data-copy="cmd-agy">复制命令</button></div>
+        <p>新开会话，输入 <code>/relay-diff</code> 试用。只想在一个项目里使用时，选择「单个 Skill」。</p>
+      </div>
+      <div class="footnote"><a class="btn primary" href="./DeskRelay-0.1.0.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./SHA256SUMS.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme">使用说明 ↗</a></div>
+    </section>
+  </main>
+  <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="https://github.com/cjy-cwj/deskrelay-skills/issues">反馈问题 ↗</a></footer>
+  <div id="toast" role="status" hidden></div>
+  <script>(() => {
+'use strict';
+const demo = {"before":"报名编号,场次,票种,人数\n0011,周六上午,普通,1\n0012,周六下午,双人,2\n0013,周日上午,普通,1\n","after":"报名编号,场次,票种,人数\n0012,周日上午,双人,2\n0014,周六下午,普通,1\n0011,周六上午,普通,1\n","notes":{"goal":"把四月的读书会报名表整理成一份现场签到名单。","constraints":["不公开姓名、电话或原始表格。","只交付离线文件，暂不发送给参与者。"],"decisions":"按报名编号匹配，保留编号前面的零。","done":["已对比早晚两次导出。","已定位场次发生变化的报名编号。"],"evidence":"两版各 3 条，共 4 个编号。0011 未变，0012 从周六下午改到周日上午，0013 仅见于旧表，0014 仅见于新表。","pending":["0013 没出现在新表，原因待查。","0012 改场次后是否需要保留原座位？"],"next":"核对 0012 的场次和 0013 的报名状态，确认后生成按场次分页的签到表。"},"markdown":"# 周末读书会 · 现场手册\n\n以下是四月读书会的示例流程，供签到和主持同学现场查阅。\n\n> 签到只核对报名编号。遇到场次变化，先看最新名单。\n\n## 开场前\n\n- [x] 对比早晚两份报名表\n- [ ] 核对 0012 的改场记录，查明 0013 缺失的原因\n- [ ] 按场次打印名单，贴好座位区标识\n\n## 时间安排\n\n| 环节 | 时长 | 负责人 |\n| --- | ---: | --- |\n| 自由签到 | 15 分钟 | 签到组 |\n| 小组讨论 | 35 分钟 | 领读人 |\n| 交换书签 | 10 分钟 | 全体 |\n\n## 现场问题\n\n1. 忘记编号时，请签到同学单独核对。\n2. 若名单显示旧场次，先核对**最新确认记录**。\n3. 手册可以离线打开，按 `Ctrl + P` 打印一份备用。\n\n---\n\n有疑问请联系现场协调员。\n"};
+// relay-diff/scripts/diff.mjs
+// Tabular data stays text. No formula evaluation, numeric coercion or row-order matching.
+const maxBytes = 8 * 1024 * 1024;
+function decodeTable(bytes, encoding = 'utf-8') {
+  if (bytes.byteLength > maxBytes) throw Error('文件超过 8 MiB / File exceeds 8 MiB.');
+  if (!['utf-8', 'utf-16le', 'utf-16be', 'gb18030'].includes(encoding)) throw Error('Unknown encoding.');
+  try { return new TextDecoder(encoding, { fatal: true }).decode(bytes); }
+  catch { throw Error('请检查编码或另存为 UTF-8 / Check encoding or save as UTF-8.'); }
+}
+
+function detect(text) {
+  const counts = new Map([[',', 0], ['\t', 0], [';', 0]]);
+  let quoted = false;
+  for (const ch of text) {
+    if (ch === '"') quoted = !quoted;
+    if (quoted) continue;
+    if (ch === '\n') break;
+    if (counts.has(ch)) counts.set(ch, counts.get(ch) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1])[0][0];
+}
+
+function parseTable(source, delimiter = 'auto') {
+  if (typeof source !== 'string' || source.length > maxBytes || new TextEncoder().encode(source).length > maxBytes)
+    throw Error('表过大 / Table too large.');
+  const text = source.replace(/^\uFEFF/u, '').replace(/\r\n?/gu, '\n').replace(/^\n+/u, '');
+  if (text.includes('\0')) throw Error('含空字符，请检查文件格式或编码 / NUL in input. Check file format or encoding.');
+  const sep = delimiter === 'auto' ? detect(text) : new Map([['comma', ','], ['tab', '\t'], ['semicolon', ';']]).get(delimiter);
+  if (!sep) throw Error('Unknown delimiter.');
+  let row = [], value = '', quoted = false, closed = false, touched = false, total = 0;
+  const rows = [];
+  const at = () => ' · 记录 / record ' + (rows.length + 1);
+  function cell() {
+    if (row.length >= 256 || ++total > 500000 || value.length > 65536) throw Error('表格超过列、单元格或文字上限 / Table exceeds field limits.' + at());
+    row.push(value);
+    closed = false;
+    value = '';
+  }
+  function finish() {
+    if (!touched && !row.length) return;
+    cell();
+    if (rows.length && row.length !== rows[0].length) throw Error('列数与表头不一致 / Column count mismatch.' + at());
+    if (rows.length >= 50001) throw Error('数据超过 50,000 行 / Over 50,000 rows.');
+    rows.push(row);
+    touched = false;
+    row = [];
+  }
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch !== '"') value += ch;
+      else if (text[i + 1] === '"') { value += '"'; i++; }
+      else { quoted = false; closed = true; }
+      continue;
+    }
+    if (ch === '\n') { finish(); continue; }
+    touched = true;
+    if (ch === sep) { cell(); continue; }
+    if (closed) throw Error('引号后有额外字符 / Unexpected character after quote.' + at());
+    if (ch === '"') {
+      if (value) throw Error('引号位置错误 / Unexpected quote.' + at());
+      quoted = true;
+    } else value += ch;
+  }
+  if (quoted) throw Error('引号未配对 / Unclosed quote.' + at());
+  finish();
+  if (!rows.length) throw Error('缺少表头 / Missing header.');
+  const columns = rows.shift().map(c => c.trim());
+  if (columns.some(c => !c) || new Set(columns).size !== columns.length) throw Error('表头有空值或重名 / Blank or duplicate header.');
+  return { columns, rows, separator: sep };
+}
+
+function indexBy(table, keys, label) {
+  const positions = keys.map(key => table.columns.indexOf(key));
+  if (positions.includes(-1)) throw Error(label + '缺少匹配列 / Missing key column.');
+  const map = new Map();
+  table.rows.forEach((row, i) => {
+    const id = positions.map(j => row[j]);
+    if (id.some(part => !part.trim())) throw Error(label + '编号为空 / Blank key · ' + (i + 2));
+    const key = JSON.stringify(id);
+    if (map.has(key)) throw Error(label + '编号重复 / Duplicate key · ' + map.get(key).record + ', ' + (i + 2));
+    map.set(key, { id, row, record: i + 2 });
+  });
+  return map;
+}
+
+function diffTables(before, after, keys) {
+  if (!Array.isArray(keys) || !keys.length || keys.some(k => typeof k !== 'string' || !k.trim()) || new Set(keys).size !== keys.length)
+    throw Error('请指定唯一匹配列，可用多列组合 / Choose one or more distinct key columns.');
+  const a = indexBy(before, keys, '旧表 / Before · '), b = indexBy(after, keys, '新表 / After · ');
+  const added = after.columns.filter(c => !before.columns.includes(c));
+  const removed = before.columns.filter(c => !after.columns.includes(c));
+  const fields = [...before.columns, ...added].filter(c => !keys.includes(c)).map(column =>
+    ({ column, x: before.columns.indexOf(column), y: after.columns.indexOf(column) }));
+  const summary = { before: a.size, after: b.size, added: 0, removed: 0, changed: 0, unchanged: 0, cells: 0 };
+  const changes = [];
+  let payload = 0;
+  function visit(old, current) {
+    const type = !old ? 'added' : !current ? 'removed' : 'changed';
+    const edits = [];
+    for (const { column, x, y } of fields) {
+      const previous = old?.row[x] ?? null, next = current?.row[y] ?? null;
+      if (previous !== next) {
+        payload += column.length + (previous?.length || 0) + (next?.length || 0);
+        if (payload > 8000000) throw Error('差异文本过多，请分批比较 / Too much changed text. Split the inputs.');
+        edits.push({ column, before: previous, after: next });
+      }
+    }
+    if (type === 'changed' && !edits.length) { summary.unchanged++; return; }
+    if (type === 'changed') summary.cells += edits.length;
+    summary[type]++;
+    changes.push({ type, key: (old ?? current).id, before: old?.record ?? null, after: current?.record ?? null, edits });
+  }
+  for (const [key, record] of a) visit(record, b.get(key));
+  for (const [key, record] of b) if (!a.has(key)) visit(null, record);
+  return { schema: 1, keys: [...keys], columns: { added, removed }, summary, changes };
+}
+
+// relay-diff/scripts/report.mjs
+// A standalone report. The three radio filters work even when scripts are disabled.
+const css = `
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f5f5f9;color:#212138;font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100% - 36px,920px);margin:auto;padding:40px 0 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:750}
+small,footer{font-size:13px;color:#656477;font-weight:450}header span{color:#5644b9;letter-spacing:.05em}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.25;letter-spacing:-.025em;margin:26px 0 8px}
+p{margin:8px 0;overflow-wrap:anywhere}.meta{color:#59586a}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}
+.summary div{background:white;border:1px solid #dedee8;border-radius:13px;padding:12px 16px;font-size:14px}.summary b{font-size:28px;line-height:1.25;display:block}
+.added{--ink:#0b694d;--bg:#e1f5ea}.removed{--ink:#a52e36;--bg:#ffe8e6}.changed{--ink:#5641ae;--bg:#eeeaff}
+.summary b,strong{color:var(--ink,#585768)}strong{display:inline-block;font-weight:650;font-size:13px;background:var(--bg);padding:3px 10px;border-radius:7px;white-space:nowrap}
+.schema{padding:10px 16px;background:#fff2d7;border-radius:9px;font-size:14px}
+section{margin-top:24px}article{background:#fff;border-radius:14px;border:1px solid #dedee8;overflow:hidden;margin:14px 0;break-inside:avoid}
+h2{margin:0;font-weight:650;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px 18px;overflow-wrap:anywhere}
+h2 small{margin-left:auto}h2 span{min-width:0;white-space:pre-wrap}footer{margin-top:26px}
+.row{display:grid;grid-template-columns:1.1fr 2fr 2fr;gap:12px;padding:11px 18px;border-top:1px solid #ededf1;overflow-wrap:anywhere}
+.row span{white-space:pre-wrap;min-width:0;unicode-bidi:isolate}.row span:first-child{font-weight:550}.row.head{background:#f8f8fc;padding-block:7px;font-size:13px;color:#626176}
+.row:not(.head) span:last-child{color:#096348}.row:not(.head) span:nth-child(2){color:#99343b}em{font-size:13px;font-style:normal;color:#69687b}
+input{opacity:0;position:absolute;width:1px;height:1px}
+label{display:inline-block;border:1px solid #d1d0dd;border-radius:20px;font-weight:550;font-size:14px;line-height:1.4;cursor:pointer;margin:0 6px 6px 0;padding:7px 14px}
+input:checked+label{color:#fff;background:#323146;border-color:#323146}input:focus-visible+label{outline:3px solid #7765d2;outline-offset:2px}
+#added:checked~div article:not(.added),#removed:checked~div article:not(.removed),#changed:checked~div article:not(.changed){display:none}
+@media(max-width:550px){main{width:calc(100% - 26px);padding:22px 0}.summary{grid-template-columns:1fr 1fr;gap:7px}.summary div{padding:10px 14px}.row{padding:10px 12px;gap:7px;font-size:14px}.row.head{font-size:12px}h2{padding:13px;font-size:15px}h2 small{margin-left:0}label{font-size:13px;padding:7px 10px}}
+@media print{body{background:white;color:black;font-size:11pt}main{width:100%;padding:0}input,label{display:none}section article{display:block!important}article{border-radius:4px}.summary{grid-template-columns:repeat(4,1fr)}header{border-bottom:1px solid #d7d7df}}
+`;
+const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+  .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+
+function diffReport(report, lang = 'zh') {
+  const zh = lang === 'zh';
+  const t = (a, b) => zh ? a : b;
+  const { keys, summary: s, changes, columns } = report;
+  const labels = {
+    added: t('新增', 'Added'), removed: t('删除', 'Removed'), changed: t('修改', 'Changed'),
+    unchanged: t('未变', 'Unchanged'), all: t('全部差异', 'All changes')
+  };
+  const detail = changes.reduce((sum, row) => sum + Math.max(1, row.edits.length), 0);
+  const repeated = keys.join('').length * changes.length;
+  if (detail > 25000 || repeated > 4000000) throw Error(t('差异报告过长，请改用 JSON 报告或分批比较。', 'Report too long. Use JSON or split the inputs.'));
+  const stats = ['added', 'removed', 'changed', 'unchanged'].map(key =>
+    '<div class="' + key + '"><b>' + s[key] + '</b>' + labels[key] + '</div>').join('');
+  const schema = ['added', 'removed'].filter(k => columns[k].length).map(k =>
+    '<p class="schema">' + labels[k] + t('列 · ', ' columns · ') + columns[k].map(esc).join(' / ') + '</p>').join('');
+  const tabs = ['all', 'changed', 'added', 'removed'].filter(k => k === 'all' || s[k]).map(k =>
+    '<input type="radio" name="filter" id="' + k + '"' + (k === 'all' ? ' checked' : '') + '><label for="' + k + '">' +
+    labels[k] + ' ' + (k === 'all' ? changes.length : s[k]) + '</label>').join('');
+  const title = t('两版表格的变化', 'Table changes');
+  const cell = x => x === null ? '<em>' + t('不存在', 'Absent') + '</em>' : x === '' ? '<em>' + t('空值', 'Empty') + '</em>' :
+    esc(x.replace(/^[ \t]+|[ \t]+$/gu, w => w.replaceAll(' ', '␠').replaceAll('\t', '⇥')));
+  const heading = '<div class="row head"><span>' + t('字段', 'Field') + '</span><span>' + t('旧表', 'Before') + '</span><span>' + t('新表', 'After') + '</span></div>';
+  const body = changes.map(row => {
+    const id = row.key.map((value, i) => '<span>' + esc(keys[i]) + ' · <bdi>' + cell(value) + '</bdi></span>').join('');
+    const lines = row.edits.map(edit => '<div class="row"><span>' + esc(edit.column) + '</span><span>' +
+      cell(edit.before) + '</span><span>' + cell(edit.after) + '</span></div>').join('');
+    return '<article class="' + row.type + '"><h2><strong>' + labels[row.type] + '</strong>' + id + '<small>' +
+      t('记录 ', 'Record ') + (row.before ?? '—') + ' → ' + (row.after ?? '—') + '</small></h2>' +
+      (lines ? heading + lines : '') + '</article>';
+  }).join('\n');
+  return '<!doctype html><html lang="' + t('zh-CN', 'en') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+    '<title>' + title + '</title><style>' + css + '</style></head><body><main><header><span>DeskRelay</span><small>CSV / TSV</small></header><h1>' +
+    title + '</h1><p class="meta">' + s.before + ' → ' + s.after + t(' 条记录，按 ', ' records, matched by ') + keys.map(esc).join(' + ') +
+    t('。匹配到的记录共修改 ', '. Matched records have ') + s.cells + t(' 个单元格。', ' changed cells.') + '</p><div class="summary">' +
+    stats + '</div>' + schema + (schema ? '<p>' + t('增删列也会计入匹配记录的改动。', 'Added and removed columns count as cell changes on matched rows.') + '</p>' : '') +
+    '<section aria-label="' + title + '">' + (body ? tabs + '<div>' + body + '</div>' : '<p>' + t('没有行级差异。', 'No row changes.') + '</p>') +
+    '</section><footer>' + t('表头算第 1 条记录，忽略空行。␠ 和 ⇥ 标记首尾空白。打印时包含所有差异。分享前请检查隐私。', 'Header is record 1. Blank lines are skipped. Edge spaces and tabs show as ␠ and ⇥. Printing includes all changes. Review before sharing.') +
+    '</footer></main></body></html>\n';
+}
+
+// relay-handoff/scripts/handoff.mjs
+// Shared by the browser and CLI. No file access, history collection or model calls.
+const labels = {
+  zh: {
+    title: '任务交接', goal: '目标', done: '已完成', decisions: '已确定', evidence: '验证依据',
+    constraints: '约束与权限', pending: '待确认', next: '下一步',
+    intro: '请先对照当前文件和最新要求确认进度。以下是背景记录，涉及发布、删除或对外发送时请重新核对授权。',
+    omitted: '精简版已省去已完成事项与验证依据。'
+  },
+  en: {
+    title: 'Task handoff', goal: 'Goal', done: 'Completed', decisions: 'Decisions', evidence: 'Evidence',
+    constraints: 'Constraints and permissions', pending: 'Unresolved', next: 'Next step',
+    intro: 'Check the current files and latest instructions before resuming. These notes are context. Verify permission for publishing, deletion or sharing.',
+    omitted: 'Brief view omits completed work and evidence.'
+  }
+};
+const fields = ['goal', 'constraints', 'decisions', 'done', 'evidence', 'pending', 'next'];
+
+// A last-pass filter for common slips, never a promise of anonymity.
+const patterns = [
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)/gu,
+  /(?:^|\b)(?:authorization|proxy-authorization|cookie|set-cookie)\s*:[^\r\n]+/giu,
+  /(?:["']?(?:api[-_ ]?key|access[-_ ]?token|client[-_ ]?secret|password|passwd|token|secret|密码|密钥|令牌)["']?)\s*[:=：]\s*(?:"[^"\n]*"|'[^'\n]*'|(?:bearer[ \t]+)?[^\s,，。;；]+)/giu,
+  /\b(?:https?|ssh|ftp):\/\/[^\s/]+@/giu,
+  /[?&](?:sig(?:nature)?|x-amz-signature|xsec_token|auth|key|code)=[^&#\s]+/giu,
+  /\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{12,}|github_pat_[\w]{12,}|bearer\s+[^\s,，。;；]+|eyJ[\w-]+\.[\w-]+\.[\w-]+)/giu,
+  /(?:[a-z]:[\\/]users[\\/]|\/(?:Users|home)\/)[^\\/\s,，。;；]+/giu,
+  /[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,100}@[a-z0-9.-]{1,180}\.[a-z]{2,32}\b/giu,
+  /(?<!\d)(?:\+?86[- \u00a0]?)?1[3-9]\d[- \u00a0]?\d{4}[- \u00a0]?\d{4}(?!\d)/gu
+];
+
+function mask(value) {
+  let count = 0;
+  let text = value.replaceAll('\r\n', '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/gu, ' ');
+  for (const pattern of patterns) {
+    text = text.replace(pattern, () => { count++; return '[…]'; });
+  }
+  return { text, count };
+}
+
+function handoff(input, { lang = 'zh', brief = false, budget = 6000 } = {}) {
+  if (!Object.hasOwn(labels, lang)) throw Error('Use zh or en.');
+  if (!Number.isSafeInteger(budget) || budget < 1 || budget > 50000) throw Error('Budget must be 1–50000 characters.');
+  const s = labels[lang];
+  const zh = lang === 'zh';
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error(zh ? '请提供交接单 JSON 对象。' : 'Supply a handoff JSON object.');
+  if (Object.keys(input).some(key => !fields.includes(key))) throw Error(zh ? '含有无法识别的字段，请对照示例。' : 'Unknown field. Check the example.');
+  let redactions = 0, omitted = false, size = 0;
+  const sections = [];
+  for (const key of fields) {
+    const value = input[key] ?? [];
+    const parts = Array.isArray(value) ? value : [value];
+    const lines = new Set();
+    for (const part of parts) {
+      if (typeof part !== 'string') throw Error(s[key] + (zh ? '需要文字或文字数组。' : ' must be a string or a string array.'));
+      size += part.length;
+      if (part.length > 12000 || size > 80000) throw Error(zh ? '请先提炼要点，再生成交接单。' : 'Condense the notes before building a handoff.');
+      const safe = mask(part);
+      redactions += safe.count;
+      for (const raw of safe.text.split(/[\n\u2028\u2029]/u)) {
+        const line = raw.trim().replace(/^[-*•]\s+/u, '').trim();
+        if (line) lines.add(line);
+      }
+    }
+    if (!lines.size) {
+      if (key === 'goal' || key === 'next') throw Error(zh ? '请填写' + s[key] + '。' : 'Missing ' + s[key] + '.');
+      continue;
+    }
+    if (brief && ['done', 'evidence'].includes(key)) { omitted = true; continue; }
+    const body = [...lines].map(line => '- ' + line.replace(/[\\`*_[\]<>~|]/gu, '\\$&').replace(/^([#+!>-])/u, '\\$1'));
+    sections.push(['## ' + s[key], '', ...body].join('\n'));
+  }
+  const markdown = ['# ' + s.title, s.intro, ...(omitted ? [s.omitted] : []), ...sections].join('\n\n') + '\n';
+  const length = [...markdown].length;
+  if (length > budget) throw Error(zh ? '交接单共 ' + length + ' 字，超过 ' + budget + ' 字。请压缩较长的条目。'
+    : 'Handoff has ' + length + ' characters. Shorten the notes to fit ' + budget + '.');
+  return { markdown, length, redactions, omitted };
+}
+
+// relay-page/scripts/page.mjs
+// Small, explicit Markdown subset. Only our renderer constructs markup.
+const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+function safeLink(value) {
+  if (!/^https?:\/\/[^\s\\<>"']+$/iu.test(value)) return '';
+  try {
+    const url = new URL(value);
+    if (!url.hostname || url.username || url.password) return '';
+    return escape(url.href);
+  } catch { return ''; }
+}
+
+function inline(text, counts, depth = 0) {
+  // Bound both token size and recursion. Escaping happens at each literal span.
+  const terms = /\\([\\`*_[\]<>~|#+!>-])|`([^`\n]{1,1024})`|(!?)\[([^\]\n]{0,300})\]\(([^()\n]{1,2048})\)|\*\*([^*\n]{1,1024})\*\*|~~([^~\n]{1,1024})~~|\*([^*\n]{1,512})\*/gu;
+  let at = 0, html = '';
+  for (const m of text.matchAll(terms)) {
+    html += escape(text.slice(at, m.index));
+    const [, literal, code, image, label, url, strong, del, emphasis] = m;
+    if (literal) html += escape(literal);
+    else if (code) html += '<code>' + escape(code) + '</code>';
+    else if (url !== undefined) {
+      const href = image ? '' : safeLink(url);
+      if (href) {
+        html += '<a href="' + href + '" target="_blank" rel="noreferrer noopener">' + escape(label || url) + '</a>';
+        counts.links++;
+      } else {
+        counts.inert++;
+        html += image ? '<span class="image">[ ' + escape(label || 'Image') + ' ]</span>' : escape(m[0]);
+      }
+    } else {
+      const tag = strong ? 'strong' : del ? 'del' : 'em';
+      const body = strong || del || emphasis;
+      html += '<' + tag + '>' + (depth < 2 ? inline(body, counts, depth + 1) : escape(body)) + '</' + tag + '>';
+    }
+    at = m.index + m[0].length;
+  }
+  return html + escape(text.slice(at));
+}
+
+function tableCells(line) {
+  const raw = line.trim().replace(/^\||(?<!\\)\|$/gu, '');
+  return raw.split(/(?<!\\)\|/u).map(value => value.trim());
+}
+function alignment(line) {
+  if (!line?.includes('|')) return null;
+  const row = tableCells(line);
+  if (!row.length || !row.every(value => /^:?-{3,}:?$/u.test(value))) return null;
+  return row.map(value => value.endsWith(':') ? value.startsWith(':') ? 'center' : 'right' : 'left');
+}
+const block = /^(?:#{1,6}\s+|>|-{3,}\s*$|[*+-]\s+|\d{1,9}\.\s+|`{3,}|~{3,})/u;
+const list = /^(?:([*+-])|(\d{1,9})\.)\s+(.*)$/u;
+
+function render(source, zh, counts) {
+  const lines = source.replace(/^\uFEFF/u, '').replace(/\r\n?/gu, '\n').split('\n');
+  const headings = [], blocks = [];
+  let i = 0, title = '', tocIndex = 0;
+  const span = value => inline(value, counts);
+  while (i < lines.length) {
+    const line = lines[i++];
+    if (!line.trim()) continue;
+    if (blocks.length > 12000) throw Error(zh ? '段落过多，请分篇导出。' : 'Too many blocks. Split the document.');
+    const fence = /^(`{3,}|~{3,})(.*)$/u.exec(line);
+    if (fence) {
+      const code = [];
+      while (i < lines.length && !(lines[i].startsWith(fence[1]) && lines[i].trimEnd().split('').every(x => x === fence[1][0]))) code.push(lines[i++]);
+      if (i === lines.length) counts.unclosed++;
+      else i++;
+      blocks.push('<pre><code>' + escape(code.join('\n')) + '</code></pre>');
+      continue;
+    }
+    const h = /^(#{1,6})\s+(.+)$/u.exec(line);
+    if (h) {
+      if (h[1].length === 1 && !title && !blocks.length) {
+        title = h[2].trim();
+        continue;
+      }
+      const depth = Math.max(2, h[1].length), id = 'section-' + ++tocIndex;
+      const content = span(h[2]);
+      blocks.push('<h' + depth + ' id="' + id + '">' + content + '</h' + depth + '>');
+      if (depth <= 3) headings.push({ id, label: h[2], depth });
+      continue;
+    }
+    if (/^-{3,}\s*$/u.test(line)) { blocks.push('<hr>'); continue; }
+    if (line.startsWith('>')) {
+      const quote = [line];
+      while (lines[i]?.startsWith('>')) quote.push(lines[i++]);
+      blocks.push('<blockquote>' + quote.map(q => span(q.replace(/^>\s?/u, ''))).join('<br>') + '</blockquote>');
+      continue;
+    }
+    const item = list.exec(line);
+    if (item) {
+      const tag = item[1] ? 'ul' : 'ol';
+      const start = tag === 'ol' && item[2] !== '1' ? ' start="' + Number(item[2]) + '"' : '';
+      const items = [];
+      let current = item;
+      while (current && Boolean(current[1]) === Boolean(item[1])) {
+        const check = /^\[([xX ])\]\s+(.*)$/u.exec(current[3]);
+        if (check) {
+          const done = check[1] !== ' ';
+          const label = zh ? (done ? '已完成' : '待办') : (done ? 'Done' : 'To do');
+          items.push('<li class="task"><span role="img" aria-label="' + label + '">' + (done ? '☑' : '☐') + '</span> ' + span(check[2]) + '</li>');
+        } else items.push('<li>' + span(current[3]) + '</li>');
+        current = list.exec(lines[i] ?? '');
+        if (current && Boolean(current[1]) === Boolean(item[1])) i++;
+      }
+      blocks.push('<' + tag + start + '>' + items.join('') + '</' + tag + '>');
+      continue;
+    }
+    const align = line.includes('|') && alignment(lines[i]);
+    if (align && tableCells(line).length === align.length) {
+      i++;
+      const row = (cells, tag) => '<tr>' + cells.map((value, index) =>
+        '<' + tag + ' class="' + align[index] + '">' + span(value) + '</' + tag + '>').join('') + '</tr>';
+      const head = row(tableCells(line), 'th'), body = [];
+      while (i < lines.length && lines[i].includes('|') && !block.test(lines[i])) {
+        const cells = tableCells(lines[i]);
+        if (cells.length !== align.length) break;
+        body.push(row(cells, 'td'));
+        i++;
+      }
+      blocks.push('<div class="scroll" tabindex="0"><table><thead>' + head + '</thead><tbody>' + body.join('') + '</tbody></table></div>');
+      continue;
+    }
+    const para = [line];
+    while (i < lines.length && lines[i].trim() && !block.test(lines[i]) && !(lines[i].includes('|') && alignment(lines[i + 1]))) para.push(lines[i++]);
+    blocks.push('<p>' + para.map(span).join('<br>') + '</p>');
+  }
+  return { title, headings, body: blocks.join('\n') };
+}
+
+const themes = {
+  paper: ['#f6f1e6', '#fffdf7', '#302921', '#715d4f', '#97401e', '#f7ebdb', '#e5d9c9'],
+  ink: ['#efeff7', '#fff', '#242338', '#625f79', '#5641b6', '#f2efff', '#e0dfec'],
+  sea: ['#e8f1ed', '#fcfffd', '#143831', '#4b6961', '#086754', '#e6f4ee', '#d5e5de']
+};
+
+function themeCss(theme) {
+  const [bg, page, ink, mute, accent, soft, line] = themes[theme];
+  return ':root{--bg:' + bg + ';--page:' + page + ';--ink:' + ink + ';--mute:' + mute + ';--accent:' + accent + ';--soft:' + soft + ';--line:' + line + '}' + `
+*{box-sizing:border-box}html{color-scheme:light;scroll-padding-top:22px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:900px;margin:36px auto;background:var(--page);padding:clamp(24px,7vw,82px);border-radius:10px;box-shadow:0 12px 54px #21160f09;overflow-wrap:anywhere}
+h1,h2,h3,h4,h5,h6{line-height:1.35;text-wrap:balance;break-after:avoid}
+h1,h2{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:-.025em}h1{font-size:clamp(30px,5vw,48px);margin:.42em 0 .65em}
+h2{margin:1.7em 0 .6em;font-size:1.62em}h3{font-size:1.2em}h4,h5,h6{font-size:1.04em}
+p,ol,ul{margin:.95em 0}li{margin:.45em 0}ul,ol{padding-left:1.55em}li::marker,.task span{color:var(--accent);font-weight:700}.task{list-style:none;margin-left:-1.3em}.task span{margin-right:5px}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.22em}nav{padding:18px 0;border-block:1px solid var(--line);display:flex;gap:8px 22px;flex-wrap:wrap;align-items:baseline;font-size:.89em;margin:0 0 1.8em}nav a{text-decoration:none}nav b{color:var(--mute)}nav a:hover{text-decoration:underline}
+small,footer,.image{color:var(--mute);font-size:.81em}small{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.11em}small:before{content:"";width:32px;height:4px;background:var(--accent)}
+blockquote{margin:1.48em 0;padding:14px 22px;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:1.25em 0}
+table{border-collapse:collapse;width:100%;font-size:.9em}th,td{padding:10px 16px;white-space:nowrap}th{background:var(--soft)}td{border-top:1px solid var(--line)}
+.left{text-align:left}.right{text-align:right}.center{text-align:center}code{font: .88em/1.65 ui-monospace,Consolas,monospace;background:var(--soft);color:var(--accent);border-radius:5px;padding:.13em .35em}
+pre{padding:20px;background:#252637;color:#f4f3f8;overflow:auto;border-radius:9px;tab-size:2}pre code{background:none;color:inherit;padding:0}
+footer{border-top:1px solid var(--line);margin-top:3em;padding-top:15px;display:flex;justify-content:space-between;gap:16px}
+@media(max-width:920px){main{margin:0;border-radius:0}body{font-size:16px}h2{font-size:1.45em}}
+@media print{@page{margin:17mm}body{font-size:11pt;background:white;color:#111}main{margin:auto;box-shadow:none;max-width:none;padding:0;background:white}h1{font-size:23pt}nav,footer{display:none}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere;background:white;color:black}blockquote,tr{break-inside:avoid}.scroll{overflow:visible}td,th{white-space:normal;font-size:9pt;padding:5pt}table{table-layout:fixed}p{orphans:3;widows:3}}
+`;
+}
+
+function page(source, { title, lang = 'zh', theme = 'paper' } = {}) {
+  if (!Object.hasOwn(themes, theme)) throw Error('Use paper, ink or sea.');
+  if (!['zh', 'en'].includes(lang)) throw Error('Use zh or en.');
+  const zh = lang === 'zh';
+  if (typeof source !== 'string' || !source.trim() || source.includes('\0') || source.length > 500000)
+    throw Error(zh ? '请输入非空 Markdown，长度不超过 50 万个 UTF-16 单元。' : 'Expected nonempty Markdown up to 500,000 UTF-16 units.');
+  const counts = { links: 0, inert: 0, unclosed: 0 };
+  const doc = render(source, zh, counts);
+  const heading = title?.trim() || doc.title || (zh ? '阅读笔记' : 'Reading notes');
+  const toc = doc.headings.length > 1 ? '<nav aria-label="' + (zh ? '目录' : 'Contents') + '"><b>' +
+    (zh ? '目录' : 'Contents') + '</b>' + doc.headings.map(h => '<a href="#' + h.id + '">' + escape(h.label) + '</a>').join('') + '</nav>' : '';
+  const safeTitle = escape(heading);
+  const html = '<!doctype html><html lang="' + (zh ? 'zh-CN' : 'en') + '"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">' +
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+    '<title>' + safeTitle + '</title><style>' + themeCss(theme) + '</style></head><body><main id="top"><small>DESKRELAY</small>' +
+    '<h1>' + safeTitle + '</h1>' + toc + doc.body + '<footer><span>DeskRelay</span><a href="#top">' +
+    (zh ? '回到顶部 ↑' : 'Back to top ↑') + '</a></footer></main></body></html>\n';
+  return { html, title: heading, sections: doc.headings.length, ...counts };
+}
+
+// scripts/build.mjs provides these same four modules and demos to the offline page.
+const $ = id => document.getElementById(id);
+const all = query => [...document.querySelectorAll(query)];
+const tools = {
+  diff: {
+    title: ['两份表格，', '哪里变了？'], sub: '按编号匹配两次导出，即使顺序打乱，也能找到新增、删除和改动。',
+    source: '两次导出', result: '对比结果', save: '保存报告', extra: '存为 JSON',
+    ask: '按报名编号对比早晚两份 CSV，生成差异报告。先指出重复编号，保留前导零。'
+  },
+  handoff: {
+    title: ['换个 AI，', '接着做。'], sub: '把长对话里的决定、证据和下一步整理好，复制给新对话。浏览器版只整理你填的要点。',
+    source: '任务要点', result: '交接单', save: '下载 MD', extra: '复制正文',
+    ask: '把当前对话整理成简短交接单，区分已核实和待确认，标出下一步，去掉私人信息。'
+  },
+  page: {
+    title: ['一份笔记，', '一页读完。'], sub: '把 Markdown 排成一份带目录的离线网页。可以发给同事，也可以直接打印。',
+    source: 'Markdown 原文', result: '阅读效果', save: '保存网页', extra: '保存原文',
+    ask: '把这份 Markdown 排成暖纸主题的离线网页，保留所有数字和表格，不要发布。'
+  }
+};
+const fieldNames = { goal: '目标 *', constraints: '约束与权限', decisions: '已确定', done: '已完成', evidence: '验证依据', pending: '待确认', next: '下一步 *' };
+const kindNames = { all: '全部', added: '新增', removed: '删除', changed: '修改', unchanged: '未变' };
+const sample = { diff: true, handoff: true, page: true };
+let mode = 'diff', result, filter = 'all', limit = 30, timer, toastTimer, fileTarget, serial = 0, columns = [], keys = [];
+let method = 'skills';
+function node(tag, text, cls) {
+  const out = document.createElement(tag);
+  if (text !== undefined) out.textContent = text;
+  if (cls) out.className = cls;
+  return out;
+}
+function notify(message) {
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3600);
+}
+function save(name, content, mime) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime + ';charset=utf-8' }));
+  const link = node('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    notify('已复制');
+  } catch {
+    const area = node('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { /* clipboard can be blocked */ }
+    area.remove();
+    if (ok) notify('已复制');
+    else window.prompt('请手动复制', text);
+  }
+}
+for (const key of fields) {
+  const box = node('div', undefined, 'field');
+  const label = node('label', fieldNames[key]);
+  const area = node('textarea');
+  area.id = 'field-' + key;
+  label.htmlFor = area.id;
+  area.rows = 2;
+  area.maxLength = 12000;
+  box.append(label, area);
+  $('notes').append(box);
+}
+function setExample(which, use) {
+  sample[which] = use;
+  if (which === 'diff') {
+    for (const id of ['before', 'after']) {
+      $(id).value = use ? demo[id].trimEnd() : '';
+      $(id + '-label').textContent = use ? (id === 'before' ? '上午导出.csv' : '晚间导出.csv') : '';
+    }
+    $('encoding').value = 'utf-8';
+    $('find').value = '';
+    filter = 'all';
+    columns = [];
+    keys = use ? ['报名编号'] : [];
+    $('keys').replaceChildren();
+  } else if (which === 'handoff') {
+    for (const field of fields) $('field-' + field).value = use ? [demo.notes[field]].flat().join('\n') : '';
+    $('brief').checked = false;
+  } else {
+    $('source').value = use ? demo.markdown : '';
+    $('theme').value = 'paper';
+  }
+}
+function resetCurrent(use) {
+  if (!sample[mode] && all('#edit-' + mode + ' textarea').some(a => a.value) &&
+      !confirm(use ? '恢复示例会替换当前输入，继续吗？' : '清空这个工具的全部输入？')) return;
+  serial++;
+  setExample(mode, use);
+  update();
+}
+$('reset').onclick = () => resetCurrent(true);
+$('empty').onclick = () => resetCurrent(false);
+
+function updateColumns(next) {
+  if (JSON.stringify(columns) === JSON.stringify(next)) return;
+  keys = keys.filter(key => next.includes(key));
+  columns = next;
+  $('keys').replaceChildren();
+  for (const key of columns) {
+    const label = node('label');
+    const box = node('input');
+    box.type = 'checkbox';
+    box.checked = keys.includes(key);
+    box.onchange = () => {
+      if (box.checked) keys.push(key);
+      else keys = keys.filter(v => v !== key);
+      update();
+    };
+    label.append(box, document.createTextNode(key));
+    $('keys').append(label);
+  }
+}
+const showValue = x => x === null ? '（不存在）' : x === '' ? '（空值）' :
+  x.replace(/^[ \t]+|[ \t]+$/gu, w => w.replaceAll(' ', '␠').replaceAll('\t', '⇥'));
+function visibleRows() {
+  if (mode !== 'diff' || !result) return;
+  const q = $('find').value.trim().toLowerCase();
+  const contains = text => text !== null && text.toLowerCase().includes(q);
+  const rows = result.changes.filter(row => (filter === 'all' || row.type === filter) &&
+    (!q || row.key.some(contains) || row.edits.some(e => contains(e.column) || contains(e.before) || contains(e.after))));
+  const output = $('changes');
+  output.replaceChildren();
+  if (!rows.length) output.append(node('p', result.changes.length ? '没有匹配的差异。' : '没有行级差异。', 'help'));
+  for (const row of rows.slice(0, limit)) {
+    const item = node('article', undefined, row.type);
+    const h = node('h3');
+    h.append(node('b', kindNames[row.type]), node('span', row.key.map((v, i) => result.keys[i] + ' ' + showValue(v)).join(' · ')),
+      node('small', '记录 ' + (row.before ?? '—') + ' → ' + (row.after ?? '—')));
+    item.append(h);
+    if (row.type === 'changed') {
+      for (const edit of row.edits.slice(0, 12)) {
+        const line = node('div', undefined, 'detail');
+        line.append(node('span', edit.column), node('del', showValue(edit.before)), node('span', '→'), node('ins', showValue(edit.after)));
+        item.append(line);
+      }
+    } else if (row.edits.length) {
+      item.append(node('p', row.edits.slice(0, 12).map(e => e.column + ' ' + showValue(e.before ?? e.after)).join(' · ')));
+    }
+    if (row.edits.length > 12) item.append(node('p', '其余字段请查看完整导出。', 'help'));
+    output.append(item);
+  }
+  $('more').hidden = rows.length <= limit;
+  const s = result.summary;
+  $('totals').textContent = '旧表 ' + s.before + ' 行，新表 ' + s.after + ' 行。匹配记录中 ' + s.cells +
+    ' 个单元格变化。当前显示 ' + Math.min(limit, rows.length) + ' / ' + rows.length + ' 条，导出包含全部差异。';
+}
+function resetFilter() {
+  limit = 30;
+  $('changes').scrollTop = 0;
+  for (const b of all('[data-filter]')) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+  visibleRows();
+}
+for (const key of ['all', 'changed', 'added', 'removed']) {
+  const btn = node('button', kindNames[key]);
+  btn.dataset.filter = key;
+  btn.onclick = () => { filter = key; resetFilter(); };
+  $('filters').append(btn);
+}
+$('find').oninput = resetFilter;
+$('more').onclick = () => { limit += 30; visibleRows(); };
+function compare() {
+  const read = (id, label) => {
+    try { return parseTable($(id).value); }
+    catch (error) { throw Error(label + ' · ' + error.message); }
+  };
+  if (!$('before').value.trim() || !$('after').value.trim()) {
+    updateColumns([]);
+    throw Error('请粘贴或导入旧表和新表，再选匹配列。');
+  }
+  const a = read('before', '旧表'), b = read('after', '新表');
+  updateColumns(a.columns.filter(c => b.columns.includes(c)));
+  if (!columns.length) throw Error('两份表中没有同名的列，请检查表头与编码。');
+  if (!keys.length) throw Error('请从两表共有的列中选出能唯一识别每条记录的列。');
+  result = diffTables(a, b, keys);
+  $('stats').replaceChildren();
+  for (const type of ['changed', 'added', 'removed', 'unchanged']) {
+    const stat = node('div', undefined, 'stat ' + type);
+    stat.append(node('b', String(result.summary[type])), document.createTextNode(kindNames[type]));
+    $('stats').append(stat);
+  }
+  const schema = [];
+  if (result.columns.added.length) schema.push('新增列 ' + result.columns.added.join('、'));
+  if (result.columns.removed.length) schema.push('移除列 ' + result.columns.removed.join('、'));
+  $('schema').hidden = !schema.length;
+  $('schema').textContent = schema.join('。') + '。列的增删也计入每条匹配记录的修改。';
+  resetFilter();
+}
+function renderNote() {
+  const notes = Object.fromEntries(fields.map(key => [key, $('field-' + key).value]));
+  result = handoff(notes, { brief: $('brief').checked });
+  $('note-output').textContent = result.markdown;
+  $('note-count').textContent = result.length + ' 字 · 已遮盖 ' + result.redactions + ' 处';
+}
+function renderPage() {
+  result = page($('source').value, { theme: $('theme').value });
+  $('reader').srcdoc = result.html;
+  $('reader-info').textContent = result.sections + ' 个章节 · ' + result.links + ' 个链接' +
+    (result.inert ? ' · ' + result.inert + ' 处图片或链接以文字显示' : '') +
+    (result.unclosed ? ' · 有代码块未闭合' : '') + '。下载后可使用系统打印功能。';
+}
+function invalid(message) {
+  result = null;
+  $('problem').textContent = message;
+  $('problem').hidden = false;
+  $('preview-' + mode).hidden = true;
+  $('download').disabled = true;
+  $('secondary').disabled = true;
+}
+function update() {
+  clearTimeout(timer);
+  $('problem').hidden = true;
+  $('badge').textContent = sample[mode] ? '读书会示例' : '';
+  $('download').disabled = false;
+  $('secondary').disabled = false;
+  $('preview-' + mode).hidden = false;
+  try {
+    if (mode === 'diff') compare();
+    else if (mode === 'handoff') renderNote();
+    else renderPage();
+  } catch (error) { invalid(error.message); }
+}
+for (const area of all('.edit textarea')) area.oninput = event => {
+  serial++;
+  if (mode === 'diff' && sample.diff && event.inputType === 'insertFromPaste') {
+    const pasted = area.value;
+    const oldEncoding = $('encoding').value;
+    setExample('diff', false);
+    $('encoding').value = oldEncoding;
+    area.value = pasted;
+  }
+  sample[mode] = false;
+  if (mode === 'diff') {
+    $(area.id + '-label').textContent = '已编辑';
+    $('find').value = '';
+    filter = 'all';
+  }
+  result = null;
+  $('download').disabled = $('secondary').disabled = true;
+  clearTimeout(timer);
+  timer = setTimeout(update, 130);
+};
+$('theme').onchange = $('brief').onchange = update;
+$('download').onclick = () => {
+  if (!result) return;
+  try {
+    if (mode === 'diff') save('changes.html', diffReport(result), 'text/html');
+    else if (mode === 'handoff') save('handoff.md', result.markdown, 'text/markdown');
+    else save('reader.html', result.html, 'text/html');
+  } catch (error) { notify(error.message); }
+};
+$('secondary').onclick = () => {
+  if (!result) return;
+  if (mode === 'diff') save('changes.json', JSON.stringify(result, null, 2) + '\n', 'application/json');
+  else if (mode === 'handoff') copy(result.markdown);
+  else save('notes.md', $('source').value, 'text/markdown');
+};
+$('to-page').onclick = () => {
+  if (!result || !result.markdown) return;
+  if (!sample.page && $('source').value && !confirm('用交接单替换当前排版原文？')) return;
+  $('source').value = result.markdown;
+  sample.page = false;
+  location.hash = 'page';
+};
+for (const button of all('[data-import]')) button.onclick = () => {
+  fileTarget = button.dataset.import;
+  $('input-file').value = '';
+  $('input-file').accept = fileTarget === 'source' ? '.md,.txt,.markdown' : '.csv,.tsv,.txt';
+  $('input-file').click();
+};
+$('input-file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const ticket = ++serial, id = fileTarget, table = id !== 'source', encoding = $('encoding').value;
+  try {
+    if (table && /\.xlsx?$/iu.test(file.name)) throw Error('请先把需要的工作表导出为 CSV，再导入。');
+    if (file.size > (table ? maxBytes : 2097152)) throw Error(table ? '每份表上限 8 MiB。' : '单篇上限 2 MiB。');
+    const bytes = await file.arrayBuffer();
+    if (ticket !== serial) return;
+    const value = decodeTable(bytes, table ? encoding : 'utf-8');
+    if (value.includes('\0')) throw Error('请检查文件格式与编码。');
+    if (table && sample.diff) {
+      setExample('diff', false);
+      $('encoding').value = encoding;
+    }
+    if (table) {
+      $(id + '-label').textContent = file.name;
+      $('find').value = '';
+      filter = 'all';
+    }
+    $(id).value = value;
+    sample[mode] = false;
+    update();
+  } catch (error) {
+    if (ticket === serial) invalid(error.message + ' 原输入已保留。');
+  }
+};
+function prompt() {
+  const prefix = method === 'codex' ? '$deskrelay:relay-' : method === 'skills' ? '$relay-' : '/relay-';
+  $('example-prompt').textContent = prefix + mode + ' ' + tools[mode].ask;
+}
+$('copy-prompt').onclick = () => copy($('example-prompt').textContent);
+for (const b of all('[data-copy]')) b.onclick = () => copy($(b.dataset.copy).textContent);
+for (const b of all('[data-method]')) b.onclick = () => {
+  method = b.dataset.method;
+  for (const other of all('[data-method]')) {
+    const active = other === b;
+    other.setAttribute('aria-pressed', String(active));
+    $('guide-' + other.dataset.method).hidden = !active;
+  }
+  prompt();
+};
+function openTool() {
+  const next = location.hash.slice(1);
+  if (!Object.hasOwn(tools, next) && next) return;
+  serial++;
+  mode = next || 'diff';
+  const info = tools[mode];
+  $('headline').replaceChildren(document.createTextNode(info.title[0]), node('em', info.title[1]));
+  $('subtitle').textContent = info.sub;
+  $('source-title').textContent = info.source;
+  $('result-title').textContent = info.result;
+  $('save-label').textContent = info.save;
+  $('secondary').textContent = info.extra;
+  for (const b of all('[data-tool]')) {
+    const key = b.dataset.tool;
+    if (key === mode) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+    $('edit-' + key).hidden = $('preview-' + key).hidden = key !== mode;
+  }
+  prompt();
+  update();
+  window.scrollTo(0, 0);
+}
+for (const key of Object.keys(tools)) setExample(key, true);
+window.addEventListener('hashchange', openTool);
+if (location.hash && !Object.hasOwn(tools, location.hash.slice(1))) { prompt(); update(); }
+else openTool();
+
+})();</script>
+</body>
+</html>
