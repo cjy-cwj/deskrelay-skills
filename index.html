@@ -97,11 +97,11 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
   <header class="sitehead">
     <div class="wrap headrow">
       <a href="#diff" class="logo"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgNjQgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVza1JlbGF5Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzU3NDViZCIvPgogIDxwYXRoIGQ9Ik0xNCAxNWgxNmExNyAxNyAwIDEgMSAwIDM0aC03di04aDdhOSA5IDAgMSAwIDAtMThIMTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTEwIDMyaDE4bS01LTUgNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdmODliIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">DeskRelay</a>
-      <span class="version">v0.1.0</span>
+      <span class="version">v0.1.1</span>
       <nav aria-label="网站导航">
         <a href="#install">安装指南</a>
         <a class="source" href="https://github.com/cjy-cwj/deskrelay-skills" target="_blank" rel="noopener">GitHub <svg><use href="#i-arrow"/></svg></a>
-        <a class="btn primary" href="./DeskRelay-0.1.0.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
+        <a class="btn primary" href="./DeskRelay-0.1.1.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
       </nav>
     </div>
   </header>
@@ -129,7 +129,7 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
           <div class="drop"><div class="filebar"><label for="after">新表</label><span id="after-label">晚间导出.csv</span><button class="plain" data-import="after"><svg><use href="#i-upload"/></svg>导入新表</button></div>
             <textarea id="after" rows="4" spellcheck="false" placeholder="粘贴新表，第一行为表头"></textarea></div>
           <fieldset><legend>匹配列 <span>可选多列组合</span></legend><div id="keys"></div></fieldset>
-          <div class="help">每个编号在一份表里只能出现一次。编号前的零和空格会保留。</div>
+          <div class="help">首次粘贴或导入会清除两份示例。编号须唯一，前导零和空格会保留。</div>
         </div>
         <div id="edit-handoff" class="form" hidden>
           <p class="help">填写要点即可。带 * 的两项必填。请先移除私密信息。</p>
@@ -181,9 +181,9 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
       <div id="guide-skills" class="guide">
         <p>把解压后的 <code>relay-…</code> 文件夹放到项目根目录下的 <code>.agents/skills/</code>，在该项目新开对话。Codex CLI 用 <code>$</code> 选择，DeepSeek Harness 和 Antigravity 用 <code>/</code> 选择。</p>
         <div class="packlinks">
-          <a href="./relay-diff-0.1.0.zip" download><svg><use href="#i-sheet"/></svg><span>表格对比<small>relay-diff</small></span><svg><use href="#i-download"/></svg></a>
-          <a href="./relay-handoff-0.1.0.zip" download><svg><use href="#i-pass"/></svg><span>任务交接<small>relay-handoff</small></span><svg><use href="#i-download"/></svg></a>
-          <a href="./relay-page-0.1.0.zip" download><svg><use href="#i-note"/></svg><span>离线排版<small>relay-page</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-diff-0.1.1.zip" download><svg><use href="#i-sheet"/></svg><span>表格对比<small>relay-diff</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-handoff-0.1.1.zip" download><svg><use href="#i-pass"/></svg><span>任务交接<small>relay-handoff</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-page-0.1.1.zip" download><svg><use href="#i-note"/></svg><span>离线排版<small>relay-page</small></span><svg><use href="#i-download"/></svg></a>
         </div>
         <p class="help">按官方目录规范，OpenCode 也可使用 <code>.agents/skills/</code>，Claude Code 使用 <code>.claude/skills/</code>。这两个客户端尚未实测。</p>
       </div>
@@ -204,15 +204,15 @@ codex plugin add deskrelay@deskrelay-skills</pre><button class="plain" data-copy
 agy plugin install ./plugins/deskrelay</pre><button class="plain" data-copy="cmd-agy">复制命令</button></div>
         <p>新开会话，输入 <code>/relay-diff</code> 试用。只想在一个项目里使用时，选择「单个 Skill」。</p>
       </div>
-      <div class="footnote"><a class="btn primary" href="./DeskRelay-0.1.0.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./SHA256SUMS.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme">使用说明 ↗</a></div>
+      <div class="footnote"><a class="btn primary" href="./DeskRelay-0.1.1.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./SHA256SUMS-0.1.1.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme" target="_blank" rel="noreferrer">使用说明 ↗</a></div>
     </section>
   </main>
-  <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="https://github.com/cjy-cwj/deskrelay-skills/issues">反馈问题 ↗</a></footer>
+  <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="https://github.com/cjy-cwj/deskrelay-skills/issues/new?template=reproduce.md" target="_blank" rel="noreferrer">反馈问题 ↗</a></footer>
   <div id="toast" role="status" hidden></div>
   <script>(() => {
 'use strict';
 const demo = {"before":"报名编号,场次,票种,人数\n0011,周六上午,普通,1\n0012,周六下午,双人,2\n0013,周日上午,普通,1\n","after":"报名编号,场次,票种,人数\n0012,周日上午,双人,2\n0014,周六下午,普通,1\n0011,周六上午,普通,1\n","notes":{"goal":"把四月的读书会报名表整理成一份现场签到名单。","constraints":["不公开姓名、电话或原始表格。","只交付离线文件，暂不发送给参与者。"],"decisions":"按报名编号匹配，保留编号前面的零。","done":["已对比早晚两次导出。","已定位场次发生变化的报名编号。"],"evidence":"两版各 3 条，共 4 个编号。0011 未变，0012 从周六下午改到周日上午，0013 仅见于旧表，0014 仅见于新表。","pending":["0013 没出现在新表，原因待查。","0012 改场次后是否需要保留原座位？"],"next":"核对 0012 的场次和 0013 的报名状态，确认后生成按场次分页的签到表。"},"markdown":"# 周末读书会 · 现场手册\n\n以下是四月读书会的示例流程，供签到和主持同学现场查阅。\n\n> 签到只核对报名编号。遇到场次变化，先看最新名单。\n\n## 开场前\n\n- [x] 对比早晚两份报名表\n- [ ] 核对 0012 的改场记录，查明 0013 缺失的原因\n- [ ] 按场次打印名单，贴好座位区标识\n\n## 时间安排\n\n| 环节 | 时长 | 负责人 |\n| --- | ---: | --- |\n| 自由签到 | 15 分钟 | 签到组 |\n| 小组讨论 | 35 分钟 | 领读人 |\n| 交换书签 | 10 分钟 | 全体 |\n\n## 现场问题\n\n1. 忘记编号时，请签到同学单独核对。\n2. 若名单显示旧场次，先核对**最新确认记录**。\n3. 手册可以离线打开，按 `Ctrl + P` 打印一份备用。\n\n---\n\n有疑问请联系现场协调员。\n"};
-// relay-diff/scripts/diff.mjs
+// plugins/deskrelay/skills/relay-diff/scripts/diff.mjs
 // Tabular data stays text. No formula evaluation, numeric coercion or row-order matching.
 const maxBytes = 8 * 1024 * 1024;
 function decodeTable(bytes, encoding = 'utf-8') {
@@ -330,7 +330,7 @@ function diffTables(before, after, keys) {
   return { schema: 1, keys: [...keys], columns: { added, removed }, summary, changes };
 }
 
-// relay-diff/scripts/report.mjs
+// plugins/deskrelay/skills/relay-diff/scripts/report.mjs
 // A standalone report. The three radio filters work even when scripts are disabled.
 const css = `
 *{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f5f5f9;color:#212138;font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -400,7 +400,7 @@ function diffReport(report, lang = 'zh') {
     '</footer></main></body></html>\n';
 }
 
-// relay-handoff/scripts/handoff.mjs
+// plugins/deskrelay/skills/relay-handoff/scripts/handoff.mjs
 // Shared by the browser and CLI. No file access, history collection or model calls.
 const labels = {
   zh: {
@@ -479,7 +479,7 @@ function handoff(input, { lang = 'zh', brief = false, budget = 6000 } = {}) {
   return { markdown, length, redactions, omitted };
 }
 
-// relay-page/scripts/page.mjs
+// plugins/deskrelay/skills/relay-page/scripts/page.mjs
 // Small, explicit Markdown subset. Only our renderer constructs markup.
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -660,6 +660,45 @@ function page(source, { title, lang = 'zh', theme = 'paper' } = {}) {
     '<h1>' + safeTitle + '</h1>' + toc + doc.body + '<footer><span>DeskRelay</span><a href="#top">' +
     (zh ? '回到顶部 ↑' : 'Back to top ↑') + '</a></footer></main></body></html>\n';
   return { html, title: heading, sections: doc.headings.length, ...counts };
+}
+
+// site/table-input.mjs
+// Only replace the untouched demo. After the first edit the browser owns normal
+// selection, paste and undo in both fields.
+function bindTableInput(area, isExample, clearExample, edited) {
+  let range;
+  function startTable(text) {
+    range = undefined;
+    clearExample();
+    area.value = text;
+    edited(area);
+  }
+  area.onpaste = event => {
+    if (!isExample()) return;
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text) return;
+    event.preventDefault();
+    startTable(text);
+  };
+  // Some editors and system paste commands send an input event without paste.
+  // Remember the old selection, never the user's own clipboard or table.
+  area.onbeforeinput = () => {
+    range = isExample() ? { start: area.selectionStart, tail: area.value.length - area.selectionEnd } : undefined;
+  };
+  area.oninput = event => {
+    const selection = range;
+    range = undefined;
+    if (isExample() && !event.isComposing) {
+      const inserted = event.data ?? (selection
+        ? area.value.slice(selection.start, area.value.length - selection.tail)
+        : '');
+      if (inserted && (event.inputType === 'insertFromPaste' ||
+          (inserted.length > 1 && /[\t\r\n]/u.test(inserted)))) {
+        return startTable(inserted);
+      }
+    }
+    edited(area);
+  };
 }
 
 // scripts/build.mjs provides these same four modules and demos to the offline page.
@@ -896,15 +935,13 @@ function update() {
     else renderPage();
   } catch (error) { invalid(error.message); }
 }
-for (const area of all('.edit textarea')) area.oninput = event => {
+function clearTableExample() {
+  const encoding = $('encoding').value;
+  setExample('diff', false);
+  $('encoding').value = encoding;
+}
+function edited(area) {
   serial++;
-  if (mode === 'diff' && sample.diff && event.inputType === 'insertFromPaste') {
-    const pasted = area.value;
-    const oldEncoding = $('encoding').value;
-    setExample('diff', false);
-    $('encoding').value = oldEncoding;
-    area.value = pasted;
-  }
   sample[mode] = false;
   if (mode === 'diff') {
     $(area.id + '-label').textContent = '已编辑';
@@ -915,7 +952,12 @@ for (const area of all('.edit textarea')) area.oninput = event => {
   $('download').disabled = $('secondary').disabled = true;
   clearTimeout(timer);
   timer = setTimeout(update, 130);
-};
+}
+for (const area of all('.edit textarea')) {
+  if (area.id === 'before' || area.id === 'after') {
+    bindTableInput(area, () => sample.diff, clearTableExample, edited);
+  } else area.oninput = () => edited(area);
+}
 $('theme').onchange = $('brief').onchange = update;
 $('download').onclick = () => {
   if (!result) return;
@@ -955,10 +997,7 @@ $('input-file').onchange = async event => {
     if (ticket !== serial) return;
     const value = decodeTable(bytes, table ? encoding : 'utf-8');
     if (value.includes('\0')) throw Error('请检查文件格式与编码。');
-    if (table && sample.diff) {
-      setExample('diff', false);
-      $('encoding').value = encoding;
-    }
+    if (table && sample.diff) clearTableExample();
     if (table) {
       $(id + '-label').textContent = file.name;
       $('find').value = '';
