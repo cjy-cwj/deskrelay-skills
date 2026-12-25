@@ -13,4 +13,5 @@ node scripts/build.mjs
 - The browser shares pure modules from the skills. Keep file access in `run.mjs`. The browser build accepts top-level named exports from self-contained modules.
 - Use `node scripts/build.mjs --preview` for a local HTML preview. Test at narrow widths, check keyboard access and verify an export using the finished file.
 - For releases, update the version in the package manifests, download examples and documentation. The build includes only explicitly listed files. Verify the ZIPs in a separate folder before publishing. Never include local profiles, keys, private fixtures or generated user reports.
+- Preserve versioned download URLs on the Pages branch. Before a version bump, append the outgoing checksums to `site/previous-checksums.txt`. The build emits a current version file and an aggregate manifest for older download links.
 - No credentials or model calls are needed to run the test suite. Use an isolated profile to test installs. Report the client and which installation steps you verified.

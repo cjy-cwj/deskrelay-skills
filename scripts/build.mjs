@@ -26,8 +26,9 @@ async function client() {
   const markdown = await read(folder + 'relay-page/assets/example.md');
   const data = JSON.stringify({ before, after, notes, markdown }).replaceAll('<', '\\u003c');
   const parts = ["(() => {\n'use strict';", 'const demo = ' + data + ';'];
-  for (const file of ['relay-diff/scripts/diff.mjs', 'relay-diff/scripts/report.mjs', 'relay-handoff/scripts/handoff.mjs', 'relay-page/scripts/page.mjs']) {
-    const body = (await read(folder + file)).replace(/^export (?=function |const )/gmu, '');
+  const modules = ['relay-diff/scripts/diff.mjs', 'relay-diff/scripts/report.mjs', 'relay-handoff/scripts/handoff.mjs', 'relay-page/scripts/page.mjs'];
+  for (const file of [...modules.map(name => folder + name), 'site/table-input.mjs']) {
+    const body = (await read(file)).replace(/^export (?=function |const )/gmu, '');
     if (/^(?:export|import)\s/mu.test(body)) throw Error('Unsupported browser module ' + file);
     parts.push('// ' + file + '\n' + body);
   }
@@ -69,7 +70,10 @@ export async function release() {
   for (const [key, content] of site) {
     if (key.endsWith('.zip')) sums.push(createHash('sha256').update(content).digest('hex') + '  ' + key);
   }
-  site.set('SHA256SUMS.txt', sums.sort().join('\n') + '\n');
+  const current = sums.sort().join('\n') + '\n';
+  site.set('SHA256SUMS-' + version + '.txt', current);
+  // v0.1.0 distributed a link to this unversioned list. Retain those entries.
+  site.set('SHA256SUMS.txt', current + (await read('site/previous-checksums.txt')).trim() + '\n');
   return site;
 }
 

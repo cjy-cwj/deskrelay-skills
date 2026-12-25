@@ -62,7 +62,7 @@
           <div class="drop"><div class="filebar"><label for="after">新表</label><span id="after-label">晚间导出.csv</span><button class="plain" data-import="after"><svg><use href="#i-upload"/></svg>导入新表</button></div>
             <textarea id="after" rows="4" spellcheck="false" placeholder="粘贴新表，第一行为表头"></textarea></div>
           <fieldset><legend>匹配列 <span>可选多列组合</span></legend><div id="keys"></div></fieldset>
-          <div class="help">每个编号在一份表里只能出现一次。编号前的零和空格会保留。</div>
+          <div class="help">首次粘贴或导入会清除两份示例。编号须唯一，前导零和空格会保留。</div>
         </div>
         <div id="edit-handoff" class="form" hidden>
           <p class="help">填写要点即可。带 * 的两项必填。请先移除私密信息。</p>
@@ -137,10 +137,10 @@ codex plugin add deskrelay@deskrelay-skills</pre><button class="plain" data-copy
 agy plugin install ./plugins/deskrelay</pre><button class="plain" data-copy="cmd-agy">复制命令</button></div>
         <p>新开会话，输入 <code>/relay-diff</code> 试用。只想在一个项目里使用时，选择「单个 Skill」。</p>
       </div>
-      <div class="footnote"><a class="btn primary" href="@@DOWNLOAD@@DeskRelay-@@VERSION@@.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="@@DOWNLOAD@@SHA256SUMS.txt">校验值</a><a href="@@REPO@@#readme">使用说明 ↗</a></div>
+      <div class="footnote"><a class="btn primary" href="@@DOWNLOAD@@DeskRelay-@@VERSION@@.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="@@DOWNLOAD@@SHA256SUMS-@@VERSION@@.txt">校验值</a><a href="@@REPO@@#readme" target="_blank" rel="noreferrer">使用说明 ↗</a></div>
     </section>
   </main>
-  <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="@@REPO@@/issues">反馈问题 ↗</a></footer>
+  <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="@@REPO@@/issues/new?template=reproduce.md" target="_blank" rel="noreferrer">反馈问题 ↗</a></footer>
   <div id="toast" role="status" hidden></div>
   <script>@@SCRIPT@@</script>
 </body>

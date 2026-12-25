@@ -39,7 +39,7 @@ function unzipStored(data) {
 
 test('all downloads match their listed checksums and each individual skill matches the kit', () => {
   const kit = unzipStored(files.get('DeskRelay-' + version + '.zip'));
-  const line = files.get('SHA256SUMS.txt').trim().split('\n');
+  const line = files.get('SHA256SUMS-' + version + '.txt').trim().split('\n');
   assert.equal(line.length, 4);
   for (const entry of line) {
     const [hash, name] = entry.split('  ');
@@ -59,6 +59,19 @@ test('all downloads match their listed checksums and each individual skill match
   for (const path of kit.keys()) assert.doesNotMatch(path, /(?:^|\/)(?:\.git|\.env|node_modules|profiles)(?:$|[./])/iu);
 });
 
+test('the original public checksum URL covers legacy and current ZIP names exactly once', () => {
+  const all = files.get('SHA256SUMS.txt').trim().split('\n');
+  const filenames = new Set();
+  for (const row of all) {
+    assert.match(row, /^[a-f0-9]{64}  [A-Za-z-]+-\d+\.\d+\.\d+\.zip$/u);
+    const name = row.split('  ')[1];
+    assert.ok(!filenames.has(name), name);
+    filenames.add(name);
+  }
+  assert.ok(filenames.has('DeskRelay-0.1.0.zip'));
+  for (const row of files.get('SHA256SUMS-' + version + '.txt').trim().split('\n')) assert.ok(all.includes(row));
+});
+
 test('online and offline demo scripts parse with no external script or data dependency', () => {
   const kit = unzipStored(files.get('DeskRelay-' + version + '.zip'));
   for (const doc of [files.get('index.html'), kit.get('deskrelay-skills/DeskRelay.html')]) {
@@ -66,6 +79,8 @@ test('online and offline demo scripts parse with no external script or data depe
     const scripts = [...doc.matchAll(/<script>([\s\S]+?)<\/script>/gu)];
     assert.equal(scripts.length, 1);
     assert.doesNotThrow(() => new Script(scripts[0][1]));
+    assert.match(scripts[0][1], /function bindTableInput\(/u);
+    assert.ok(doc.includes('/issues/new?template=reproduce.md'));
     for (const [, key] of doc.matchAll(/href="\.\/([^"]+)"/gu)) assert.ok(files.has(key), key);
   }
 });

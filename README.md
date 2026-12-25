@@ -1,6 +1,6 @@
 # DeskRelay
 
-[**直接试用**](https://cjy-cwj.github.io/deskrelay-skills/) · [**下载整套 ZIP**](https://cjy-cwj.github.io/deskrelay-skills/DeskRelay-0.1.0.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS.txt) · [English](README.en.md)
+[**直接试用**](https://cjy-cwj.github.io/deskrelay-skills/) · [**下载整套 ZIP**](https://cjy-cwj.github.io/deskrelay-skills/DeskRelay-0.1.1.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS-0.1.1.txt) · [English](README.en.md)
 
 给 Codex、DeepSeek Harness 和 Antigravity 的三个开源 Skill。把一段长对话交接给下一个 AI，按编号找出两次导出间的变化，或把 Markdown 变成能离线打开的手册。
 
@@ -12,11 +12,13 @@
 
 网页不需要账号或 API 密钥。整套 ZIP 里的 `DeskRelay.html` 可以断网使用。浏览器版只整理你输入的要点。需要 AI 从当前对话提炼进度时，用对应的 Skill。
 
+**换成自己的表格**　从表格软件复制带表头的几行，直接粘贴到「旧表」或「新表」。首次粘贴会移除两份内置示例。接着粘贴另一张表，勾选编号列即可。也可以分别导入 CSV 或 TSV 文件。如果已手动修改过示例，先点「清空」。
+
 | 工具 | 能得到什么 | 单独下载 |
 | --- | --- | --- |
-| [relay-diff](plugins/deskrelay/skills/relay-diff/SKILL.md) | 按一列或多列比对 CSV、TSV，保留前导零，识别重复编号，导出可筛选的 HTML 或 JSON | [表格对比 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.0.zip) |
-| [relay-handoff](plugins/deskrelay/skills/relay-handoff/SKILL.md) | 可复制的 Markdown 交接单，区分决定、证据、未决问题和下一步 | [任务交接 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.0.zip) |
-| [relay-page](plugins/deskrelay/skills/relay-page/SKILL.md) | 带章节导航、任务清单和打印样式的单文件网页，可选暖纸、墨紫、松绿 | [离线排版 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.0.zip) |
+| [relay-diff](plugins/deskrelay/skills/relay-diff/SKILL.md) | 按一列或多列比对 CSV、TSV，保留前导零，识别重复编号，导出可筛选的 HTML 或 JSON | [表格对比 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.1.zip) |
+| [relay-handoff](plugins/deskrelay/skills/relay-handoff/SKILL.md) | 可复制的 Markdown 交接单，区分决定、证据、未决问题和下一步 | [任务交接 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.1.zip) |
+| [relay-page](plugins/deskrelay/skills/relay-page/SKILL.md) | 带章节导航、任务清单和打印样式的单文件网页，可选暖纸、墨紫、松绿 | [离线排版 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.1.zip) |
 
 ## 选择一种安装方式
 
@@ -88,4 +90,4 @@ node plugins/deskrelay/skills/relay-page/scripts/run.mjs --input handoff.md --th
 
 ## 参与维护
 
-从源码执行 `node --test` 和 `node scripts/build.mjs`。测试使用合成样例和临时工作区。欢迎提交[最小复现](https://github.com/cjy-cwj/deskrelay-skills/issues)，请替换个人信息、内部链接和真实业务值。[贡献说明](CONTRIBUTING.md) · [MIT 许可](LICENSE)
+从源码执行 `node --test` 和 `node scripts/build.mjs`。测试使用合成样例和临时工作区。欢迎提交[最小复现](https://github.com/cjy-cwj/deskrelay-skills/issues/new?template=reproduce.md)，请替换个人信息、内部链接和真实业务值。[贡献说明](CONTRIBUTING.md) · [MIT 许可](LICENSE)

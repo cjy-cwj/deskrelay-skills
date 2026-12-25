@@ -232,15 +232,13 @@ function update() {
     else renderPage();
   } catch (error) { invalid(error.message); }
 }
-for (const area of all('.edit textarea')) area.oninput = event => {
+function clearTableExample() {
+  const encoding = $('encoding').value;
+  setExample('diff', false);
+  $('encoding').value = encoding;
+}
+function edited(area) {
   serial++;
-  if (mode === 'diff' && sample.diff && event.inputType === 'insertFromPaste') {
-    const pasted = area.value;
-    const oldEncoding = $('encoding').value;
-    setExample('diff', false);
-    $('encoding').value = oldEncoding;
-    area.value = pasted;
-  }
   sample[mode] = false;
   if (mode === 'diff') {
     $(area.id + '-label').textContent = '已编辑';
@@ -251,7 +249,12 @@ for (const area of all('.edit textarea')) area.oninput = event => {
   $('download').disabled = $('secondary').disabled = true;
   clearTimeout(timer);
   timer = setTimeout(update, 130);
-};
+}
+for (const area of all('.edit textarea')) {
+  if (area.id === 'before' || area.id === 'after') {
+    bindTableInput(area, () => sample.diff, clearTableExample, edited);
+  } else area.oninput = () => edited(area);
+}
 $('theme').onchange = $('brief').onchange = update;
 $('download').onclick = () => {
   if (!result) return;
@@ -291,10 +294,7 @@ $('input-file').onchange = async event => {
     if (ticket !== serial) return;
     const value = decodeTable(bytes, table ? encoding : 'utf-8');
     if (value.includes('\0')) throw Error('请检查文件格式与编码。');
-    if (table && sample.diff) {
-      setExample('diff', false);
-      $('encoding').value = encoding;
-    }
+    if (table && sample.diff) clearTableExample();
     if (table) {
       $(id + '-label').textContent = file.name;
       $('find').value = '';
