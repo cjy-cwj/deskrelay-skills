@@ -1,6 +1,6 @@
 # DeskRelay
 
-[**直接试用**](https://cjy-cwj.github.io/deskrelay-skills/) · [**下载整套 ZIP**](https://cjy-cwj.github.io/deskrelay-skills/DeskRelay-0.1.1.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS-0.1.1.txt) · [English](README.en.md)
+[**直接试用**](https://cjy-cwj.github.io/deskrelay-skills/) · [**下载整套 ZIP**](https://cjy-cwj.github.io/deskrelay-skills/DeskRelay-0.1.2.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS-0.1.2.txt) · [English](README.en.md)
 
 给 Codex、DeepSeek Harness 和 Antigravity 的三个开源 Skill。把一段长对话交接给下一个 AI，按编号找出两次导出间的变化，或把 Markdown 变成能离线打开的手册。
 
@@ -14,11 +14,13 @@
 
 **换成自己的表格**　从表格软件复制带表头的几行，直接粘贴到「旧表」或「新表」。首次粘贴会移除两份内置示例。接着粘贴另一张表，勾选编号列即可。也可以分别导入 CSV 或 TSV 文件。如果已手动修改过示例，先点「清空」。
 
+**导入失败时**　如果文件有未闭合的引号、重复表头，或 Markdown 为空，输入框旁会显示原因。原来的内容和预览会保留。修正文件后，只要重新导入那一份。两张表可以连续选择，读取顺序不影响配对。
+
 | 工具 | 能得到什么 | 单独下载 |
 | --- | --- | --- |
-| [relay-diff](plugins/deskrelay/skills/relay-diff/SKILL.md) | 按一列或多列比对 CSV、TSV，保留前导零，识别重复编号，导出可筛选的 HTML 或 JSON | [表格对比 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.1.zip) |
-| [relay-handoff](plugins/deskrelay/skills/relay-handoff/SKILL.md) | 可复制的 Markdown 交接单，区分决定、证据、未决问题和下一步 | [任务交接 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.1.zip) |
-| [relay-page](plugins/deskrelay/skills/relay-page/SKILL.md) | 带章节导航、任务清单和打印样式的单文件网页，可选暖纸、墨紫、松绿 | [离线排版 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.1.zip) |
+| [relay-diff](plugins/deskrelay/skills/relay-diff/SKILL.md) | 按一列或多列比对 CSV、TSV，保留前导零，识别重复编号，导出可筛选的 HTML 或 JSON | [表格对比 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.2.zip) |
+| [relay-handoff](plugins/deskrelay/skills/relay-handoff/SKILL.md) | 可复制的 Markdown 交接单，区分决定、证据、未决问题和下一步 | [任务交接 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.2.zip) |
+| [relay-page](plugins/deskrelay/skills/relay-page/SKILL.md) | 带章节导航、任务清单和打印样式的单文件网页，可选暖纸、墨紫、松绿 | [离线排版 ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.2.zip) |
 
 ## 选择一种安装方式
 

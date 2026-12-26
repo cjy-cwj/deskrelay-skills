@@ -1,16 +1,18 @@
 # DeskRelay
 
-[Try the tools](https://cjy-cwj.github.io/deskrelay-skills/) · [Download the kit](https://cjy-cwj.github.io/deskrelay-skills/DeskRelay-0.1.1.zip) · [Checksums](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS-0.1.1.txt) · [中文](README.md)
+[Try the tools](https://cjy-cwj.github.io/deskrelay-skills/) · [Download the kit](https://cjy-cwj.github.io/deskrelay-skills/DeskRelay-0.1.2.zip) · [Checksums](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS-0.1.2.txt) · [中文](README.md)
 
 Three portable skills for Codex, DeepSeek Harness and Antigravity. Each works on its own. The kit includes a Chinese-language browser demo that runs offline as `DeskRelay.html`. It uses the same processing code as the CLI, with no model or API key involved.
 
 Paste a range with headers into either the old (旧表) or new (新表) table. The first paste replaces both untouched samples. Paste the other range and select the key column. If you already edited the demo, click 清空 to clear it first. You can also import CSV or TSV files.
 
+If a table has an unclosed quote or duplicate headers, or a Markdown file is empty, the editor keeps the previous input and preview. Correct the file and retry that field. When you select both tables in quick succession, they can finish loading in either order.
+
 | Skill | Job | Download |
 | --- | --- | --- |
-| `relay-diff` | Compare two delimited exports by ID or composite keys. Keep leading zeroes, flag duplicates and inspect field-level changes. | [ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.1.zip) |
-| `relay-handoff` | Prepare a restart note with decisions, evidence, constraints, unresolved questions and a next step. | [ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.1.zip) |
-| `relay-page` | Make a single printable HTML file from Markdown. Includes three themes and section navigation. | [ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.1.zip) |
+| `relay-diff` | Compare two delimited exports by ID or composite keys. Keep leading zeroes, flag duplicates and inspect field-level changes. | [ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.2.zip) |
+| `relay-handoff` | Prepare a restart note with decisions, evidence, constraints, unresolved questions and a next step. | [ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.2.zip) |
+| `relay-page` | Make a single printable HTML file from Markdown. Includes three themes and section navigation. | [ZIP](https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.2.zip) |
 
 ## Install one way
 

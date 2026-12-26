@@ -21,7 +21,8 @@ const tools = {
 const fieldNames = { goal: '目标 *', constraints: '约束与权限', decisions: '已确定', done: '已完成', evidence: '验证依据', pending: '待确认', next: '下一步 *' };
 const kindNames = { all: '全部', added: '新增', removed: '删除', changed: '修改', unchanged: '未变' };
 const sample = { diff: true, handoff: true, page: true };
-let mode = 'diff', result, filter = 'all', limit = 30, timer, toastTimer, fileTarget, serial = 0, columns = [], keys = [];
+const imports = new Map();
+let mode = 'diff', result, filter = 'all', limit = 30, timer, toastTimer, fileTarget, columns = [], keys = [];
 let method = 'skills';
 function node(tag, text, cls) {
   const out = document.createElement(tag);
@@ -94,10 +95,19 @@ function setExample(which, use) {
     $('theme').value = 'paper';
   }
 }
+function clearImportError(id) {
+  const alert = $(id + '-error');
+  alert.hidden = true;
+  alert.textContent = '';
+}
 function resetCurrent(use) {
   if (!sample[mode] && all('#edit-' + mode + ' textarea').some(a => a.value) &&
       !confirm(use ? '恢复示例会替换当前输入，继续吗？' : '清空这个工具的全部输入？')) return;
-  serial++;
+  imports.clear();
+  if (mode === 'diff') {
+    clearImportError('before');
+    clearImportError('after');
+  } else if (mode === 'page') clearImportError('source');
   setExample(mode, use);
   update();
 }
@@ -171,8 +181,9 @@ for (const key of ['all', 'changed', 'added', 'removed']) {
 }
 $('find').oninput = resetFilter;
 $('more').onclick = () => { limit += 30; visibleRows(); };
-function compare() {
+function compare(prepared) {
   const read = (id, label) => {
+    if (prepared?.id === id) return prepared.data;
     try { return parseTable($(id).value); }
     catch (error) { throw Error(label + ' · ' + error.message); }
   };
@@ -204,8 +215,8 @@ function renderNote() {
   $('note-output').textContent = result.markdown;
   $('note-count').textContent = result.length + ' 字 · 已遮盖 ' + result.redactions + ' 处';
 }
-function renderPage() {
-  result = page($('source').value, { theme: $('theme').value });
+function renderPage(prepared) {
+  result = prepared?.id === 'source' ? prepared.data : page($('source').value, { theme: $('theme').value });
   $('reader').srcdoc = result.html;
   $('reader-info').textContent = result.sections + ' 个章节 · ' + result.links + ' 个链接' +
     (result.inert ? ' · ' + result.inert + ' 处图片或链接以文字显示' : '') +
@@ -219,7 +230,7 @@ function invalid(message) {
   $('download').disabled = true;
   $('secondary').disabled = true;
 }
-function update() {
+function update(prepared) {
   clearTimeout(timer);
   $('problem').hidden = true;
   $('badge').textContent = sample[mode] ? '读书会示例' : '';
@@ -227,9 +238,9 @@ function update() {
   $('secondary').disabled = false;
   $('preview-' + mode).hidden = false;
   try {
-    if (mode === 'diff') compare();
+    if (mode === 'diff') compare(prepared);
     else if (mode === 'handoff') renderNote();
-    else renderPage();
+    else renderPage(prepared);
   } catch (error) { invalid(error.message); }
 }
 function clearTableExample() {
@@ -238,7 +249,8 @@ function clearTableExample() {
   $('encoding').value = encoding;
 }
 function edited(area) {
-  serial++;
+  imports.delete(area.id);
+  if (mode !== 'handoff') clearImportError(area.id);
   sample[mode] = false;
   if (mode === 'diff') {
     $(area.id + '-label').textContent = '已编辑';
@@ -255,7 +267,7 @@ for (const area of all('.edit textarea')) {
     bindTableInput(area, () => sample.diff, clearTableExample, edited);
   } else area.oninput = () => edited(area);
 }
-$('theme').onchange = $('brief').onchange = update;
+$('theme').onchange = $('brief').onchange = () => update();
 $('download').onclick = () => {
   if (!result) return;
   try {
@@ -273,6 +285,7 @@ $('secondary').onclick = () => {
 $('to-page').onclick = () => {
   if (!result || !result.markdown) return;
   if (!sample.page && $('source').value && !confirm('用交接单替换当前排版原文？')) return;
+  clearImportError('source');
   $('source').value = result.markdown;
   sample.page = false;
   location.hash = 'page';
@@ -286,26 +299,40 @@ for (const button of all('[data-import]')) button.onclick = () => {
 $('input-file').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
-  const ticket = ++serial, id = fileTarget, table = id !== 'source', encoding = $('encoding').value;
+  // A new read supersedes only the same field. Either table can finish first.
+  const ticket = Symbol(), id = fileTarget, table = id !== 'source', encoding = $('encoding').value;
+  imports.set(id, ticket);
+  let value, data;
   try {
     if (table && /\.xlsx?$/iu.test(file.name)) throw Error('请先把需要的工作表导出为 CSV，再导入。');
     if (file.size > (table ? maxBytes : 2097152)) throw Error(table ? '每份表上限 8 MiB。' : '单篇上限 2 MiB。');
     const bytes = await file.arrayBuffer();
-    if (ticket !== serial) return;
-    const value = decodeTable(bytes, table ? encoding : 'utf-8');
+    if (imports.get(id) !== ticket) return;
+    value = decodeTable(bytes, table ? encoding : 'utf-8');
     if (value.includes('\0')) throw Error('请检查文件格式与编码。');
-    if (table && sample.diff) clearTableExample();
-    if (table) {
-      $(id + '-label').textContent = file.name;
-      $('find').value = '';
-      filter = 'all';
-    }
-    $(id).value = value;
-    sample[mode] = false;
-    update();
+    // Check just this file before replacing any text. A different schema or
+    // unmatched key can still be corrected by changing the other table.
+    data = table ? parseTable(value) : page(value, { theme: $('theme').value });
   } catch (error) {
-    if (ticket === serial) invalid(error.message + ' 原输入已保留。');
+    if (imports.get(id) === ticket) {
+      const alert = $(id + '-error');
+      alert.textContent = '未导入「' + file.name + '」。' + error.message + ' 原输入已保留。';
+      alert.hidden = false;
+    }
+    return;
+  } finally {
+    if (imports.get(id) === ticket) imports.delete(id);
   }
+  clearImportError(id);
+  if (table && sample.diff) clearTableExample();
+  if (table) {
+    $(id + '-label').textContent = file.name;
+    $('find').value = '';
+    filter = 'all';
+  }
+  $(id).value = value;
+  sample[mode] = false;
+  update({ id, data });
 };
 function prompt() {
   const prefix = method === 'codex' ? '$deskrelay:relay-' : method === 'skills' ? '$relay-' : '/relay-';
@@ -325,7 +352,7 @@ for (const b of all('[data-method]')) b.onclick = () => {
 function openTool() {
   const next = location.hash.slice(1);
   if (!Object.hasOwn(tools, next) && next) return;
-  serial++;
+  imports.clear();
   mode = next || 'diff';
   const info = tools[mode];
   $('headline').replaceChildren(document.createTextNode(info.title[0]), node('em', info.title[1]));

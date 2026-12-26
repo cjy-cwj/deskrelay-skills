@@ -58,9 +58,11 @@
         <div id="edit-diff" class="form">
           <div class="line"><label for="encoding">导入编码</label><select id="encoding"><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select><span class="muted">CSV / TSV · 每份 ≤ 8 MiB</span></div>
           <div class="drop"><div class="filebar"><label for="before">旧表</label><span id="before-label">上午导出.csv</span><button class="plain" data-import="before"><svg><use href="#i-upload"/></svg>导入旧表</button></div>
-            <textarea id="before" rows="4" spellcheck="false" placeholder="粘贴旧表，第一行为表头"></textarea></div>
+            <textarea id="before" rows="4" spellcheck="false" aria-describedby="before-error" placeholder="粘贴旧表，第一行为表头"></textarea></div>
+          <p class="problem" role="alert" id="before-error" hidden></p>
           <div class="drop"><div class="filebar"><label for="after">新表</label><span id="after-label">晚间导出.csv</span><button class="plain" data-import="after"><svg><use href="#i-upload"/></svg>导入新表</button></div>
-            <textarea id="after" rows="4" spellcheck="false" placeholder="粘贴新表，第一行为表头"></textarea></div>
+            <textarea id="after" rows="4" spellcheck="false" aria-describedby="after-error" placeholder="粘贴新表，第一行为表头"></textarea></div>
+          <p class="problem" role="alert" id="after-error" hidden></p>
           <fieldset><legend>匹配列 <span>可选多列组合</span></legend><div id="keys"></div></fieldset>
           <div class="help">首次粘贴或导入会清除两份示例。编号须唯一，前导零和空格会保留。</div>
         </div>
@@ -72,7 +74,8 @@
         <div id="edit-page" class="form" hidden>
           <div class="line styles"><label for="theme">主题</label><select id="theme"><option value="paper">暖纸</option><option value="ink">墨紫</option><option value="sea">松绿</option></select>
             <button class="plain" data-import="source"><svg><use href="#i-upload"/></svg>导入 Markdown</button></div>
-          <textarea id="source" rows="17" spellcheck="false" aria-label="Markdown 原文" placeholder="在这里输入 Markdown"></textarea>
+          <p class="problem" role="alert" id="source-error" hidden></p>
+          <textarea id="source" rows="17" spellcheck="false" aria-describedby="source-error" aria-label="Markdown 原文" placeholder="在这里输入 Markdown"></textarea>
           <p class="help">支持常见标题、列表、引用、代码和简单表格。图片保留说明，原始 HTML 显示为文字。</p>
         </div>
         <input type="file" id="input-file" hidden>

@@ -1,6 +1,6 @@
 {
   "name": "deskrelay",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Create handoff notes, compare CSV exports by key, and turn Markdown into offline reading pages. Includes local Node.js tools.",
   "author": { "name": "DeskRelay contributors" },
   "homepage": "https://cjy-cwj.github.io/deskrelay-skills/",

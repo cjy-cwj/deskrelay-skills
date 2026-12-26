@@ -47,7 +47,8 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
 .field{min-width:0;display:grid;gap:4px}.field textarea{font-size:14px;line-height:1.55;font-family:inherit;min-height:76px;padding:7px 10px}.field:first-child,.field:last-child,.field:nth-child(2){grid-column:1/-1}
 .check{display:flex;align-items:center;font-size:13px;gap:7px;color:var(--dim)}
 .pass-result{font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;white-space:pre-wrap;padding:0;max-height:630px;overflow:auto;margin:16px 0}
-#reader{border:1px solid var(--line);width:100%;height:490px;border-radius:9px;display:block;background:#fff}#reader-info,.styles+textarea+.help{margin-top:11px}
+.edit .problem{margin:10px 0;padding:10px 12px;font-size:13px;line-height:1.55}
+#reader{border:1px solid var(--line);width:100%;height:490px;border-radius:9px;display:block;background:#fff}#reader-info,#source+.help{margin-top:11px}
 .prompt{margin:16px 0 0;gap:18px;padding:14px 22px;border:1px solid #dfdaf6;border-radius:12px;background:#f0edff87;font-size:14px}
 .prompt code{font-family:inherit;flex:1;min-width:0}.prompt span{font-weight:650;color:var(--accent)}
 #install{margin:64px 0 36px}#install h2{font-size:28px;letter-spacing:-.04em}

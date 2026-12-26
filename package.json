@@ -1,6 +1,6 @@
 {
   "name": "deskrelay-skills",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Three portable, local-first skills for task handoff, spreadsheet comparison and readable offline pages.",
   "license": "MIT",
   "private": true,

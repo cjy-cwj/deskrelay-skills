@@ -68,7 +68,11 @@ test('the original public checksum URL covers legacy and current ZIP names exact
     assert.ok(!filenames.has(name), name);
     filenames.add(name);
   }
-  assert.ok(filenames.has('DeskRelay-0.1.0.zip'));
+  for (const prior of ['0.1.0', '0.1.1']) {
+    for (const name of ['DeskRelay', 'relay-diff', 'relay-page', 'relay-handoff']) {
+      assert.ok(filenames.has(name + '-' + prior + '.zip'));
+    }
+  }
   for (const row of files.get('SHA256SUMS-' + version + '.txt').trim().split('\n')) assert.ok(all.includes(row));
 });
 

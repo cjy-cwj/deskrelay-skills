@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "deskrelay",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "displayName": "DeskRelay",
   "description": "Prepare a handoff for the next AI session, compare CSV exports by key and turn Markdown into readable offline pages. Includes local Node.js scripts.",
   "author": { "name": "DeskRelay contributors", "url": "https://github.com/cjy-cwj/deskrelay-skills" },
