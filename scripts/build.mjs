@@ -42,9 +42,10 @@ export async function html(offline = false) {
   const variables = {
     STYLE: await read('site/style.css'), SCRIPT: await client(), VERSION: version,
     ICON: Buffer.from(await read(plugin + 'assets/mark.svg')).toString('base64'),
-    REPO: repo, DOWNLOAD: offline ? home : './'
+    REPO: repo, DOWNLOAD: offline ? home : './',
+    KIT_ENTRY: offline ? '' : '<p>还想批改练习或检查 ZIP 文件名？<a href="' + home + 'kit/">试用复习包生成器，下载五个 Skill 的合集 ↗</a></p>'
   };
-  return (await read('site/index.html')).replace(/@@([A-Z]+)@@/gu, (_, key) => {
+  return (await read('site/index.html')).replace(/@@([A-Z_]+)@@/gu, (_, key) => {
     if (!Object.hasOwn(variables, key)) throw Error('Unknown variable ' + key);
     return variables[key];
   });
