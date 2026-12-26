@@ -26,6 +26,21 @@ export const sources = [
 }));
 export const digest = data=>createHash('sha256').update(data).digest('hex');
 
+// Published Pages links are convenient for people, but two of the public
+// filenames intentionally track their latest release. Build from the exact
+// Pages commits instead. Keep the original sources.json inside Kit 0.1.0.
+const snapshots = new Map([
+  ['deskrelay-skills','5498c1434982605ad933f6d5dbd5e5a6c0e1954f'],
+  ['treeferry','050f03ac45cb15d717e9d84d0705f99f6e1c08c8'],
+  ['studyloop','c276f581c7b3af0ad46583248b4bf71c40877dd9']
+]);
+export function snapshotURL(spec) {
+  const repo=new URL(spec.url).pathname.split('/')[1];
+  const revision=snapshots.get(repo);
+  if(!revision || !sources.includes(spec)) throw Error('Unknown release input');
+  return 'https://raw.githubusercontent.com/cjy-cwj/'+repo+'/'+revision+'/'+spec.archive;
+}
+
 // The five small ZIPs all use store mode. Parse only the exact versioned
 // inputs above. Never extract a file into a user-supplied destination.
 export function unpack(spec, data) {

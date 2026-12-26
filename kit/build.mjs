@@ -5,7 +5,7 @@ import { resolve, dirname } from 'node:path';
 import { Script } from 'node:vm';
 import { createHash } from 'node:crypto';
 import { archive } from '../scripts/zip.mjs';
-import { sources, unpack, digest } from './sources.mjs';
+import { sources, unpack, digest, snapshotURL } from './sources.mjs';
 import { adapters, base, kitVersion, kitName } from './adapters.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
@@ -15,8 +15,9 @@ const wrapped = (source,names)=>'(()=>{\n'+plain(source)+'\nreturn {'+names+'};\
 
 async function getArchive(spec,options) {
   if (options.download) {
-    const resp=await fetch(spec.url,{redirect:'error',signal:AbortSignal.timeout(25000)});
-    if (!resp.ok) throw Error('HTTP '+resp.status+' '+spec.url);
+    const url=snapshotURL(spec);
+    const resp=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(25000)});
+    if (!resp.ok) throw Error('HTTP '+resp.status+' '+url);
     const chunks=[];
     let size=0;
     for await (const part of resp.body) {

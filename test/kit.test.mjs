@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';
 import { materials, beginReview } from '../kit/packets.mjs';
 import { packetBytes } from '../kit/store-zip.mjs';
-import { digest, sources, unpack } from '../kit/sources.mjs';
+import { digest, sources, unpack, snapshotURL } from '../kit/sources.mjs';
 import { adapters, base, kitVersion } from '../kit/adapters.mjs';
 import { handoff } from '../plugins/deskrelay/skills/relay-handoff/scripts/handoff.mjs';
 import { page } from '../plugins/deskrelay/skills/relay-page/scripts/page.mjs';
@@ -153,6 +153,19 @@ test('pinned inputs are checked before unpacking, including names, lengths and C
   modified[39]^=1;
   assert.throws(()=>unpack(spec,modified),/input\.zip/u);
   assert.throws(()=>unpack({...spec,hash:digest(modified)},modified),/input\.zip/u);
+});
+
+test('online builds use fixed release commits even when Pages follows a later release',()=>{
+  for (const spec of sources) {
+    const pinned=new URL(snapshotURL(spec));
+    assert.equal(pinned.origin,'https://raw.githubusercontent.com');
+    const [,owner,repo,sha,archive]=pinned.pathname.split('/');
+    assert.equal(owner,'cjy-cwj');
+    assert.equal(repo,new URL(spec.url).pathname.split('/')[1]);
+    assert.match(sha,/^[0-9a-f]{40}$/u);
+    assert.equal(archive,spec.archive);
+  }
+  assert.throws(()=>snapshotURL({...sources[0],archive:'other.zip'}),/Unknown release input/u);
 });
 
 test('five independent inputs map to one local marketplace without setup hooks',()=>{
