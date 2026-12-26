@@ -62,7 +62,8 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
 .field{min-width:0;display:grid;gap:4px}.field textarea{font-size:14px;line-height:1.55;font-family:inherit;min-height:76px;padding:7px 10px}.field:first-child,.field:last-child,.field:nth-child(2){grid-column:1/-1}
 .check{display:flex;align-items:center;font-size:13px;gap:7px;color:var(--dim)}
 .pass-result{font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;white-space:pre-wrap;padding:0;max-height:630px;overflow:auto;margin:16px 0}
-#reader{border:1px solid var(--line);width:100%;height:490px;border-radius:9px;display:block;background:#fff}#reader-info,.styles+textarea+.help{margin-top:11px}
+.edit .problem{margin:10px 0;padding:10px 12px;font-size:13px;line-height:1.55}
+#reader{border:1px solid var(--line);width:100%;height:490px;border-radius:9px;display:block;background:#fff}#reader-info,#source+.help{margin-top:11px}
 .prompt{margin:16px 0 0;gap:18px;padding:14px 22px;border:1px solid #dfdaf6;border-radius:12px;background:#f0edff87;font-size:14px}
 .prompt code{font-family:inherit;flex:1;min-width:0}.prompt span{font-weight:650;color:var(--accent)}
 #install{margin:64px 0 36px}#install h2{font-size:28px;letter-spacing:-.04em}
@@ -97,11 +98,11 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
   <header class="sitehead">
     <div class="wrap headrow">
       <a href="#diff" class="logo"><img alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgNjQgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVza1JlbGF5Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzU3NDViZCIvPgogIDxwYXRoIGQ9Ik0xNCAxNWgxNmExNyAxNyAwIDEgMSAwIDM0aC03di04aDdhOSA5IDAgMSAwIDAtMThIMTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTEwIDMyaDE4bS01LTUgNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdmODliIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">DeskRelay</a>
-      <span class="version">v0.1.1</span>
+      <span class="version">v0.1.2</span>
       <nav aria-label="网站导航">
         <a href="#install">安装指南</a>
         <a class="source" href="https://github.com/cjy-cwj/deskrelay-skills" target="_blank" rel="noopener">GitHub <svg><use href="#i-arrow"/></svg></a>
-        <a class="btn primary" href="./DeskRelay-0.1.1.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
+        <a class="btn primary" href="./DeskRelay-0.1.2.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
       </nav>
     </div>
   </header>
@@ -125,9 +126,11 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
         <div id="edit-diff" class="form">
           <div class="line"><label for="encoding">导入编码</label><select id="encoding"><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select><span class="muted">CSV / TSV · 每份 ≤ 8 MiB</span></div>
           <div class="drop"><div class="filebar"><label for="before">旧表</label><span id="before-label">上午导出.csv</span><button class="plain" data-import="before"><svg><use href="#i-upload"/></svg>导入旧表</button></div>
-            <textarea id="before" rows="4" spellcheck="false" placeholder="粘贴旧表，第一行为表头"></textarea></div>
+            <textarea id="before" rows="4" spellcheck="false" aria-describedby="before-error" placeholder="粘贴旧表，第一行为表头"></textarea></div>
+          <p class="problem" role="alert" id="before-error" hidden></p>
           <div class="drop"><div class="filebar"><label for="after">新表</label><span id="after-label">晚间导出.csv</span><button class="plain" data-import="after"><svg><use href="#i-upload"/></svg>导入新表</button></div>
-            <textarea id="after" rows="4" spellcheck="false" placeholder="粘贴新表，第一行为表头"></textarea></div>
+            <textarea id="after" rows="4" spellcheck="false" aria-describedby="after-error" placeholder="粘贴新表，第一行为表头"></textarea></div>
+          <p class="problem" role="alert" id="after-error" hidden></p>
           <fieldset><legend>匹配列 <span>可选多列组合</span></legend><div id="keys"></div></fieldset>
           <div class="help">首次粘贴或导入会清除两份示例。编号须唯一，前导零和空格会保留。</div>
         </div>
@@ -139,7 +142,8 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
         <div id="edit-page" class="form" hidden>
           <div class="line styles"><label for="theme">主题</label><select id="theme"><option value="paper">暖纸</option><option value="ink">墨紫</option><option value="sea">松绿</option></select>
             <button class="plain" data-import="source"><svg><use href="#i-upload"/></svg>导入 Markdown</button></div>
-          <textarea id="source" rows="17" spellcheck="false" aria-label="Markdown 原文" placeholder="在这里输入 Markdown"></textarea>
+          <p class="problem" role="alert" id="source-error" hidden></p>
+          <textarea id="source" rows="17" spellcheck="false" aria-describedby="source-error" aria-label="Markdown 原文" placeholder="在这里输入 Markdown"></textarea>
           <p class="help">支持常见标题、列表、引用、代码和简单表格。图片保留说明，原始 HTML 显示为文字。</p>
         </div>
         <input type="file" id="input-file" hidden>
@@ -181,9 +185,9 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
       <div id="guide-skills" class="guide">
         <p>把解压后的 <code>relay-…</code> 文件夹放到项目根目录下的 <code>.agents/skills/</code>，在该项目新开对话。Codex CLI 用 <code>$</code> 选择，DeepSeek Harness 和 Antigravity 用 <code>/</code> 选择。</p>
         <div class="packlinks">
-          <a href="./relay-diff-0.1.1.zip" download><svg><use href="#i-sheet"/></svg><span>表格对比<small>relay-diff</small></span><svg><use href="#i-download"/></svg></a>
-          <a href="./relay-handoff-0.1.1.zip" download><svg><use href="#i-pass"/></svg><span>任务交接<small>relay-handoff</small></span><svg><use href="#i-download"/></svg></a>
-          <a href="./relay-page-0.1.1.zip" download><svg><use href="#i-note"/></svg><span>离线排版<small>relay-page</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-diff-0.1.2.zip" download><svg><use href="#i-sheet"/></svg><span>表格对比<small>relay-diff</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-handoff-0.1.2.zip" download><svg><use href="#i-pass"/></svg><span>任务交接<small>relay-handoff</small></span><svg><use href="#i-download"/></svg></a>
+          <a href="./relay-page-0.1.2.zip" download><svg><use href="#i-note"/></svg><span>离线排版<small>relay-page</small></span><svg><use href="#i-download"/></svg></a>
         </div>
         <p class="help">按官方目录规范，OpenCode 也可使用 <code>.agents/skills/</code>，Claude Code 使用 <code>.claude/skills/</code>。这两个客户端尚未实测。</p>
       </div>
@@ -204,7 +208,7 @@ codex plugin add deskrelay@deskrelay-skills</pre><button class="plain" data-copy
 agy plugin install ./plugins/deskrelay</pre><button class="plain" data-copy="cmd-agy">复制命令</button></div>
         <p>新开会话，输入 <code>/relay-diff</code> 试用。只想在一个项目里使用时，选择「单个 Skill」。</p>
       </div>
-      <div class="footnote"><a class="btn primary" href="./DeskRelay-0.1.1.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./SHA256SUMS-0.1.1.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme" target="_blank" rel="noreferrer">使用说明 ↗</a></div>
+      <div class="footnote"><a class="btn primary" href="./DeskRelay-0.1.2.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./SHA256SUMS-0.1.2.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme" target="_blank" rel="noreferrer">使用说明 ↗</a></div>
     </section>
   </main>
   <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="https://github.com/cjy-cwj/deskrelay-skills/issues/new?template=reproduce.md" target="_blank" rel="noreferrer">反馈问题 ↗</a></footer>
@@ -724,7 +728,8 @@ const tools = {
 const fieldNames = { goal: '目标 *', constraints: '约束与权限', decisions: '已确定', done: '已完成', evidence: '验证依据', pending: '待确认', next: '下一步 *' };
 const kindNames = { all: '全部', added: '新增', removed: '删除', changed: '修改', unchanged: '未变' };
 const sample = { diff: true, handoff: true, page: true };
-let mode = 'diff', result, filter = 'all', limit = 30, timer, toastTimer, fileTarget, serial = 0, columns = [], keys = [];
+const imports = new Map();
+let mode = 'diff', result, filter = 'all', limit = 30, timer, toastTimer, fileTarget, columns = [], keys = [];
 let method = 'skills';
 function node(tag, text, cls) {
   const out = document.createElement(tag);
@@ -797,10 +802,19 @@ function setExample(which, use) {
     $('theme').value = 'paper';
   }
 }
+function clearImportError(id) {
+  const alert = $(id + '-error');
+  alert.hidden = true;
+  alert.textContent = '';
+}
 function resetCurrent(use) {
   if (!sample[mode] && all('#edit-' + mode + ' textarea').some(a => a.value) &&
       !confirm(use ? '恢复示例会替换当前输入，继续吗？' : '清空这个工具的全部输入？')) return;
-  serial++;
+  imports.clear();
+  if (mode === 'diff') {
+    clearImportError('before');
+    clearImportError('after');
+  } else if (mode === 'page') clearImportError('source');
   setExample(mode, use);
   update();
 }
@@ -874,8 +888,9 @@ for (const key of ['all', 'changed', 'added', 'removed']) {
 }
 $('find').oninput = resetFilter;
 $('more').onclick = () => { limit += 30; visibleRows(); };
-function compare() {
+function compare(prepared) {
   const read = (id, label) => {
+    if (prepared?.id === id) return prepared.data;
     try { return parseTable($(id).value); }
     catch (error) { throw Error(label + ' · ' + error.message); }
   };
@@ -907,8 +922,8 @@ function renderNote() {
   $('note-output').textContent = result.markdown;
   $('note-count').textContent = result.length + ' 字 · 已遮盖 ' + result.redactions + ' 处';
 }
-function renderPage() {
-  result = page($('source').value, { theme: $('theme').value });
+function renderPage(prepared) {
+  result = prepared?.id === 'source' ? prepared.data : page($('source').value, { theme: $('theme').value });
   $('reader').srcdoc = result.html;
   $('reader-info').textContent = result.sections + ' 个章节 · ' + result.links + ' 个链接' +
     (result.inert ? ' · ' + result.inert + ' 处图片或链接以文字显示' : '') +
@@ -922,7 +937,7 @@ function invalid(message) {
   $('download').disabled = true;
   $('secondary').disabled = true;
 }
-function update() {
+function update(prepared) {
   clearTimeout(timer);
   $('problem').hidden = true;
   $('badge').textContent = sample[mode] ? '读书会示例' : '';
@@ -930,9 +945,9 @@ function update() {
   $('secondary').disabled = false;
   $('preview-' + mode).hidden = false;
   try {
-    if (mode === 'diff') compare();
+    if (mode === 'diff') compare(prepared);
     else if (mode === 'handoff') renderNote();
-    else renderPage();
+    else renderPage(prepared);
   } catch (error) { invalid(error.message); }
 }
 function clearTableExample() {
@@ -941,7 +956,8 @@ function clearTableExample() {
   $('encoding').value = encoding;
 }
 function edited(area) {
-  serial++;
+  imports.delete(area.id);
+  if (mode !== 'handoff') clearImportError(area.id);
   sample[mode] = false;
   if (mode === 'diff') {
     $(area.id + '-label').textContent = '已编辑';
@@ -958,7 +974,7 @@ for (const area of all('.edit textarea')) {
     bindTableInput(area, () => sample.diff, clearTableExample, edited);
   } else area.oninput = () => edited(area);
 }
-$('theme').onchange = $('brief').onchange = update;
+$('theme').onchange = $('brief').onchange = () => update();
 $('download').onclick = () => {
   if (!result) return;
   try {
@@ -976,6 +992,7 @@ $('secondary').onclick = () => {
 $('to-page').onclick = () => {
   if (!result || !result.markdown) return;
   if (!sample.page && $('source').value && !confirm('用交接单替换当前排版原文？')) return;
+  clearImportError('source');
   $('source').value = result.markdown;
   sample.page = false;
   location.hash = 'page';
@@ -989,26 +1006,40 @@ for (const button of all('[data-import]')) button.onclick = () => {
 $('input-file').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
-  const ticket = ++serial, id = fileTarget, table = id !== 'source', encoding = $('encoding').value;
+  // A new read supersedes only the same field. Either table can finish first.
+  const ticket = Symbol(), id = fileTarget, table = id !== 'source', encoding = $('encoding').value;
+  imports.set(id, ticket);
+  let value, data;
   try {
     if (table && /\.xlsx?$/iu.test(file.name)) throw Error('请先把需要的工作表导出为 CSV，再导入。');
     if (file.size > (table ? maxBytes : 2097152)) throw Error(table ? '每份表上限 8 MiB。' : '单篇上限 2 MiB。');
     const bytes = await file.arrayBuffer();
-    if (ticket !== serial) return;
-    const value = decodeTable(bytes, table ? encoding : 'utf-8');
+    if (imports.get(id) !== ticket) return;
+    value = decodeTable(bytes, table ? encoding : 'utf-8');
     if (value.includes('\0')) throw Error('请检查文件格式与编码。');
-    if (table && sample.diff) clearTableExample();
-    if (table) {
-      $(id + '-label').textContent = file.name;
-      $('find').value = '';
-      filter = 'all';
-    }
-    $(id).value = value;
-    sample[mode] = false;
-    update();
+    // Check just this file before replacing any text. A different schema or
+    // unmatched key can still be corrected by changing the other table.
+    data = table ? parseTable(value) : page(value, { theme: $('theme').value });
   } catch (error) {
-    if (ticket === serial) invalid(error.message + ' 原输入已保留。');
+    if (imports.get(id) === ticket) {
+      const alert = $(id + '-error');
+      alert.textContent = '未导入「' + file.name + '」。' + error.message + ' 原输入已保留。';
+      alert.hidden = false;
+    }
+    return;
+  } finally {
+    if (imports.get(id) === ticket) imports.delete(id);
   }
+  clearImportError(id);
+  if (table && sample.diff) clearTableExample();
+  if (table) {
+    $(id + '-label').textContent = file.name;
+    $('find').value = '';
+    filter = 'all';
+  }
+  $(id).value = value;
+  sample[mode] = false;
+  update({ id, data });
 };
 function prompt() {
   const prefix = method === 'codex' ? '$deskrelay:relay-' : method === 'skills' ? '$relay-' : '/relay-';
@@ -1028,7 +1059,7 @@ for (const b of all('[data-method]')) b.onclick = () => {
 function openTool() {
   const next = location.hash.slice(1);
   if (!Object.hasOwn(tools, next) && next) return;
-  serial++;
+  imports.clear();
   mode = next || 'diff';
   const info = tools[mode];
   $('headline').replaceChildren(document.createTextNode(info.title[0]), node('em', info.title[1]));
