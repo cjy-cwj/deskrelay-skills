@@ -72,6 +72,17 @@ function example(skills) {
     terms:'磁盘\n大小写\nSetup.md'
   };
 }
+export function kitLinks(offline) {
+  const worksheet='relay-worksheet-'+kitVersion+'.zip';
+  const prefix=offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/':
+    'https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v'+kitVersion+'/';
+  return {
+    KIT:prefix+kitName,WORKSHEET:prefix+worksheet,
+    MIRRORS:offline?'':'<div class="mirror-links"><span>GitHub Pages 备用下载</span>'+
+      '<a href="'+kitName+'" download>六件套 ↓</a><a href="'+worksheet+'" download>答题卡 Skill ↓</a></div>'
+  };
+}
+
 async function web(engine,skills,licenses,offline) {
   const sample=example(skills);
   const script = ["(()=>{'use strict';",engine,
@@ -80,10 +91,9 @@ async function web(engine,skills,licenses,offline) {
   if (/<\/script/iu.test(script)) throw Error('Unexpected script end');
   const vars = {
     SCRIPT:script,HASH:createHash('sha256').update(script).digest('base64'),
-    STYLE:await read('style.css'),VERSION:kitVersion,
+    STYLE:await read('style.css')+(offline?'':await read('../site/downloads.css')),VERSION:kitVersion,
     LICENSE:licenses.replaceAll('--','- -'),
-    KIT:offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/'+kitName:kitName,
-    WORKSHEET:(offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/':'')+'relay-worksheet-'+kitVersion+'.zip',
+    ...kitLinks(offline),
     PRACTICE:(offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/':'')+'Practice.html',
     GUIDE:'https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md'
   };

@@ -8,6 +8,7 @@ import { adapters, base, kitVersion } from '../kit/adapters.mjs';
 import { handoff } from '../plugins/deskrelay/skills/relay-handoff/scripts/handoff.mjs';
 import { page } from '../plugins/deskrelay/skills/relay-page/scripts/page.mjs';
 import { html, release, version } from '../scripts/build.mjs';
+import { kitLinks } from '../kit/build.mjs';
 
 const tools={page,handoff,sourceQuestion:q=>({...q})};
 const questions=[
@@ -37,6 +38,25 @@ test('the companion is linked online without silently repacking DeskRelay 0.1.2'
     const all=await release();
     assert.equal(digest(all.get('DeskRelay-0.1.2.zip')),'971e04339c5d3072450b828a2f3d324ac62f56159ba5dc1697b526883c1414fe');
   }
+});
+
+test('the web apps link to the correct tagged downloads, retain Pages mirrors and keep previews local',async()=>{
+  const url='https://github.com/cjy-cwj/deskrelay-skills/releases/download/';
+  const core='DeskRelay-'+version+'.zip';
+  const live=await html();
+  assert.equal(live.split('href="'+url+'v'+version+'/'+core+'"').length,3);
+  assert.ok(live.includes('href="./'+core+'" download'));
+  assert.equal(live.split('/releases/download/').length,3);
+  assert.ok(live.includes('href="./relay-diff-'+version+'.zip"'));
+  assert.doesNotMatch(await html(true),/\/releases\/download\//u);
+  const links=kitLinks(false), local=kitLinks(true);
+  for (const [key,name] of [['KIT','DeskRelay-Kit-'],['WORKSHEET','relay-worksheet-']]){
+    const file=name+kitVersion+'.zip';
+    assert.equal(links[key],url+'kit-v'+kitVersion+'/'+file);
+    assert.ok(links.MIRRORS.includes('href="'+file+'" download'));
+    assert.equal(local[key],'https://cjy-cwj.github.io/deskrelay-skills/kit/'+file);
+  }
+  assert.equal(local.MIRRORS,'');
 });
 
 test('worksheet contains only prompts and options, no answer, attempt or rationale fields',()=>{

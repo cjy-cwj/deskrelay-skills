@@ -39,10 +39,14 @@ async function client() {
 }
 
 export async function html(offline = false) {
+  const bundle = 'DeskRelay-' + version + '.zip';
   const variables = {
-    STYLE: await read('site/style.css'), SCRIPT: await client(), VERSION: version,
+    STYLE: await read('site/style.css') + (offline ? '' : await read('site/downloads.css')),
+    SCRIPT: await client(), VERSION: version,
     ICON: Buffer.from(await read(plugin + 'assets/mark.svg')).toString('base64'),
     REPO: repo, DOWNLOAD: offline ? home : './',
+    BUNDLE: (offline ? home : repo + '/releases/download/v' + version + '/') + bundle,
+    MIRROR: offline ? '' : '<a href="./' + bundle + '" download>备用下载</a>',
     KIT_ENTRY: offline ? '' : '<p>想用字幕出题或制作离线答题卡？<a href="' + home + 'kit/">试用复习包生成器，下载六个 Skill 的合集 ↗</a></p>'
   };
   return (await read('site/index.html')).replace(/@@([A-Z_]+)@@/gu, (_, key) => {
