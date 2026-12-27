@@ -47,7 +47,9 @@ export async function html(offline = false) {
     REPO: repo, DOWNLOAD: offline ? home : './',
     BUNDLE: (offline ? home : repo + '/releases/download/v' + version + '/') + bundle,
     MIRROR: offline ? '' : '<a href="./' + bundle + '" download>备用下载</a>',
-    KIT_ENTRY: offline ? '' : '<p>想用字幕出题或制作离线答题卡？<a href="' + home + 'kit/">试用复习包生成器，下载六个 Skill 的合集 ↗</a></p>'
+    COUNTS: offline ? '' : '<a class="source" href="' + home + 'downloads/">下载量对比 <svg><use href="#i-arrow"/></svg></a>',
+    KIT_ENTRY: offline ? '' : '<p>想用字幕出题或制作离线答题卡？<a href="' + home + 'kit/">试用复习包生成器，下载六个 Skill 的合集 ↗</a></p>' +
+      '<p>在维护开源项目？<a href="' + home + 'downloads/">比较两次 GitHub 下载记录，单独获取统计 Skill ↗</a></p>'
   };
   return (await read('site/index.html')).replace(/@@([A-Z_]+)@@/gu, (_, key) => {
     if (!Object.hasOwn(variables, key)) throw Error('Unknown variable ' + key);
