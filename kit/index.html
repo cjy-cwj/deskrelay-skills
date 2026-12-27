@@ -194,6 +194,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);f
  .box{padding:21px 24px}.result{margin-top:15px;margin-bottom:10px;padding:11px 18px}.file{padding:7px 0}
  .modes{margin:15px 0}.controls{margin-top:14px}details{margin-top:16px;padding-top:14px}
 }
+.mirror-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px;margin-top:18px;font-size:14px;color:var(--muted)}
+.mirror-links a{padding-block:8px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:420px){
+  .mirror-links span{flex-basis:100%}
+  .footnote .btn{flex-basis:100%;justify-content:center}
+  .footnote a:not(.btn){padding-block:7px}
+}
 </style>
 </head>
 <body>
@@ -279,7 +286,7 @@ SOFTWARE.
     DeskRelay <span>Kit</span>
   </a>
   <nav><a href="#skills">六个 Skill</a><a href="https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md" target="_blank" rel="noreferrer">安装说明</a>
-    <a class="button ink" href="DeskRelay-Kit-0.2.0.zip" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
+    <a class="button ink" href="https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.2.0/DeskRelay-Kit-0.2.0.zip" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
   </nav>
 </div></header>
 <main class="frame">
@@ -377,15 +384,15 @@ SOFTWARE.
   </div>
   <section id="skills">
     <div class="row"><div><h2>带到你的编程助手里</h2><p>六个本地 Skill。脚本需要 Node.js 22 或更新版本。</p></div>
-      <a href="DeskRelay-Kit-0.2.0.zip" class="button outline" download>下载六件套<svg class="ico"><use href="#i-download"/></svg></a></div>
+      <a href="https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.2.0/DeskRelay-Kit-0.2.0.zip" class="button outline" download>下载六件套<svg class="ico"><use href="#i-download"/></svg></a></div>
     <div class="catalog">
-      <a href="relay-worksheet-0.2.0.zip" download><strong>下载答题卡 Skill ↓</strong><code>relay-worksheet</code><p>独立生成、收卷与批改。</p></a>
+      <a href="https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.2.0/relay-worksheet-0.2.0.zip" download><strong>下载答题卡 Skill ↓</strong><code>relay-worksheet</code><p>独立生成、收卷与批改。</p></a>
       <a href="https://cjy-cwj.github.io/studyloop/#math" target="_blank" rel="noreferrer"><strong>练习批改 ↗</strong><code>studyloop</code><p>分步解算式，重练错题。</p></a>
       <a href="https://cjy-cwj.github.io/treeferry/zh/" target="_blank" rel="noreferrer"><strong>文件名检查 ↗</strong><code>treeferry</code><p>先找出 ZIP 里的重名。</p></a>
       <a href="https://cjy-cwj.github.io/deskrelay-skills/#diff" target="_blank" rel="noreferrer"><strong>表格对比 ↗</strong><code>relay-diff</code><p>按编号对比两版表格。</p></a>
       <a href="https://cjy-cwj.github.io/deskrelay-skills/#handoff" target="_blank" rel="noreferrer"><strong>任务交接 ↗</strong><code>relay-handoff</code><p>保留决定、依据和下一步。</p></a>
       <a href="https://cjy-cwj.github.io/deskrelay-skills/#page" target="_blank" rel="noreferrer"><strong>离线排版 ↗</strong><code>relay-page</code><p>把笔记排成可打印的网页。</p></a>
-    </div>
+    </div><div class="mirror-links"><span>GitHub Pages 备用下载</span><a href="DeskRelay-Kit-0.2.0.zip" download>六件套 ↓</a><a href="relay-worksheet-0.2.0.zip" download>答题卡 Skill ↓</a></div>
   </section>
 </main>
 <footer class="frame row"><span>DeskRelay Kit · v0.2.0 · MIT</span><a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/kit" target="_blank" rel="noreferrer">查看源码 ↗</a></footer>

@@ -81,6 +81,13 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
 @media(max-width:865px){.wrap{width:min(700px,100% - 40px)}.workbench{grid-template-columns:minmax(0,1fr)}.edit{border-right:none;border-bottom:5px solid var(--paper)}.intro{align-items:start;flex-direction:column;gap:12px;padding:30px 0 15px}.intro p{font-size:15px}.bar{min-height:59px}.packlinks{grid-template-columns:1fr}.packlinks a{padding:10px 14px}.packlinks a span{display:flex;gap:10px;align-items:baseline}.prompt{gap:12px;flex-wrap:wrap;padding:12px 16px}.prompt code{flex-basis:100%;order:3}.prompt button{margin-left:auto}#install{margin-top:40px}footer{flex-wrap:wrap;gap:8px 14px}footer span:nth-child(2){order:3;flex-basis:100%}.pass-result{max-height:470px}#notes{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.wrap{width:calc(100% - 28px)}.sitehead .version,.headrow nav .source{display:none}.headrow{height:60px}.logo{font-size:18px;gap:6px}.logo img{width:28px;height:28px}.headrow nav{gap:13px}.headrow nav>a:not(.btn){font-size:13px}.btn{padding:9px 12px;font-size:13px}.btn svg{width:15px}.tools{justify-content:space-between;gap:3px}.tools a{font-size:14px;gap:5px;padding-inline:4px}.tools a svg{width:16px}.intro{padding-top:25px}h1{font-size:30px}.intro p,#install>p{font-size:14px}.form{padding:14px}.muted{font-size:12px}.stats{gap:6px}.stat{padding:10px;font-size:12px}.stat b{font-size:22px}.filters{margin:13px 0}.bar{padding:11px 14px;gap:10px}.bar h2{font-size:16px}.bar .btn{padding:8px 11px}#badge{font-size:0}.workbench{border-radius:0 0 12px 12px}#keys{gap:5px}#keys label{padding:6px 7px}#find{width:100%;max-width:none}#filters button{font-size:14px;padding:6px 12px}#notes{grid-template-columns:1fr}.guide{padding:16px}.cmd{flex-wrap:wrap}.methods{gap:2px}.methods button{padding:7px;font-size:13px}#install h2{font-size:25px}.footnote{gap:13px;font-size:13px}.detail,article p{padding-left:0;margin-left:2px;font-size:13px}#reader{height:430px}.prompt{gap:5px}.drop textarea{font-size:13px}.drop .filebar{gap:8px}}
 @media(max-width:365px){.headrow .btn svg,.tools svg{display:none}.headrow nav{gap:8px}.headrow{gap:4px}.headrow .btn{padding-inline:8px}.bar{gap:8px}.bar h2{font-size:14px}.version{display:none}.footnote{font-size:12px}.muted{margin-left:0}h1{font-size:27px}.stat{padding:9px 7px}.packlinks a span{display:block}.line{gap:7px}}
+.mirror-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px;margin-top:18px;font-size:14px;color:var(--muted)}
+.mirror-links a{padding-block:8px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:420px){
+  .mirror-links span{flex-basis:100%}
+  .footnote .btn{flex-basis:100%;justify-content:center}
+  .footnote a:not(.btn){padding-block:7px}
+}
 </style>
 </head>
 <body>
@@ -102,7 +109,7 @@ article p{color:#55566c;padding-left:48px;margin-top:5px;line-height:1.7}
       <nav aria-label="网站导航">
         <a href="#install">安装指南</a>
         <a class="source" href="https://github.com/cjy-cwj/deskrelay-skills" target="_blank" rel="noopener">GitHub <svg><use href="#i-arrow"/></svg></a>
-        <a class="btn primary" href="./DeskRelay-0.1.2.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
+        <a class="btn primary" href="https://github.com/cjy-cwj/deskrelay-skills/releases/download/v0.1.2/DeskRelay-0.1.2.zip" download><svg><use href="#i-download"/></svg>下载整套</a>
       </nav>
     </div>
   </header>
@@ -208,7 +215,7 @@ codex plugin add deskrelay@deskrelay-skills</pre><button class="plain" data-copy
 agy plugin install ./plugins/deskrelay</pre><button class="plain" data-copy="cmd-agy">复制命令</button></div>
         <p>新开会话，输入 <code>/relay-diff</code> 试用。只想在一个项目里使用时，选择「单个 Skill」。</p>
       </div>
-      <div class="footnote"><a class="btn primary" href="./DeskRelay-0.1.2.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./SHA256SUMS-0.1.2.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme" target="_blank" rel="noreferrer">使用说明 ↗</a></div>
+      <div class="footnote"><a class="btn primary" href="https://github.com/cjy-cwj/deskrelay-skills/releases/download/v0.1.2/DeskRelay-0.1.2.zip" download><svg><use href="#i-download"/></svg>下载整套 ZIP</a><a href="./DeskRelay-0.1.2.zip" download>备用下载</a><a href="./SHA256SUMS-0.1.2.txt">校验值</a><a href="https://github.com/cjy-cwj/deskrelay-skills#readme" target="_blank" rel="noreferrer">使用说明 ↗</a></div>
     </section>
   </main>
   <footer class="wrap"><span>DeskRelay · MIT</span><span>本页无需 API 密钥。AI 客户端的数据处理和费用取决于你的设置。</span><a href="https://github.com/cjy-cwj/deskrelay-skills/issues/new?template=reproduce.md" target="_blank" rel="noreferrer">反馈问题 ↗</a></footer>
