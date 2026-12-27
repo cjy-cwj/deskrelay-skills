@@ -1,6 +1,6 @@
-# DeskRelay Kit 0.2.0
+# DeskRelay Kit 0.3.0
 
-[简体中文](README.md) · [Try a three-question card](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [Open the worksheet tool](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) · [Download the kit](https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.2.0.zip) · [Download just the worksheet skill](https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.2.0.zip)
+[简体中文](README.md) · [Try a three-question card](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [Open the worksheet tool](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) · [Download the kit](https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.3.0.zip) · [Download just the worksheet skill](https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.3.0.zip)
 
 Build an interactive worksheet from a question bank, arithmetic exercises or subtitles. Learners can work offline in a browser. You can grade the JSON file they send back and make a shorter practice set from mistakes or unanswered questions. The pages and reports currently use Chinese labels.
 
@@ -15,11 +15,22 @@ Build an interactive worksheet from a question bank, arithmetic exercises or sub
 
 The card does not submit or autosave anything. Use **导出作答** before closing it and **载入作答** to resume. The file name contains a CRC32 of the public prompts, response modes and ordered choices, followed by a random suffix to reduce name collisions. A code can catch an accidental mix-up. It cannot verify authorship or detect a change to the answer key alone.
 
+## Compare several submissions
+
+[Open the four-file example](https://cjy-cwj.github.io/deskrelay-skills/kit/#batch). It includes one duplicate, leaving three submissions. Question 2 has one correct and two incorrect answers. Question 3 has one correct, one incorrect and one blank. Both get 33.3% because the denominator includes blanks.
+
+1. In **题库出卷**, load the original `questions.json` and click **生成试卷**, or stay on the original worksheet.
+2. Open **汇总多份作答**, then **选择作答文件**. Select all returned JSON files together. Each successful selection replaces the previous batch. Select up to 100 files of up to 1 MiB each, with a 16 MiB combined limit.
+3. Check the excluded files. Wrong paper codes, unreadable files and invalid answers are listed separately. Copies of a valid export count once, including browser copies with a suffix such as ` (1)` or `（１）`. Conflicting valid copies under one export ID are excluded together. A second export gets a new ID and counts separately even with the same answers. These counts cannot tell you how many people submitted answers.
+4. Choose **汇总 ZIP** for `summary.html` and `by-question.csv`. Both list counts by question number. They omit filenames, prompts, keys and individual responses. Small groups can still reveal personal results. Keep the outputs private when appropriate.
+
+One paper can show its batch and an individual review at the same time. A failed selection leaves the previous batch in place. Save before editing the paper, regenerating or closing the page. The separate **下载完整 ZIP（含答案）** button exports the owner's packet with answers.
+
 ## Make your own worksheet
 
 Use **题库出卷** for a UTF-8 CSV, TSV, JSON or TXT bank. Use **字幕出卷** for SRT or WebVTT. Choose 2–8 exact terms, one per line. The generator looks for a different cue for each blank and offers your terms as choices. Review each question before sending it out. After closing the tool, load the saved `questions.json` under **题库出卷**, click **生成试卷**, then import a returned answer file.
 
-Each input and the generated bank can be up to 1 MiB. A worksheet may contain up to 600 questions. Subtitle input supports up to 5,000 cues. [Bank format and examples](https://github.com/cjy-cwj/studyloop/blob/v0.2.0/docs/banks.md)
+Each input and the generated bank can be up to 1 MiB. A worksheet may contain up to 600 questions. Subtitle input supports up to 5,000 cues. [Bank format and examples](https://github.com/cjy-cwj/studyloop/blob/v0.3.0/docs/banks.md)
 
 ## Use the CLI
 
@@ -35,7 +46,10 @@ Extract `lesson.zip`. Use the saved bank and the actual file name returned by th
 
 ```sh
 node grade.mjs --bank questions.json --answers responses-76EACCDF-b7a813c0da42.json --out review.zip
+node grade.mjs --bank questions.json --returns ./cards --out summary.zip
 ```
+
+Put one batch in a separate `cards` folder. `--returns` considers only regular `responses-*.json` files there and ignores subfolders. It writes no ZIP if all files fail validation. `--card-only` skips the private report and its long explanations.
 
 ## Install one skill or all six
 

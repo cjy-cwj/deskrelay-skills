@@ -11,7 +11,7 @@ import { matchPaper } from './card.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const read = async name=>(await readFile(resolve(folder,name),'utf8')).replaceAll('\r\n','\n');
-const plain = src=>src.replace(/^export (?=(?:function|const) )/gmu,'');
+const plain = src=>src.replace(/^export (?=(?:async function|function|const) )/gmu,'');
 const wrapped = (source,names)=>'(()=>{\n'+plain(source)+'\nreturn {'+names+'};\n})()';
 
 async function getArchive(spec,options) {
@@ -53,9 +53,10 @@ export async function bundleEngine(skills) {
     'const {page}='+wrapped(skill('relay-page/scripts/page.mjs'),'page')+';',
     'const {handoff}='+wrapped(skill('relay-handoff/scripts/handoff.mjs'),'handoff')+';',
     plain(await read('packets.mjs')),plain(await read('store-zip.mjs')),
-    plain(await read('card.mjs')),plain(await read('workbook.mjs')),
-    'const {createPacket,createCaptionPacket}=workbook({'+names+',page,handoff,materials,beginReview,'+
-      'faceRows,paperCode,matchPaper,answerCard,checksum},'+template+');'
+    plain(await read('card.mjs')),plain(await read('card-draft.mjs')),
+    plain(await read('batch.mjs')),plain(await read('workbook.mjs')),
+    'const {createPacket,createCaptionPacket,createCard,createCaptionCard,collectCards}=workbook({'+names+',page,handoff,materials,beginReview,'+
+      'faceRows,paperCode,matchPaper,answerCard,checksum,countReturns,validateDraft},'+template+');'
   ].join('\n');
   if (/^(?:import |export )/mu.test(engine) || /<\/script/iu.test(engine)) throw Error('Unsupported engine module');
   new Script("'use strict';\n"+engine);
@@ -86,7 +87,7 @@ export function kitLinks(offline) {
 async function web(engine,skills,licenses,offline) {
   const sample=example(skills);
   const script = ["(()=>{'use strict';",engine,
-    'const sample='+JSON.stringify(sample).replaceAll('<','\\u003c')+';',await read('client.mjs'),'})();'].join('\n');
+    'const sample='+JSON.stringify(sample).replaceAll('<','\\u003c')+';',await read('batch-client.js'),await read('client.mjs'),'})();'].join('\n');
   new Script(script);
   if (/<\/script/iu.test(script)) throw Error('Unexpected script end');
   const vars = {
@@ -113,7 +114,7 @@ export async function buildKit(options) {
   const permissions=[...new Set([...skills].filter(([k])=>k.endsWith('/LICENSE')).map(([,v])=>v.toString()))].join('\n');
   const engine=await bundleEngine(skills);
   const sample=example(skills);
-  const api=new Script("'use strict';\n"+engine+'\n({createCaptionPacket,createPacket})').runInNewContext(
+  const api=new Script("'use strict';\n"+engine+'\n({createCaptionPacket,createPacket,collectCards,countFiles,createCard})').runInNewContext(
     {TextEncoder,TextDecoder,URL},{timeout:4000,contextCodeGeneration:{strings:false,wasm:false}});
   const lesson=api.createCaptionPacket(sample.captions,sample.terms.split('\n'));
   const practice=lesson.files.get('answer-card.html');
@@ -122,10 +123,24 @@ export async function buildKit(options) {
   if(roundtrip.code!==lesson.code || roundtrip.stats.correct!==1 || roundtrip.stats.wrong!==1 ||
     roundtrip.stats.skipped!==1 || roundtrip.files.get('answer-card.html')!==practice ||
     !practice.includes('根据 00:08.000') || practice.includes('原句（'))throw Error('Example worksheet mismatch');
+  const exampleBank=lesson.files.get('questions.json');
+  if(api.createCard(exampleBank).html!==practice)throw Error('Card-only export mismatch');
+  const file=(suffix,data,copy='')=>{
+    const name='responses-'+lesson.code+'-'+suffix+copy+'.json';
+    const bytes=new TextEncoder().encode(JSON.stringify(data));
+    return {name,size:bytes.length,arrayBuffer:async()=>bytes};
+  };
+  const group=await api.collectCards(exampleBank,[
+    file('000000000001',['B','A','C']),file('000000000002',['B','C',null]),
+    file('000000000003',['B','C','A']),file('000000000002',['B','C',null],' (1)')
+  ]);
+  if(group.included!==3 || group.totals.correct!==5 || group.totals.wrong!==3 ||
+    group.totals.skip!==1 || !api.countFiles(group).get('by-question.csv').includes('2,3,1,2,0,33.3%'))
+    throw Error('Batch example mismatch');
   const extra=new Map();
   extra.set('relay-worksheet/SKILL.md',await read('relay-worksheet/SKILL.md'));
   extra.set('relay-worksheet/agents/openai.yaml',await read('relay-worksheet/agents/openai.yaml'));
-  extra.set('relay-worksheet/scripts/engine.mjs',engine+'\nexport {createPacket,createCaptionPacket,packetBytes};\n');
+  extra.set('relay-worksheet/scripts/engine.mjs',engine+'\nexport {createPacket,createCaptionPacket,createCard,createCaptionCard,packetBytes,collectCards,collectMessage,countNotes,countFiles};\n');
   extra.set('relay-worksheet/scripts/grade.mjs',await read('grade.mjs'));
   extra.set('relay-worksheet/LICENSE',permissions);
   for(const filename of ['math.txt','answers.json','questions.csv','intro.vtt']) {
@@ -143,7 +158,7 @@ export async function buildKit(options) {
   kit.set('README.md',await read('README.md'));
   kit.set('README.en.md',await read('README.en.md'));
   const cli='./'+base+'skills/relay-worksheet/scripts/';
-  kit.set('engine.mjs',"export {createPacket,createCaptionPacket,packetBytes} from '"+cli+"engine.mjs';\n");
+  kit.set('engine.mjs',"export {createPacket,createCaptionPacket,createCard,createCaptionCard,packetBytes,collectCards,collectMessage,countNotes,countFiles} from '"+cli+"engine.mjs';\n");
   kit.set('grade.mjs',"#!/usr/bin/env node\nimport '"+cli+"grade.mjs';\n");
   kit.set('Review.html',await web(engine,skills,permissions,true));
   kit.set('Practice.html',practice);
@@ -162,7 +177,9 @@ export async function buildKit(options) {
   site.set('SHA256SUMS-'+kitVersion+'.txt',sums(site));
   site.set('index.html',await web(engine,skills,permissions,false));
   site.set('SHA256SUMS.txt',sums(site)+
-    '9efdf0f170a0ebd6265ed609e37d735f0af92e5211dee96a34ad7d36c13fae9f  DeskRelay-Kit-0.1.0.zip\n');
+    '9efdf0f170a0ebd6265ed609e37d735f0af92e5211dee96a34ad7d36c13fae9f  DeskRelay-Kit-0.1.0.zip\n'+
+    '775499d22b5f6077b56729c92f974da3c6d856a3925b7308f6038ffd9be9d3ed  DeskRelay-Kit-0.2.0.zip\n'+
+    '135d7c373a82e09af6e98ef799921881fc583c1c095bb8403632756a4127c664  relay-worksheet-0.2.0.zip\n');
   return {site,kit};
 }
 

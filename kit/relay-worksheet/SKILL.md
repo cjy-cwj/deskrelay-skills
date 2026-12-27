@@ -1,6 +1,6 @@
 ---
 name: relay-worksheet
-description: "Create an offline interactive answer card, printable worksheet or practice review ZIP from the user's local question bank, arithmetic drills, SRT or WebVTT subtitles. Grade returned answer-card JSON, isolate mistakes and skipped questions, or turn 2–8 exact caption terms into a quiz. 适用于字幕出题、离线答题卡、打印练习卷和收回答卷后批改。"
+description: "Create an offline interactive answer card, printable worksheet or practice review ZIP from the user's local question bank, arithmetic drills, SRT or WebVTT subtitles. Summarize a folder of returned answer cards by question, grade one response, isolate mistakes and skipped questions, or turn 2–8 exact caption terms into a quiz. 适用于字幕出题、离线答题卡、打印练习卷、批改和多份作答汇总。"
 ---
 
 # 离线答题卡与复习包
@@ -31,6 +31,18 @@ node scripts/grade.mjs --captions assets/intro.vtt --term "磁盘" --term "大�
 ```sh
 node scripts/grade.mjs --bank questions.json --answers responses-76EACCDF-b7a813c0da42.json --out my-review.zip
 ```
+
+## 汇总同一试卷的多份作答
+
+用户要查看多份练习的逐题统计时，先找到原卷的 `questions.json` 和本次作答所在的专用目录。确认用户要纳入的文件范围，保留原文件名。目录里若含其他轮次，请只把本次选定的文件复制到新的临时目录，不要移动原件。
+
+```sh
+node scripts/grade.mjs --bank questions.json --returns ./cards --out summary.zip
+```
+
+只扫描这一层的 `responses-*.json` 普通文件。最多 100 份，每份不超过 1 MiB，合计最多 16 MiB。按导出编号去重，副本只计一次，同一编号下作答冲突时整组不计。新编号即使内容一致也另计。核对选中、计入和未计入份数，并说明排除原因。不要推断人数或作答者身份。没有有效作答时不生成汇总包。
+
+`summary.zip` 只含汇总页和逐题 CSV，列出每题答对、答错和未答的份数，答对占比的分母包含未答。结果不列出姓名、题面、答案、文件名或个人作答。小样本可能暴露个体结果，未经授权不要对外分享。
 
 ## 交付
 

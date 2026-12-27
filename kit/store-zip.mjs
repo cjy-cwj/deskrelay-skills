@@ -1,6 +1,7 @@
 // Browser/Node ZIP writer for the fixed export names. Only UTF-8 text
 // produced by the packet builder enters this uncompressed ZIP.
 const allowed=new Set(['worksheet.html','answer-card.html','questions.json','answers.html','report.html','mistakes.json','skipped.json','review.md']);
+const aggregated=new Set(['summary.html','by-question.csv']);
 const crcTable = Uint32Array.from({length:256},(_,i)=>{
   for (let n=0;n<8;n++) i=(i>>>1)^((i&1)?0xedb88320:0);
   return i>>>0;
@@ -13,10 +14,11 @@ export function checksum(bytes) {
 
 export function packetBytes(files) {
   if (!(files instanceof Map) || !files.size || files.size>allowed.size) throw Error('导出内容为空或数量异常');
+  const names=[...aggregated].some(name=>files.has(name))?aggregated:allowed;
   const utf8=new TextEncoder(), chunks=[], headers=[];
   let offset=0, headerSize=0;
   for (const [file,text] of files) {
-    if (!allowed.has(file) || typeof text!=='string') throw Error('导出文件名或类型不在清单中');
+    if (!names.has(file) || typeof text!=='string') throw Error('导出文件名或类型不在清单中');
     const body=utf8.encode(text), name=utf8.encode(file);
     if (offset+body.length>12*1024*1024) throw Error('本组内容过长，请分组导出');
     const local=new Uint8Array(30), index=new Uint8Array(46);

@@ -206,3 +206,32 @@ test('five independent inputs map to one local marketplace without setup hooks',
     assert.ok(!manifest.hooks && !manifest.scripts);
   }
 });
+
+test('a 590-question worksheet and report can each exceed half a million characters',()=>{
+  const q=Array.from({length:590},(_,i)=>({
+    question:'Marker-'+(i+1)+'! '+'x'.repeat(440),options:['a'.repeat(225),'b'.repeat(223)],
+    answer:'B',explanation:'explanation-only-'+(i+1)+' '+'private '.repeat(42)
+  }));
+  const {files}=materials(q,make('demo',[],q),tools);
+  const blank=files.get('worksheet.html'),key=files.get('answers.html');
+  for(const html of [blank,key]){
+    assert.ok(html.length>500000);
+    const ids=[...html.matchAll(/<pre><code>Marker-([0-9]+)!/gu)].map(m=>Number(m[1]));
+    assert.deepEqual(ids,Array.from({length:q.length},(_,i)=>i+1));
+    assert.ok(!html.includes('DR-ROW-'));
+  }
+  assert.doesNotMatch(blank,/explanation-only|private /u);
+  assert.ok(key.includes('explanation-only-590 '));
+});
+
+test('render markers and replacement tokens in literal text are never expanded a second time',()=>{
+  const q=[{question:'<pre><code>DR-ROW-2</code></pre>\r\n~~~\n[link](https://invalid.example)\n$1 $&',options:[],answer:'private-only'},
+    {question:'DR-ROW-1',options:[],answer:'another-private'}];
+  const {files}=materials(q,make('demo',[],q),tools);
+  const html=files.get('worksheet.html');
+  assert.ok(html.includes('&lt;pre&gt;&lt;code&gt;DR-ROW-2&lt;/code&gt;&lt;/pre&gt;\n~~~\n[link](https://invalid.example)\n$1 $&amp;'));
+  assert.ok(html.includes('<pre><code>DR-ROW-1</code></pre>'));
+  assert.doesNotMatch(html,/href="https|private/u);
+  const broken={...tools,page:()=>({html:'<pre><code>DR-ROW-1</code></pre>'})};
+  assert.throws(()=>materials(q,make('demo',[],q),broken),/排版不完整/u);
+});

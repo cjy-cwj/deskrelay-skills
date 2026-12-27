@@ -135,5 +135,19 @@ test('worksheet Skill metadata agrees with plugin manifests and pinned upstream 
   assert.equal(manifest.version,kitVersion);
   assert.ok(manifest.interface.defaultPrompt.some(s=>s.includes('答题卡')));
   assert.ok(sources.find(s=>s.name==='studyloop').files.includes('studyloop/assets/intro.vtt'));
-  assert.equal(sources.find(s=>s.name==='treeferry').version,'0.4.0');
+  assert.equal(sources.find(s=>s.name==='treeferry').version,'0.5.0');
+  assert.equal(sources.find(s=>s.name==='studyloop').version,'0.3.0');
+});
+
+test('card-only exports skip grading, private documents, bank encoding and retry setup',()=>{
+  const stop=()=>{throw Error('unnecessary private data path');};
+  const api=workbook({parseBank:()=>questions,parseCaptions:t=>[t],captionQuestions:()=>questions,
+    parseResponses:stop,evaluateBank:stop,sourceQuestion:stop,materials:stop,beginReview:stop,
+    faceRows,paperCode,matchPaper,answerCard,checksum},template);
+  const card=api.createCard('bank');
+  assert.deepEqual(api.createCaptionCard('vtt',['one','two']),card);
+  assert.equal(card.code,code);
+  assert.equal(card.total,questions.length);
+  assert.equal(card.html,fakePipeline().createPacket('bank').files.get('answer-card.html'));
+  assert.doesNotMatch(card.html,/private-answer|private-reason|private-input|private-token/u);
 });

@@ -1,8 +1,8 @@
-# DeskRelay Kit 0.2.0
+# DeskRelay Kit 0.3.0
 
 [English guide](README.en.md)
 
-[试答三题](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [出卷和批改](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) · [下载六件套](https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.2.0.zip) · [单独下载答题卡 Skill](https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.2.0.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/kit/SHA256SUMS.txt)
+[试答三题](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [出卷和批改](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) · [下载六件套](https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.3.0.zip) · [单独下载答题卡 Skill](https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.3.0.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/kit/SHA256SUMS.txt)
 
 用一份题库或一小段字幕做离线练习。答题人只需要浏览器，出题人可以批改交回的 JSON，分别导出错题和未答题。网页在本机处理文件，无需账号或 API 密钥。插件合集另含六个可独立安装的 Skill。
 
@@ -13,6 +13,17 @@
 3. 结果中有一道未答题。点 `skipped.json` 单独下载，或者下载完整 ZIP 自己留存。点「重练错题和未答题」可以当场再练。
 
 只想自测算式时，直接打开 [Review.html](https://cjy-cwj.github.io/deskrelay-skills/kit/Review.html)。「批改练习」默认载入五道算式和示例作答，答对 3 题、答错 1 题、未答 1 题。
+
+## 汇总多份作答
+
+[试算四份示例](https://cjy-cwj.github.io/deskrelay-skills/kit/#batch)。里面有一份重复副本，所以只计三份。第二题答对一份、答错两份。第三题答对、答错和未答各一份。两题的答对占比都是 33.3%，未答和答错分开显示。
+
+1. 保留原卷的 `questions.json` 和作答文件的原名。打开 `Review.html`，选「题库出卷」，导入这份题库并点「生成试卷」。如果原卷仍在页面上，可以直接用它。
+2. 展开「汇总多份作答」，点「选择作答文件」，一次选齐要统计的 JSON。每次选择都会重新计算，不会追加到之前的汇总。支持 1 至 100 份，每份最多 1 MiB，合计最多 16 MiB。
+3. 先看「未计入」的文件。试卷编号不同、题数不对和格式错误的文件会单独列出。同一导出编号下，相同的有效作答只计一次，互相冲突的有效作答整组不计。保存副本时加上的 ` (1)` 和 `（１）` 等序号都能识别。重新导出会生成新编号，即使答案相同也会另计一份。汇总按文件计数，不能换算为人数。
+4. **汇总 ZIP** 只有 `summary.html` 和 `by-question.csv`。按原题号列出答对、答错、未答份数。答对占比按计入的全部份数计算，分母包含未答。两份文件均不含题干、参考答案、文件名或单份作答。小样本也可能让人推断出某份作答的情况，请妥善保管。
+
+同一题库可同时查看多份汇总和单份批改。换题、重生成或关闭页面前先保存需要的结果。选择失败会保留上一次成功的汇总。汇总和「下载完整 ZIP（含答案）」是两个不同的下载入口。
 
 ## 换成自己的题
 
@@ -92,15 +103,18 @@ node grade.mjs --captions plugins/deskrelay-kit/skills/relay-worksheet/assets/in
 
 ```sh
 node grade.mjs --bank questions.json --answers responses-76EACCDF-b7a813c0da42.json --out my-review.zip
+node grade.mjs --bank questions.json --returns ./cards --out summary.zip
 node grade.mjs --bank questions.csv --card-only --out practice.html
 node grade.mjs --bank questions.csv --answers answers.json --out review.zip
 node grade.mjs --bank questions.csv --out worksheet.zip
 ```
 
-输出文件已存在时，命令会停下并保留原文件。作答可用 JSON 数组，也可每行一个作答，未答题保留空行。参考[输入说明](https://github.com/cjy-cwj/studyloop/blob/v0.2.0/docs/banks.md)。每个输入与生成的配套题库最多 1 MiB，每组最多 600 题，字幕最多 5,000 句。排版超过 50 万个字符时请分组导出。
+用 `--returns` 时把本轮作答放在单独的 `cards` 目录。只读取目录最上层名为 `responses-*.json` 的普通文件，不会进入子目录。没有有效作答时不生成汇总包。
+
+输出文件已存在时，命令会停下并保留原文件。作答可用 JSON 数组，也可每行一个作答，未答题保留空行。参考[输入说明](https://github.com/cjy-cwj/studyloop/blob/v0.3.0/docs/banks.md)。每个输入与生成的配套题库最多 1 MiB，每组最多 600 题，字幕最多 5,000 句。`--card-only` 只生成答题卡。长解析不会占用答题卡的排版空间。完整包超过 12 MiB 时，请将题库分组处理。
 
 ## 从源码构建
 
 在 DeskRelay 仓库根目录运行 `node kit/build.mjs --download`，或用 `node kit/build.mjs --from 下载目录` 指向已保存的五个独立 ZIP。输入名称和 SHA-256 见 [sources.mjs](https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/sources.mjs)。构建只接受清单中的版本。如果在线包已升级，请使用对应的历史发行附件。
 
-本版从 DeskRelay 0.1.2、TreeFerry 0.4.0 和 StudyLoop 0.2.0 的五个独立包构建，再生成第六个 Skill `relay-worksheet`。各组件保留 MIT 许可。正式分发文件位于 `dist/kit/`。`sources.json` 记录各个输入的固定版本地址和校验值。
+本版从 DeskRelay 0.1.2、TreeFerry 0.5.0 和 StudyLoop 0.3.0 的五个独立包构建，再生成第六个 Skill `relay-worksheet`。各组件保留 MIT 许可。正式分发文件位于 `dist/kit/`。`sources.json` 记录各个输入的固定版本地址和校验值。

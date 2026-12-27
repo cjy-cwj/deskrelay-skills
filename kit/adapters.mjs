@@ -1,4 +1,4 @@
-export const kitVersion = '0.2.0';
+export const kitVersion = '0.3.0';
 export const kitName = 'DeskRelay-Kit-'+kitVersion+'.zip';
 export const base = 'plugins/deskrelay-kit/';
 export function adapters() {

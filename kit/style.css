@@ -184,3 +184,32 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);f
  .box{padding:21px 24px}.result{margin-top:15px;margin-bottom:10px;padding:11px 18px}.file{padding:7px 0}
  .modes{margin:15px 0}.controls{margin-top:14px}details{margin-top:16px;padding-top:14px}
 }
+
+#batch{margin:12px 0;padding:12px 14px;background:#f8f9fc;border:1px solid var(--line);border-radius:12px;scroll-margin-top:16px}
+#batch summary{font-weight:650;color:var(--brand);font-size:14px}
+#batch p{font-size:12.5px}
+#batch .batchActions{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#batchRead{padding:8px 12px;font-size:13px;min-height:36px}
+#batchState:empty{display:none}
+#batchState.warn{color:var(--orange)}
+#batchOutput{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+#batchSummary{font-size:15px}
+#batchScroll{margin-top:11px;max-height:16rem;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+#batchScroll:focus-visible{outline:3px solid #d79339;outline-offset:3px}
+#batch table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+#batch thead th{position:sticky;top:0;background:#f3f4fa;color:#56586e;font-weight:600}
+#batch td,#batch th{padding:7px 5px;white-space:nowrap}
+#batch tbody tr+tr{border-top:1px solid var(--line)}
+#batch tr>th:first-child{padding-left:9px;text-align:left}
+#batch tr>:last-child{width:35%;padding-inline:12px;text-align:left}
+#batch .meter{display:flex;height:8px;border-radius:2px;overflow:hidden}
+#batch .meter>i{display:block;min-width:0}
+#batch .correct{background:#14785e}
+#batch .wrong{background:#cf592d}
+#batch .skip{background:#b4b3bf}
+#batchFailures{margin-top:11px;padding:0;border:0}
+#batchFailures summary{color:var(--orange);font-size:13px}
+#batchList{padding:0;list-style:none;max-height:180px;overflow:auto;font-size:12px;color:var(--muted)}
+#batchList li{background:#fff;padding:6px 9px;margin:3px 0}
+#batchList bdi{display:block;color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:470px){#batch{padding:10px}#batch table{font-size:12px}#batch tr>:last-child{width:25%;padding-inline:6px}#batch .batchActions{column-gap:12px}}

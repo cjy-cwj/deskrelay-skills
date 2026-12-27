@@ -2,10 +2,31 @@
 export function workbook(tools,template) {
   const {parseCaptions,captionQuestions,parseBank,parseResponses,evaluateBank,
     sourceQuestion,page,handoff,materials,beginReview,faceRows,paperCode,matchPaper,answerCard,checksum}=tools;
+  function paper(questions) {
+    const faces=faceRows(questions);
+    return {faces,code:paperCode(faces,checksum)};
+  }
+  // Card-only exports never construct a private worksheet or answer key.
+  function publicCard(questions) {
+    const {faces,code}=paper(questions);
+    return {code,total:faces.length,html:answerCard(faces,code,template)};
+  }
+  function createCard(bank) {
+    return publicCard(parseBank(bank));
+  }
+  function createCaptionCard(text,terms) {
+    return publicCard(captionQuestions(parseCaptions(text),terms));
+  }
+  async function collectCards(bank,files,progress) {
+    const questions=parseBank(bank);
+    const {faces,code}=paper(questions);
+    return tools.countReturns(files,questions,faces,code,{
+      validateDraft:tools.validateDraft,evaluateBank
+    },progress);
+  }
   function prepare(questions,answers,filename) {
     if(answers!==null && (typeof answers!=='string'||!answers.trim())) throw Error('请填写作答，或选择「题库出卷」。');
-    const faces=faceRows(questions);
-    const code=paperCode(faces,checksum);
+    const {faces,code}=paper(questions);
     if(answers!==null)matchPaper(filename,code);
     const picked=answers===null?null:parseResponses(answers,questions);
     const report=evaluateBank(questions,picked);
@@ -32,5 +53,5 @@ export function workbook(tools,template) {
     const questions=captionQuestions(cues,terms);
     return prepare(questions,answers,filename);
   }
-  return {createPacket,createCaptionPacket};
+  return {createPacket,createCaptionPacket,createCard,createCaptionCard,collectCards};
 }

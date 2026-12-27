@@ -14,11 +14,11 @@ export const sources = [
   ['relay-page','0.1.2','deskrelay-skills/relay-page-0.1.2.zip',
     'c2f3f8a77b9ebfc5239379288c06b8eb72750dcaf1ae9f3bc1ad3bea256f59b9',
     ['scripts/page.mjs','scripts/run.mjs','assets/example.md']],
-  ['treeferry','0.4.0','treeferry/treeferry-skill.zip',
-    '93a7af776dba117c0af54ca9feca4664c818f39d2b33cd0453b7b3505d2e17c5',
+  ['treeferry','0.5.0','treeferry/treeferry-skill.zip',
+    'c04cba824d9b25e5ccf13acd42d92458e1ea67b787ca720fcf106bb900b3c31c',
     ['scripts/treeferry.mjs','assets/before.txt','assets/after.txt']],
-  ['studyloop','0.2.0','studyloop/studyloop-skill.zip',
-    '7f8cbe7015c3b41edf08b73c1edd4194818c231a56b0c6dc30983068da55f37a',
+  ['studyloop','0.3.0','studyloop/studyloop-skill.zip',
+    'f138d38d73378fff3fbb116eab96c2fee29a50121aedd97d8e58c1830545984a',
     ['scripts/studyloop.mjs','assets/math.txt','assets/answers.json','assets/questions.csv','assets/intro.vtt']]
 ].map(([name,version,location,hash,files])=>({
   name,version,hash,url:'https://cjy-cwj.github.io/'+location,archive:location.split('/').at(-1),
@@ -31,8 +31,8 @@ export const digest = data=>createHash('sha256').update(data).digest('hex');
 // Pages commits instead and include each fixed URL in the release manifest.
 const snapshots = new Map([
   ['deskrelay-skills','5498c1434982605ad933f6d5dbd5e5a6c0e1954f'],
-  ['treeferry','d15abba9554d4831682c80521c27e850636f1376'],
-  ['studyloop','cdb03d67316ab519b8e6b128f47f3fcd775baec9']
+  ['treeferry','1be1dbdfa323f5e89034870e4663db743f5154a7'],
+  ['studyloop','4eca7355ca1ea2d0f154b76bf971e2d68942e49b']
 ]);
 export function snapshotURL(spec) {
   const repo=new URL(spec.url).pathname.split('/')[1];

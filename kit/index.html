@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f7f7fb">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>复习包生成器 · DeskRelay Kit</title>
-  <meta name="description" content="用本地题库、算式或字幕制作离线答题卡与打印卷。载入作答后分别导出错题和未答题。可下载六个 Skill。">
+  <meta name="description" content="用本地题库、算式或字幕制作离线答题卡与打印卷。收回作答后批改，汇总每道题的答对、答错与未答份数。可下载六个 Skill。">
   <style>@@STYLE@@</style>
 </head>
 <body>
@@ -33,7 +33,7 @@
 </div></header>
 <main class="frame">
   <div class="heading row">
-    <div><h1>复习包生成器</h1><p>用题库或字幕制作离线答题卡，收回作答后批改。</p></div>
+    <div><h1>复习包生成器</h1><p>用题库或字幕出卷，收回作答后逐份批改或按题汇总。</p></div>
     <div class="private"><svg class="ico"><use href="#i-lock"/></svg>仅在本机处理</div>
   </div>
   <div class="desk">
@@ -97,6 +97,33 @@
           <input id="returnFile" type="file" hidden accept=".json">
           <p id="received" role="status"></p>
         </div>
+        <details id="batch">
+          <summary>汇总多份作答</summary>
+          <p>一次选齐同一试卷的 JSON，最多 100 份、共 16 MiB。再次选择会替换上次汇总。副本只计一次，重新导出另计。</p>
+          <div class="batchActions">
+            <button class="button prime" type="button" id="batchRead"><svg class="ico"><use href="#i-up"/></svg>选择作答文件</button>
+            <button class="mini" type="button" id="batchExample" hidden>试算四份示例</button>
+            <input type="file" hidden multiple accept=".json" id="batchFiles">
+          </div>
+          <p id="batchState" role="status"></p>
+          <div id="batchOutput" hidden>
+            <h3 id="batchSummary"></h3>
+            <p id="batchHint"></p>
+            <div id="batchScroll" tabindex="0" role="region" aria-label="逐题统计">
+              <table aria-label="按作答份数统计">
+                <thead><tr><th>题号</th><th>答对</th><th>答错</th><th>未答</th><th>分布</th></tr></thead>
+                <tbody id="batchTable"></tbody>
+              </table>
+            </div>
+            <details hidden id="batchFailures"><summary id="batchReasons"></summary><ul id="batchList"></ul></details>
+            <div class="batchActions">
+              <button id="batchPage" class="mini">下载汇总网页</button>
+              <button id="batchCsv" class="mini">逐题 CSV</button>
+              <button id="batchZip" class="mini">汇总 ZIP ↓</button>
+            </div>
+            <p>汇总只保留题号与统计，不含姓名、文件名和作答内容。份数不能换算为人数，请妥善保管小样本结果。</p>
+          </div>
+        </details>
         <details id="review" hidden>
           <summary id="reviewHeading">重练错题和未答题</summary>
           <div class="retry">

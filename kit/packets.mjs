@@ -1,20 +1,33 @@
-// Data is always literal text. A fence longer than any user-supplied run
-// keeps URLs, HTML and Markdown inside code blocks when rendered offline.
-function literal(lines) {
-  const text=lines.join('\n').replace(/\r\n?/gu,'\n').replace(/[\u202a-\u202e\u2066-\u2069]/gu,'');
-  let size=3;
-  for (const match of text.matchAll(/^~{3,}/gmu)) size=Math.max(size,match[0].length+1);
-  const fence='~'.repeat(size);
-  return fence+'\n'+text+'\n'+fence;
+// The renderer only sees our headings and numbered placeholders. The
+// (possibly long) answers and prompts go into text nodes in one final
+// pass. They cannot introduce Markdown links, headings or template fields.
+function sheetBody(header) {
+  const layout=[...header],content=[];
+  return {
+    append(title,lines,blank=false) {
+      const text=lines.join('\n').replace(/\r\n?/gu,'\n').replace(/[\u202a-\u202e\u2066-\u2069]/gu,'');
+      if(text.length>500000)throw Error('单题内容较长，请将题目分成两组后再导出。');
+      const n=content.push(text);
+      layout.push('',title,'','~~~','DR-ROW-'+n,'~~~');
+      if(blank)layout.push('','作答　________________________________');
+    },
+    render(renderer,theme) {
+      const {html}=renderer(layout.join('\n'),{theme});
+      let used=0;
+      const page=html.replace(/<pre><code>DR-ROW-([0-9]+)<\/code><\/pre>/gu,(_,index)=>{
+        if(Number(index)!==++used || used>content.length)throw Error('题目排版次序不一致。');
+        const safe=content[used-1].replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+          .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+        return '<pre><code>'+safe+'</code></pre>';
+      });
+      if(used!==content.length)throw Error('题目排版不完整。');
+      return page.replace('</style>',printStyle+'</style>');
+    }
+  };
 }
 
-function sheet(markdown, renderer, theme) {
-  if (markdown.length>500000) throw Error('报告较长，请将题目分成两组后再导出。');
-  const result=renderer(markdown,{theme});
-  const style='pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.65}'+
+const printStyle='pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.65}'+
     '@media print{nav,footer,main>small{display:none!important}h2{break-after:avoid}pre{break-inside:avoid;white-space:pre-wrap;background:white!important;color:black!important;border:1px solid #ddd}main{padding:0!important}}';
-  return result.html.replace('</style>',style+'</style>');
-}
 
 function labelIds(items) {
   if (!items.length) return '无';
@@ -32,27 +45,28 @@ export function materials(questions,report,{page,handoff,sourceQuestion}) {
   const summary=graded?
     '共 '+stats.total+' 题，答对 '+stats.correct+' 题，答错 '+stats.wrong+' 题，跳过 '+stats.skipped+' 题。':
     '共 '+stats.total+' 题，其中 '+stats.calculated+' 题由算式求解，其余按题库参考答案展示。';
-  const blank=['# 自测练习卷','','共 '+rows.length+' 题。姓名 ____________　日期 ____________'];
-  const solutions=['# '+(graded?'练习批改报告':'参考答案与解法'),'',summary];
-  if (graded) solutions.push('','答错的题号　'+labelIds(wrong),'','未答的题号　'+labelIds(skipped));
+  const blank=sheetBody(['# 自测练习卷','','共 '+rows.length+' 题。姓名 ____________　日期 ____________']);
+  const header=['# '+(graded?'练习批改报告':'参考答案与解法'),'',summary];
+  if (graded) header.push('','答错的题号　'+labelIds(wrong),'','未答的题号　'+labelIds(skipped));
+  const solutions=sheetBody(header);
   for (let i=0;i<rows.length;i++) {
     const row=rows[i], q=questions[i];
     if (row.number!==i+1 || q.question!==row.question) throw Error('题目次序发生变化');
     const title='## 第 '+(i+1)+' 题';
     const prompt=[q.question,...q.options.map((text,j)=>String.fromCharCode(65+j)+'. '+text)];
-    blank.push('',title,'',literal(prompt),'','作答　________________________________');
+    blank.append(title,prompt,true);
     const status={wrong:'答错',skip:'未答',correct:'答对',demo:row.source==='calculator'?'自动计算':'题库答案'}[row.status];
     const answer=[...prompt,''];
     if (graded) answer.push('作答　'+(row.input || '未作答'));
     answer.push('答案　'+row.result,...row.steps);
     if (q.explanation) answer.push('解析　'+q.explanation);
-    solutions.push('',title+' · '+status,'',literal(answer));
+    solutions.append(title+' · '+status,answer);
   }
   const output=new Map();
   // Build the blank worksheet from question prompts and options only. The
   // answer key and history do not exist in its HTML, even as hidden elements.
-  output.set('worksheet.html',sheet(blank.join('\n'),page,'paper'));
-  output.set(graded?'report.html':'answers.html',sheet(solutions.join('\n'),page,'sea'));
+  output.set('worksheet.html',blank.render(page,'paper'));
+  output.set(graded?'report.html':'answers.html',solutions.render(page,'sea'));
   for (const [name,group] of [['mistakes.json',wrong],['skipped.json',skipped]]) {
     if (!group.length) continue;
     const data=group.map(r=>sourceQuestion(questions[r.number-1]));

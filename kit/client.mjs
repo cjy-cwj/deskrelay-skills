@@ -42,14 +42,18 @@ function message(text='') {
   $('error').textContent=text.replace('未作答请保留空行或填 null','未答请在文本里留空行，或在 JSON 数组里填 null');
   $('error').hidden=!text;
 }
+const batch=attachBatch({$,el,download,getPaper:()=>current,onBusy:busy});
 function busy() {
   $('prepare').disabled=captionMode?reading[2]:reading[0] || (graded && reading[1]);
-  $('receiveBtn').disabled=receiving||reading.some(Boolean);
+  const blocked=receiving||reading.some(Boolean);
+  const active=batch.busy(blocked);
+  $('receiveBtn').disabled=blocked||active;
 }
-function invalidate() {
+function invalidate(keepBatch=false) {
   ++receiveId;
   receiving=false;
   current=null;
+  if(!keepBatch)batch.clear();
   $('paper').textContent='';
   busy();
   $('received').textContent='';
@@ -158,6 +162,7 @@ function render(report,returned=false) {
   if(graded)showGrade(report);else showPreview(report.rows);
   $('score').setAttribute('aria-label',report.summary);
   $('paper').textContent=report.code;
+  batch.refresh(captionMode&&sampleCaptions);
   $('received').textContent=returned?'已批改这份作答。再次载入可批改下一份。':'选择答题卡导出的 JSON。改题或调换选项会改变试卷编号，请留好配套题库。';
   $('received').className='';
   $('review').hidden=!report.review;
@@ -341,7 +346,10 @@ $('returnFile').onchange=async()=>{
       answerName=file.name;
       example=false;
     }
-    invalidate();refreshMode();current=result;render(current,true);
+    // A single returned card does not change an aggregate for the exact same bank.
+    // The public paper code alone cannot detect edits to private answer keys.
+    const sameBank=current.files.get('questions.json')===result.files.get('questions.json');
+    invalidate(sameBank);refreshMode();current=result;render(current,true);
   }catch(error){
     if(id===receiveId){
       note.className='warn';
@@ -363,5 +371,6 @@ $('download').onclick=()=>{
 $('template').onclick=()=>captionMode?download('intro.vtt',sample.captions+'\n'):download('questions.csv','\ufeff'+sample.csv);
 inputs[2].value=sample.captions;inputs[3].value=sample.terms;
 reset(true,true);
-if(location.hash==='#captions')changeMode('caption');
+if(location.hash==='#captions'||location.hash==='#batch')changeMode('caption');
+if(location.hash==='#batch'&&current)batch.demo();
 window.addEventListener('hashchange',()=>{if(location.hash==='#captions')changeMode('caption');});

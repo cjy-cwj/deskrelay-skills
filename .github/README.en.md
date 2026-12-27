@@ -9,7 +9,7 @@ Compare two exports, prepare a handoff or make an offline worksheet. The browser
 | Find out which older files still get downloads after a release | [Compare two snapshots](https://cjy-cwj.github.io/deskrelay-skills/downloads/) | [Release skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [Offline HTML](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) |
 | Find registrations that changed sessions | [Compare CSV files by ID](https://cjy-cwj.github.io/deskrelay-skills/#diff) | [Core 0.1.2](https://github.com/cjy-cwj/deskrelay-skills/releases/download/v0.1.2/DeskRelay-0.1.2.zip) |
 | Resume a long task in a new conversation | [Write a handoff](https://cjy-cwj.github.io/deskrelay-skills/#handoff) · [Format Markdown](https://cjy-cwj.github.io/deskrelay-skills/#page) | [Individual tools](../README.en.md) |
-| Make a quiz from subtitles and retry missed questions | [Answer three questions](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [Grade the answers](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) | [Worksheet skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.2.0/relay-worksheet-0.2.0.zip) · [Kit 0.2.0](https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.2.0/DeskRelay-Kit-0.2.0.zip) |
+| Make a quiz from subtitles and compare returned cards | [Answer three questions](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [Grade the answers](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) · [Batch example](https://cjy-cwj.github.io/deskrelay-skills/kit/#batch) | [Worksheet skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.3.0/relay-worksheet-0.3.0.zip) · [Kit 0.3.0](https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.3.0/DeskRelay-Kit-0.3.0.zip) |
 
 ## How can four downloads take 28 off the total?
 
@@ -22,7 +22,7 @@ These **fictional snapshots** include a new release and growth on existing files
 ## Choose a package
 
 - **Core** includes `relay-diff`, `relay-handoff` and `relay-page` for tables, handoffs and offline documents. [Checksums](https://cjy-cwj.github.io/deskrelay-skills/SHA256SUMS-0.1.2.txt)
-- **Kit** adds `relay-worksheet`, `treeferry` and `studyloop`. It bundles fixed versions of TreeFerry 0.4.0 and StudyLoop 0.2.0. [Source versions](../kit/sources.mjs) · [Checksums](https://cjy-cwj.github.io/deskrelay-skills/kit/SHA256SUMS-0.2.0.txt)
+- **Kit** adds `relay-worksheet`, `treeferry` and `studyloop`. It bundles fixed versions of TreeFerry 0.5.0 and StudyLoop 0.3.0. [Source versions](../kit/sources.mjs) · [Checksums](https://cjy-cwj.github.io/deskrelay-skills/kit/SHA256SUMS-0.3.0.txt)
 - **Standalone** `relay-releases` 0.1.0 compares GitHub downloads. You can also install [TreeFerry 0.5.0](https://github.com/cjy-cwj/treeferry/releases/download/v0.5.0/treeferry-skill.zip) for ZIP filenames or [StudyLoop 0.3.0](https://github.com/cjy-cwj/studyloop/releases/download/v0.3.0/studyloop-skill.zip) to grade a quiz and compare backups. [Release tool checksums](https://cjy-cwj.github.io/deskrelay-skills/downloads/SHA256SUMS-0.1.0.txt)
 
 For one skill, extract its directory under `.agents/skills/` in your project and start a new session. Check for an existing installation before replacing a skill. Local scripts require Node.js 22 or later. The browser demos run on their own.
