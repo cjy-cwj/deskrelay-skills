@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4E8fokhrzXsJIrNNKQdGfsFa4RE3MUg/cXNaAIaUf6U='; style-src 'unsafe-inline'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="看 GitHub Release 附件各自的下载次数。对照两份本机记录，区分旧附件的增长、改名与同名替换。无需令牌。">
+<title>GitHub 下载量 · DeskRelay</title>
+<style>:root{
+  color-scheme:light;--paper:#f7f7fb;--ink:#211f37;--grey:#625f76;--soft:#807c91;--line:#e5e3ee;
+  --purple:#5540b9;--green:#b9f583;--cream:#ffd38a;--accent:#dfdcff;--shadow:0 3px 10px #39396a04;
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{line-height:1.28;text-wrap:balance}
+a{color:var(--purple);text-decoration:none;text-underline-offset:4px}
+a:hover,button.text:hover{text-decoration:underline}
+button,select,input{font:inherit;color:inherit;line-height:1.3}
+button,select,summary{cursor:pointer}
+button{border:0;padding:0;background:none}
+button:disabled{opacity:.52;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ba6320;outline-offset:4px}
+input:focus,select:focus{outline:2px solid #9684ff;outline-offset:1px}
+input:not([type=checkbox]),select{border:1px solid #d7d4e5;background:white;border-radius:10px;height:44px;padding:0 13px;min-width:0}
+input::placeholder{color:#767187}
+.wrap{width:min(1100px,91%);margin-inline:auto}
+.row,.inline,nav,.brand,.btn,.text,.stamp,.filters,.check,.big,#lookup{display:flex;align-items:center;gap:14px}
+.row{justify-content:space-between;flex-wrap:wrap}
+.inline,.filters{flex-wrap:wrap}
+.btn,.text{gap:8px;justify-content:center;white-space:nowrap;font-weight:600;font-size:14px;min-height:37px}
+.btn{min-height:43px;border-radius:11px;padding:10px 17px;border:1px solid transparent}
+.btn:hover{text-decoration:none}
+.light{background:white;border-color:#d9d6e6;box-shadow:var(--shadow)}
+.light:hover:not(:disabled){border-color:#a59bdf;color:var(--purple)}
+.solid{background:var(--purple);color:white}
+.ink{background:var(--ink);color:white}
+.solid:hover,.ink:hover:not(:disabled){background:#4029aa}
+.text{color:var(--purple)}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icons{position:absolute}
+.skip{position:absolute;z-index:3;left:14px;background:white;padding:10px 18px;transform:translateY(-155%)}
+.skip:focus{transform:none}
+.top{background:white;border-bottom:1px solid var(--line)}
+.top .row{min-height:73px}
+.brand{gap:10px;color:var(--ink);font-size:21px;font-weight:720;letter-spacing:-.6px}
+.brand:hover{text-decoration:none}
+nav{gap:25px;font-size:14px;font-weight:600}
+nav .guide{color:var(--grey)}
+.top .btn{min-height:39px;padding:8px 15px}
+.intro{padding:43px 0 40px;display:grid;grid-template-columns: .92fr 1.08fr;align-items:center;gap:8%}
+.eyebrow{font-size:12px;color:var(--purple);letter-spacing:2px;font-weight:750;margin-bottom:12px}
+h1{font-size:clamp(32px,3.05vw,44px);letter-spacing:-1.8px}
+.lead p:last-child{font-size:16px;color:var(--grey);max-width:415px;margin-top:13px;line-height:1.75}
+.query,.lead,.headline,.composition{min-width:0}
+.query label{display:block;font-size:14px;font-weight:650;margin-bottom:7px}
+#lookup{gap:8px}
+#scope{flex:1;height:48px;font-size:16px;font-family:inherit}
+#go{min-height:48px}
+.query p,.stamp,.fine,#range,.subhead,.paging{font-size:13px;color:var(--grey)}
+.query p{margin-top:8px}
+.quick{gap:21px;margin-top:2px}
+.quick .text{font-size:13px}
+#notice:not(:empty){margin:0 0 20px;background:#efedff;border-radius:11px;padding:12px 18px;color:#413078;font-size:14px;overflow-wrap:anywhere}
+#notice.error:not(:empty){background:#fff0e4;color:#963d16}
+#report{border-top:1px solid #dedcea;padding-top:28px;scroll-margin-top:10px}
+h2{font-size:23px;letter-spacing:-.4px}
+h3{font-size:17px}
+.report-head{margin-bottom:17px}
+.report-head .inline{gap:10px}
+.badge{display:inline-block;border-radius:7px;font-size:12px;font-weight:650;padding:4px 9px;background:#ece9ff;color:#4c379f}
+.badge.demo{background:#ffe9cc;color:#884819}
+#account{max-width:100%;overflow-wrap:anywhere}
+.stamp{margin-top:7px;gap:6px}
+.stamp .ico{width:15px;height:15px}
+.summary{display:grid;grid-template-columns:.86fr 1.14fr;align-items:center;background:#272442;border-radius:23px;overflow:hidden;color:white;box-shadow:0 8px 20px #24234e0a}
+.headline,.composition{padding:30px 36px}
+.caption,.composition .row span{font-size:14px;color:#e0ddf7}
+.big{gap:10px;align-items:baseline;font-weight:500;line-height:1.1;margin:6px 0 12px}
+.big strong{font-size:clamp(48px,5.1vw,70px);line-height:1.06;letter-spacing:-2px;overflow-wrap:anywhere}
+.big strong.long{font-size:clamp(26px,3vw,42px);letter-spacing:-1px}
+#coverage{color:#e0ddf7;font-size:14px}
+.composition{padding-left:32px}
+.composition .row{gap:8px}
+.composition .row strong{font-size:15px}
+.bar{height:17px;overflow:hidden;border-radius:6px;background:#4a4668;display:flex;margin:17px 0 19px}
+.bar i{display:block;flex-shrink:0}
+#primary,.legend .primary:before{background:var(--green)}
+#checks,.legend .checks:before{background:var(--cream)}
+#manifests,.legend .manifests:before{background:#bcb1ff}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.legend div{display:grid;gap:4px;align-content:start}
+.legend span{display:flex;align-items:center;gap:7px;font-size:13px;color:#e0ddf7}
+.legend span:before{content:'';width:9px;height:9px;flex:none;border-radius:3px}
+.legend b{font-size:20px;overflow-wrap:anywhere;line-height:1.25}
+.change{grid-column:1/-1;border-top:1px solid #514c6e;padding:20px 36px 23px;background:#302d4e}
+#changeTitle{color:#fff}
+#range,#explain,.change .text{color:#dedafb}
+#range{font-size:13px;overflow-wrap:anywhere}
+.change .row{gap:4px 12px}
+.change .inline{gap:6px 14px}
+.change .text{min-height:32px;font-size:13px;color:white}
+.change .text:focus-visible{outline-color:var(--cream)}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0 0}
+.parts div{padding:0 23px;border-left:1px solid #564f77}
+.parts div:first-child{border:0;padding-left:0}
+.parts dt{font-size:13px;color:#dedafb}
+.parts dd{font-weight:650;font-size:24px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.parts div:last-child dd{color:var(--green)}
+.parts div.negative dd{color:var(--cream)}
+#explain{font-size:13px;margin-top:15px}
+.summaryHint{grid-column:1/-1;font-size:13px;background:#eeecfa;color:#514b71;padding:13px 36px}
+.block{margin-top:37px;scroll-margin-top:14px}
+.block-title{margin-bottom:12px}
+.box{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;line-height:1.47}
+th,td{text-align:right;padding:15px 20px;overflow-wrap:anywhere;border-top:1px solid #eeedf5}
+th:first-child,td:first-child{text-align:left;padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+thead th{background:#f1f0f8;color:var(--grey);font-weight:550;font-size:13px;padding-block:12px;border-top:none}
+tbody th{font-size:15px;font-weight:600}
+.repos th:first-child{width:32%}
+.repos td{font-size:16px;font-weight:600}
+.repos .wide{width:10%}
+.repos tbody th small,.details th small,.details td small{display:block;color:var(--grey);font-size:13px;font-weight:400;margin-top:4px;overflow-wrap:anywhere}
+.repos button{color:var(--purple);font-weight:650;text-align:left;max-width:100%;overflow-wrap:anywhere;min-height:28px}
+.repos button:hover{text-decoration:underline}
+.up{color:#087155}.minus{color:#a74418}
+.fine{padding:14px 24px;border-top:1px solid var(--line);line-height:1.7}
+.filters{padding:23px 24px 0;gap:10px}
+.filters>*{font-size:14px}
+.filters select{max-width:235px}
+#search{flex:1;width:100%;min-width:150px}
+.check{gap:7px;padding:8px 0 8px 5px;white-space:nowrap}
+.check input{accent-color:var(--purple);width:17px;height:17px;margin:0}
+.subhead{padding:9px 24px}
+.subhead .text{font-size:13px;min-height:30px}
+.details th:first-child{width:41%}
+.details .status{display:inline-block;padding:4px 9px;font-size:13px;border-radius:7px;white-space:normal;background:#f1f0f6;color:var(--grey)}
+.details .changed,.details .added{background:#def5e9;color:#09583e}
+.details .decreased,.details .replaced,.details .removed{background:#fff0de;color:#933f0d}
+.details .moved{background:#eeeaff;color:var(--purple)}
+.details .identity{font-size:12px;line-height:1.5}
+.details td{font-size:15px}
+#assets tr:hover,.repos tbody tr:hover{background:#fcfcff}
+#empty{text-align:center;padding:36px 24px;color:var(--grey)}
+.paging{padding:16px 24px;border-top:1px solid var(--line)}
+.paging .btn{font-size:13px;min-height:35px;padding:7px 13px}
+.help h2{font-size:21px;margin-bottom:16px}
+details{border-top:1px solid #dfddea;padding-block:4px}
+summary{font-weight:600;padding:12px 0}
+summary::marker{color:var(--purple)}
+details p{font-size:14px;color:var(--grey);margin:0 0 13px 20px;max-width:82ch;line-height:1.8}
+footer{margin:40px auto 0;padding:22px 0 34px;border-top:1px solid #dfddea;font-size:13px;color:var(--grey)}
+@media(max-width:930px){
+  .intro{gap:5%;grid-template-columns:.8fr 1.2fr}
+  .headline,.composition,.change{padding:23px 24px}
+  .composition{padding-left:4px}
+  .summaryHint{padding-inline:24px}
+  .filters select{max-width:200px}
+  th,td{padding:14px 12px}
+  .parts div{padding-left:15px}
+}
+@media(max-width:760px){
+  .wrap{width:min(93%,615px)}
+  .top .row{min-height:64px}
+  .brand{font-size:19px;gap:7px}.brand svg{width:29px}
+  nav{gap:13px;font-size:13px}
+  nav .guide{display:none}
+  .intro{padding:25px 0 23px;display:block}
+  .lead p:last-child{max-width:none;font-size:15px;margin-top:8px}
+  .eyebrow{font-size:11px;margin-bottom:7px}
+  .query{margin-top:18px}
+  .query label{font-size:13px}
+  #lookup{gap:7px}#go{padding:10px 14px}
+  #report{padding-top:20px}
+  .report-head{gap:13px;margin-bottom:13px}
+  .report-head .actions{gap:9px}
+  .btn{font-size:13px;padding-inline:13px}
+  .summary{grid-template-columns:100%;border-radius:17px}
+  .composition{padding:0 22px 21px}
+  .headline{padding:20px 22px 19px}
+  .big{margin:6px 0}
+  .caption,.composition .row span,#coverage{font-size:13px}
+  .composition .row strong{font-size:14px}
+  .bar{height:13px;margin:9px 0 12px}
+  .legend span{font-size:12px;gap:4px}
+  .legend b{font-size:18px}
+  .legend div{gap:3px}
+  .change{padding:15px 22px 17px}
+  .change .row{align-items:flex-start;flex-wrap:nowrap}
+  .change .text{min-height:24px}
+  .parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 0;margin-top:15px}
+  .parts div{padding:0 10px}
+  .parts div:nth-child(odd){border:0;padding-left:0}
+  .parts dd{font-size:21px}
+  .summaryHint{padding:12px 22px}
+  .block{margin-top:27px}h2{font-size:20px}
+  .block-title{margin-bottom:9px}
+  .wide{display:none}
+  th:first-child,td:first-child{padding-left:15px}
+  th:last-child,td:last-child{padding-right:15px}
+  th,td{padding:13px 6px}
+  .repos td{font-size:14px}
+  .repos th:first-child{width:36%}
+  .fine{padding:12px 15px;font-size:12px}
+  .filters{display:grid;grid-template-columns:1fr 1fr;padding:15px 15px 0;gap:10px}
+  .filters select{width:100%;min-width:0;max-width:none}
+  #search{grid-column:1/-1;min-width:0}
+  .check{grid-column:1/-1;padding:4px 0}
+  .subhead{padding:9px 15px}
+  .details,.details tbody,.details tr{display:block}
+  .details thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .details tbody tr{padding:14px 15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line)}
+  .details th:first-child{width:auto;grid-column:1/-1;text-align:left}
+  .details td,.details tbody th{padding:0;border:none;text-align:left}
+  .details td[data-caption]:before{content:attr(data-caption);display:block;font-size:12px;color:var(--grey);margin-bottom:2px}
+  .details .state{grid-column:1/-1}
+  .details td small{display:inline;margin-left:7px}
+  .paging{padding:11px 15px}
+}
+@media(max-width:510px){
+  .wrap{width:92%}
+  .top .row{gap:6px}.top .btn{min-height:37px;padding:7px 11px}
+  .top .offline{display:none}
+  .intro{padding:20px 0 17px}
+  h1{font-size:29px;letter-spacing:-1px}
+  #go .ico{display:none}
+  .lead p:last-child{font-size:14px}
+  #scope{font-size:15px;padding:0 10px}
+  .report-head .actions{width:100%}
+  .actions .btn{flex:1;padding-inline:7px;gap:5px}
+  .query p{font-size:12px}
+  .actions .ico{width:16px;height:16px}
+  .summaryHint,.change,.composition,.headline{padding-inline:17px}
+  .legend{gap:4px}.legend span:before{width:7px;height:7px}
+  #range,#explain,#tip{font-size:12px}
+  .block-title .text{font-size:13px}
+  .repos th,.repos td{font-size:13px;line-height:1.35;padding-inline:4px}
+  .repos th:first-child{padding-left:12px;width:33%}
+  .repos th:last-child,.repos td:last-child{padding-right:12px}
+  .repos thead th{font-size:12px}
+  .repos button{min-height:32px}
+  .filters select{padding:0 6px}
+  .subhead{font-size:12px;gap:4px}
+  .subhead .text{font-size:12px}
+}
+.large .legend{grid-template-columns:1fr;gap:5px}
+.large .legend div{display:flex;justify-content:space-between;gap:12px}
+.large .legend b{font-size:16px;text-align:right}
+.big strong.huge{font-size:clamp(18px,2.2vw,27px);letter-spacing:-.6px}
+.large .parts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px}
+.large .parts div:nth-child(odd){padding-left:0;border-left:0}
+@media(max-width:760px){
+  .large .repos,.large .repos tbody{display:block}
+  .large .repos thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .large .repos tbody tr{display:grid;padding:14px 15px;gap:5px;border-top:1px solid var(--line)}
+  .large .repos tbody th,.large .repos tbody td{padding:0;border:0;width:auto}
+  .large td[data-caption]:before{content:attr(data-caption);float:left;font-size:12px;color:var(--grey)}
+  .large .details td[data-caption],.large .repos td[data-caption]{text-align:right}
+  .large .details tbody tr{grid-template-columns:1fr}
+  .large .parts{grid-template-columns:1fr;row-gap:7px}
+  .large .parts div{display:flex;gap:5px;align-items:baseline;justify-content:space-between;border:0;padding:0}
+  .large .parts dd{font-size:16px;text-align:right}
+  .large .parts dt{flex-shrink:0}
+}
+@media(max-width:385px){
+  .quick{gap:0 12px}.quick .text{font-size:12px}
+  .big strong.huge{font-size:17px}
+}
+@media print{
+  .top,.intro,#notice,.actions,.filters,.help,footer,.paging,.subhead .text,.block-title .text,.change .text{display:none!important}
+  .summary{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{background:white}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#report">跳到下载统计</a>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v11m-5-4 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 21h12a2 2 0 0 0 2-2V8l-6-5H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2ZM13 3v6h6M8 13h8m-8 4h6"/></symbol>
+  <symbol id="i-pair" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4M3 7v4m18 6v-4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+<header class="top"><div class="wrap row">
+  <a class="brand" href="https://cjy-cwj.github.io/deskrelay-skills/" rel="noreferrer" target="_blank">
+    <svg viewBox="0 0 64 64" width="33" height="33" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#5745bd"/><path d="M14 15h16a17 17 0 1 1 0 34h-7v-8h7a9 9 0 1 0 0-18H14Z" fill="#fff"/><path d="M10 32h18m-5-5 5 5-5 5" fill="none" stroke="#d7f89b" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>DeskRelay
+  </a>
+  <nav><a class="guide" href="#guide">统计说明</a><a class="btn solid" href="https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip" download><svg class="ico"><use href="#i-down"/></svg>下载 Skill</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="intro" aria-labelledby="title">
+    <div class="lead"><p class="eyebrow">GITHUB RELEASES</p><h1 id="title">发布附件下载量</h1>
+      <p>查看每个版本的下载次数。对比两份记录，分清新发附件、原有文件和同名换包的影响。</p></div>
+    <div class="query">
+      <label for="scope">公开仓库</label>
+      <form id="lookup">
+        <input id="scope" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1150" placeholder="owner/repo" aria-describedby="inputHint" required>
+        <button class="btn ink" id="go">查询下载量<svg class="ico"><use href="#i-arrow"/></svg></button>
+      </form>
+      <p id="inputHint">同账号最多 8 个仓库，用逗号分隔。点击查询才会访问 GitHub。</p>
+      <div class="inline quick">
+        <button id="open" class="text"><svg class="ico"><use href="#i-file"/></svg>打开本机记录</button>
+        <button id="fill" class="text" hidden>填入当前仓库</button>
+        <button id="example" class="text">查看示例</button>
+        <button id="restore" class="text" hidden>恢复初始记录</button>
+      </div>
+      <input type="file" id="files" accept=".json,application/json" hidden multiple>
+    </div>
+  </section>
+  <div id="notice" role="status" aria-live="polite" tabindex="-1"></div>
+  <section id="report" aria-labelledby="account">
+    <div class="report-head row">
+      <div>
+        <div class="inline"><span class="badge" id="origin"></span><h2 id="account"></h2></div>
+        <p class="stamp"><svg class="ico"><use href="#i-clock"/></svg><span id="when"></span></p>
+      </div>
+      <div class="inline actions">
+        <button class="btn light" id="compare"><svg class="ico"><use href="#i-pair"/></svg>对比旧记录</button>
+        <button class="btn light" id="save"><svg class="ico"><use href="#i-down"/></svg>保存本次记录</button>
+      </div>
+      <input type="file" id="older" accept=".json,application/json" hidden>
+    </div>
+    <section class="summary" aria-label="下载概览">
+      <div class="headline">
+        <div class="caption">附件累计下载</div>
+        <div class="big"><strong id="total"></strong><span>次</span></div>
+        <p id="coverage"></p>
+      </div>
+      <div class="composition">
+        <div class="row"><strong>按文件分类</strong><span id="share"></span></div>
+        <div class="bar" aria-hidden="true"><i id="primary"></i><i id="checks"></i><i id="manifests"></i></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="change" id="change">
+        <div class="row"><div class="inline"><h3 id="changeTitle"></h3><span id="range"></span></div><button id="detach" class="text">结束对比</button></div>
+        <dl class="parts" id="parts"></dl>
+        <div id="explain"></div>
+      </div>
+      <p class="summaryHint" id="tip"></p>
+    </section>
+    <section class="block" aria-labelledby="repos">
+      <div class="row block-title"><h2 id="repos">按仓库查看</h2><button id="summaryCSV" class="text"><svg class="ico"><use href="#i-down"/></svg>仓库汇总 CSV</button></div>
+      <div class="box"><table class="repos"><thead><tr><th scope="col">仓库</th><th scope="col" class="wide">版本</th><th scope="col" class="wide">附件</th><th scope="col">累计下载</th><th scope="col">发布文件</th><th scope="col" id="netCol">净变化</th></tr></thead><tbody id="projects"></tbody></table>
+      <p class="fine" id="projectHint"></p></div>
+    </section>
+    <section class="block" id="detail" aria-labelledby="detailsTitle">
+      <div class="row block-title"><h2 id="detailsTitle">附件明细</h2><button id="detailCSV" class="text"><svg class="ico"><use href="#i-down"/></svg>明细 CSV</button></div>
+      <div class="box">
+        <div class="filters">
+          <select id="pick" aria-label="筛选仓库"></select>
+          <select id="event" aria-label="筛选变动">
+            <option value="">全部状态</option><option value="any">只看有变化</option>
+            <option value="added">新出现</option><option value="replaced">同名换包</option>
+            <option value="moved">改名或移版</option><option value="removed">不再显示</option>
+            <option value="changed">计数变化</option><option value="drop">计数回落</option>
+          </select>
+          <input id="search" type="search" placeholder="找文件名或版本" aria-label="找文件名或版本" maxlength="255">
+          <label class="check"><input type="checkbox" id="exclude">排除辅助文件</label>
+        </div>
+        <div class="row subhead"><span id="shown" aria-live="polite"></span><button id="clear" class="text">清除筛选</button></div>
+        <table class="details"><thead><tr><th scope="col">附件与版本</th><th scope="col" id="eventCol">状态</th><th scope="col" id="previousCol">起点</th><th scope="col">当前</th><th scope="col" id="gainCol">同一 ID 增量</th></tr></thead><tbody id="assets"></tbody></table>
+        <p id="empty" class="empty" hidden></p>
+        <div class="row paging" id="pages" hidden><button class="btn light" id="back">上一页</button><span id="pageNo"></span><button id="next" class="btn light">下一页</button></div>
+        <p class="fine" id="detailHint"></p>
+      </div>
+    </section>
+  </section>
+  <section class="block help" id="guide" aria-labelledby="explanation">
+    <h2 id="explanation">统计说明</h2>
+    <details><summary>如何保存记录，下次接着比较？</summary>
+      <p>第一次查询后，点「保存本次记录」下载 JSON。下次查询同一组仓库，点「对比旧记录」选择之前的文件。没有网络时，点「打开本机记录」，可一次选一份或两份 JSON。两份记录按时间自动排序。每份上限 2 MiB。</p>
+      <p>从文件打开后，可用「填入当前仓库」查看仓库名。核对后点「查询下载量」，就能与文件里的当前记录比较。文件内容不会上传。查询只向 GitHub 发送你指定的公开仓库名和必要的分页或版本参数。</p>
+      <p>记录只包含仓库、时间、版本、附件和计数。导出前先确认要分享的仓库范围。页面不自动保存数据。</p></details>
+    <details><summary>下载次数包含哪些内容？</summary>
+      <p>读取 GitHub 已发布版本里上传成功的附件，包含预发布版本。按文件名把常见的校验、签名和来源清单单列。分类仅供参考，网页不会下载或检查附件内容。</p>
+      <p>页面直链、Git 克隆、自动生成的源码归档未计入。重复下载和自动请求可能计入，因此无法根据这些数字推算人数。</p>
+      <p><a href="https://docs.github.com/en/rest/releases/releases#list-releases" target="_blank" rel="noreferrer">GitHub 发布版本接口 ↗</a>　<a href="https://docs.github.com/en/rest/releases/assets#list-release-assets" target="_blank" rel="noreferrer">附件字段 ↗</a></p></details>
+    <details><summary>为什么总数会减少？</summary>
+      <p>移除旧包后，它原有的下载次数也会移出当前合计。同一版本和文件名换了附件 ID，会将新旧计数分开列示。改名后 ID 相同则继续比较。原 ID 计数回落时，请核对两份记录。</p>
+      <p>旧版记录没有 ID，只能按版本标签和文件名对照。文件名没变也可能换过包。即使记录总数和明细相符，也不能验证来源真实性或确定两个时间点之间发生过的全部变化。</p></details>
+    <details><summary>查询失败怎么办？</summary>
+      <p>请使用公开仓库的当前名称，不要填写账号密码、令牌或带参数的网址。单次最多读 8 个同账号仓库、每个仓库 1000 个版本，总计 2 万个附件、32 次接口请求。限流、超时或分页不完整时，页面会保留原结果。可减少仓库数量，稍后重试。</p></details>
+  </section>
+  <noscript>请启用浏览器脚本后再打开文件。查询以外的操作均在本机完成。</noscript>
+</main>
+<footer class="wrap row"><span>DeskRelay · relay-releases v0.1.0 · MIT</span>
+  <div class="inline"><a href="https://cjy-cwj.github.io/deskrelay-skills/downloads/relay-releases-0.1.0.zip">Skill 备用下载 ↓</a><a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/downloads" target="_blank" rel="noreferrer">使用说明 ↗</a></div></footer>
+<script id="seed" type="application/json">{"demo":{"after":{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-08T08:00:00Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00Z","id":9,"pre":true,"assets":[["Reader.html",13,15],["sources.json",2,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.5.0","at":"2025-02-04T15:00:00Z","id":8,"pre":false,"assets":[["SHA256SUMS.txt",3,22],["note-mac.zip",18,20],["note-win.zip",26,21]]},{"version":"v1.4.0","at":"2025-01-10T03:00:00Z","id":7,"pre":false,"assets":[["SHA256SUMS.txt",8,12],["note-mac.zip",61,10],["note-win.zip",4,17]]}]}],"totals":{"versions":3,"files":8,"downloads":135,"auxiliary":13}},"before":{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-01T08:00:00Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00Z","id":9,"pre":true,"assets":[["Reader.html",11,15],["sources.json",1,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.4.0","at":"2025-01-10T03:00:00Z","id":7,"pre":false,"assets":[["SHA256SUMS",7,12],["note-mac.zip",48,10],["note-win.zip",32,11]]}]}],"totals":{"versions":2,"files":5,"downloads":99,"auxiliary":8}}},"report":null}</script>
+<script>(()=>{'use strict';
+// Portable snapshots contain only public release metadata. Import by
+// projection so local paths, traffic and unrelated API fields never travel.
+const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_REPOS = 8;
+const MAX_RELEASES = 1000;
+const MAX_FILES = 20000;
+const LABELS = {file:'发布文件',check:'校验与签名',manifest:'来源与清单'};
+
+function repoName(s) {
+  if(typeof s!=='string' || s.length>140) throw Error('请填写 owner/repo 格式的公开仓库名称。');
+  const parts=s.trim().toLowerCase().split('/');
+  const [owner,slug]=parts;
+  if(parts.length!==2 || owner.length>39 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(owner) ||
+     !/^[a-z0-9_.-]{1,100}$/u.test(slug) || slug==='.' || slug==='..')
+    throw Error('请填写 owner/repo 格式的公开仓库名称，勿粘贴网址或令牌。');
+  return {owner,slug};
+}
+
+function scope(names) {
+  if(!Array.isArray(names)||!names.length||names.length>MAX_REPOS)
+    throw Error('一次填写同一账号的 1 至 '+MAX_REPOS+' 个仓库。');
+  const parsed=names.map(repoName);
+  const owner=parsed[0].owner, slugs=parsed.map(r=>r.slug);
+  if(parsed.some(row=>row.owner!==owner))throw Error('请分开查询不同账号的仓库。');
+  if(new Set(slugs).size!==slugs.length)throw Error('仓库名称重复。');
+  return {owner,slugs:slugs.sort()};
+}
+
+function instant(s) {
+  if(typeof s==='string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/u.test(s)){
+    const ms=Date.parse(s);
+    if(Number.isFinite(ms) && new Date(s.slice(0,10)+'T00:00:00Z').toISOString().slice(0,10)===s.slice(0,10))return ms;
+  }
+  throw Error('记录缺少有效日期、时间或时区。');
+}
+
+function count(n) {
+  if(!Number.isSafeInteger(n) || n<0)throw Error('下载次数缺失或超出可精确表示的范围。');
+  return n;
+}
+function identity(n) {
+  if(!Number.isSafeInteger(n) || n<1)throw Error('发布或附件缺少有效的数字 ID。');
+  return n;
+}
+function label(s) {
+  if(typeof s!=='string'||!s.trim()||s.length>255||!s.isWellFormed()||
+    /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(s))
+    throw Error('标签或文件名为空、过长或包含控制字符。');
+  return s;
+}
+
+// Classification is an explicit filename heuristic, never a content probe.
+function assetType(name,schema=2) {
+  if(/^sources\.json$/iu.test(name))return 'manifest';
+  if(/^(?:sha(?:1|256|512)sums?|checksums?|md5sums?)(?:[._-].*)?$|\.(?:sha256|sha512|md5|sig|asc)$/iu.test(name))return 'check';
+  if(schema===2){
+    if(/(?:^|[._-])(?:sbom|spdx|cdx|intoto|provenance)(?:[._-].*)?\.(?:jsonl?|xml|yaml|yml|spdx)$|\.(?:spdx|sbom)$/iu.test(name))return 'manifest';
+    if(/^(?:sha(?:1|224|256|384|512)|md5)[._-]?(?:sums?|checksums?)(?:[._-].*)?$|\.(?:sha1|sha224|sha384|sha256sum|sha512sum|minisig|sigstore|sigstore\.json|gpg|sha(?:256|512)\.txt)$/iu.test(name))return 'check';
+  }
+  return 'file';
+}
+
+function unique(set,value,text) {
+  if(set.has(value))throw Error(text+(text.endsWith('ID')?' ':'')+'重复，请检查记录是否完整。');
+  set.add(value);
+}
+const order=(a,b)=>a<b?-1:a>b?1:0;
+
+// In schema 1 assets were [name,count]. Never invent an ID for an old file.
+// Schema 2 adds release ID and prerelease status and stores [name,count,id].
+function snapshot({owner,sampledAt,repos,schema=2}) {
+  if(schema!==1&&schema!==2)throw Error('不支持此记录版本。');
+  if(!Array.isArray(repos)||!repos.length||repos.length>MAX_REPOS || typeof owner!=='string')
+    throw Error('记录中缺少仓库或仓库过多。');
+  const at=instant(sampledAt);
+  const names=repos.map(r=>{
+    if(typeof r?.slug!=='string'||r.slug!==r.slug.trim()||owner!==owner.trim())throw Error('仓库名称无效。');
+    return owner+'/'+r.slug;
+  });
+  const group=scope(names);
+  const totals={versions:0,files:0,downloads:0,auxiliary:0};
+  const result=repos.map((repo,index)=>{
+    const slug=repoName(names[index]).slug;
+    if(!Array.isArray(repo.releases)||repo.releases.length>MAX_RELEASES)throw Error('版本缺失或单个仓库超过 1000 个版本。');
+    const tags=new Set(), releaseIds=new Set(), assetIds=new Set();
+    const releases=repo.releases.map(release=>{
+      const version=label(release?.version);
+      unique(tags,version,'版本标签');
+      if(instant(release.at)>at)throw Error('版本发布时间晚于记录时间，请检查系统时钟。');
+      const row={version,at:release.at};
+      if(schema===2){
+        row.id=identity(release.id);
+        unique(releaseIds,row.id,'发布 ID');
+        if(typeof release.pre!=='boolean')throw Error('记录缺少预发布标记。');
+        row.pre=release.pre;
+      }
+      if(!Array.isArray(release.assets))throw Error('版本缺少附件列表。');
+      totals.versions++;
+      const files=new Set();
+      row.assets=release.assets.map(tuple=>{
+        if(!Array.isArray(tuple)||tuple.length!==schema+1)throw Error('附件字段不完整。');
+        const name=label(tuple[0]), n=count(tuple[1]), item=[name,n];
+        unique(files,name,'同一版本的文件名');
+        if(schema===2){
+          const id=identity(tuple[2]);
+          unique(assetIds,id,'附件 ID');
+          item.push(id);
+        }
+        if(++totals.files>MAX_FILES)throw Error('附件超过 2 万个，请缩小仓库范围。');
+        totals.downloads=count(totals.downloads+n);
+        if(assetType(name,schema)!=='file')totals.auxiliary+=n;
+        return item;
+      }).sort((a,b)=>order(a[0],b[0]));
+      return row;
+    }).sort((a,b)=>instant(b.at)-instant(a.at)||order(a.version,b.version));
+    return {slug,releases};
+  }).sort((a,b)=>order(a.slug,b.slug));
+  return {kind:'github-release-downloads',schema,owner:group.owner,sampledAt,repos:result,totals};
+}
+
+function validated(raw) {
+  if(raw?.kind!=='github-release-downloads' || ![1,2].includes(raw.schema))
+    throw Error('请选择此工具导出的完整记录 JSON。');
+  const record=snapshot(raw);
+  if(Object.entries(record.totals).some(([k,v])=>raw.totals?.[k]!==v))
+    throw Error('记录总数和附件明细不符，请重新导出。');
+  return record;
+}
+function decodeRecord(bytes) {
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.byteLength>MAX_BYTES)
+    throw Error('请选择非空、大小不超过 2 MiB 的 JSON 记录。');
+  let raw;
+  try{raw=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+  catch{throw Error('记录必须是完整的 UTF-8 JSON 文件。');}
+  return validated(raw);
+}
+function encodeRecord(record) {
+  const text=JSON.stringify(validated(record))+'\n';
+  if(new TextEncoder().encode(text).length>MAX_BYTES)throw Error('超过 2 MiB，请减少仓库数量。');
+  return text;
+}
+
+
+const EVENTS={now:'当前记录',added:'新出现',removed:'不再显示',replaced:'同名换包',moved:'改名或移版',
+  changed:'计数变化',steady:'未变',decreased:'计数回落'};
+const blankStats=()=>({versions:0,files:0,downloads:0,primary:0,checks:0,manifests:0,preVersions:0,preDownloads:0});
+function flatten(repo) {
+  const stats=blankStats(), items=[];
+  for (const rel of repo.releases) {
+    stats.versions++;
+    if(rel.pre)stats.preVersions++;
+    for (const [name,n,id] of rel.assets) {
+      const type=assetType(name);
+      const category=type==='file'?'primary':type==='check'?'checks':'manifests';
+      stats.files++;stats.downloads+=n;stats[category]+=n;
+      if(rel.pre)stats.preDownloads+=n;
+      items.push({id:id??null,release:rel.id??null,tag:rel.version,at:rel.at,pre:rel.pre??null,name,n,type});
+    }
+  }
+  return {stats,items};
+}
+function combine(list) {
+  const stats=blankStats();
+  for(const x of list)for(const key of Object.keys(stats))stats[key]=count(stats[key]+x[key]);
+  return stats;
+}
+const place=file=>JSON.stringify([file.tag,file.name]);
+function pairAssets(slug,before,now,legacy) {
+  const old=before?.items??[];
+  const byId=new Map(old.map(x=>[x.id,x]));
+  const byPlace=new Map(old.map(x=>[place(x),x]));
+  const current=new Set(now.items.map(x=>x.id));
+  const used=new Set(),result=[];
+  const add=(a,b,event)=>{
+    const connected=Boolean(a&&b&&event!=='replaced');
+    const difference=connected?b.n-a.n:null;
+    const drop=connected&&difference<0;
+    const change=connected && !drop && !legacy ? difference:null;
+    // Net totals may decrease after deletion or replacement. A missing
+    // observation has no counter delta, even if its contribution is zero.
+    result.push({slug,before:a,after:b,event,drop,change,
+      basis:!before?'single':legacy?'name':'id',
+      net:before?(b?.n??0)-(a?.n??0):null});
+  };
+  for (const b of now.items) {
+    if (!before){add(null,b,'now');continue;}
+    const atName=byPlace.get(place(b));
+    const a=legacy?atName:byId.get(b.id);
+    if(a) {
+      used.add(a);
+      const moved=place(a)!==place(b)||(!legacy&&a.release!==b.release);
+      add(a,b,moved?'moved':a.n>b.n?'decreased':a.n!==b.n?'changed':'steady');
+    } else if(atName && !current.has(atName.id)) {
+      // A name reused by a new ID is a replacement only if the old ID is
+      // absent. Swapping two names must keep both original counters.
+      used.add(atName);add(atName,b,'replaced');
+    } else add(null,b,'added');
+  }
+  for(const a of old)if(!used.has(a))add(a,null,'removed');
+  return result;
+}
+function sumRows(rows) {
+  let incoming=0,outgoing=0,counters=0,matched=0,renamed=0,replaced=0,drops=0;
+  for(const r of rows) {
+    if(r.event==='added'||r.event==='replaced') incoming+=r.after.n;
+    if(r.event==='removed'||r.event==='replaced') outgoing+=r.before.n;
+    if(r.before&&r.after&&r.event!=='replaced'){
+      counters+=r.net;matched++;
+    }
+    if(r.event==='moved')renamed++;
+    if(r.event==='replaced')replaced++;
+    if(r.drop)drops++;
+  }
+  return {incoming,outgoing,counters,matched,renamed,replaced,drops};
+}
+
+function reportFor(current,previous=null) {
+  const now=validated(current),before=previous===null?null:validated(previous);
+  if(before){
+    if(instant(before.sampledAt)>=instant(now.sampledAt))throw Error('起点必须早于当前记录，请核对先后顺序。');
+    if(now.owner!==before.owner||now.repos.length!==before.repos.length||
+        now.repos.some((r,i)=>before.repos[i].slug!==r.slug))throw Error('两次记录的账号和仓库列表必须完全一致。');
+  }
+  const legacy=Boolean(before&&(before.schema===1||now.schema===1));
+  const repos=now.repos.map((repo,i)=>{
+    const a=before&&flatten(before.repos[i]), b=flatten(repo);
+    const rows=pairAssets(repo.slug,a,b,legacy);
+    return {slug:repo.slug,was:a?.stats??null,stats:b.stats,rows};
+  });
+  const stats=combine(repos.map(x=>x.stats));
+  const was=before&&combine(repos.map(x=>x.was));
+  const rows=repos.flatMap(x=>x.rows);
+  const net=before?stats.downloads-was.downloads:null;
+  const split=before&&sumRows(rows);
+  if(before&&net!==split.incoming-split.outgoing+split.counters)throw Error('附件计数与汇总不符。');
+  return {owner:now.owner,sampledAt:now.sampledAt,from:before?.sampledAt??null,legacy,
+    preKnown:now.schema===2,stats,was,net,split,repos,rows};
+}
+
+function signed(n) {return n>0?'+'+n:String(n);}
+function csvCell(value) {
+  let s=String(value??'');
+  if(typeof value==='string'&&/^[\s\u200b-\u200f]*[=+@\-＝＋＠－]/u.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+function asCsv(rows) {
+  return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function summaryTable(report){
+  const {owner,sampledAt,from,preKnown}=report;
+  const rows=[['仓库','统计时间','附件下载','发布文件','校验与签名','来源与清单','版本数','附件数','预发布版本数','预发布附件下载','起点时间','起点附件下载','总数净变化','起点发布文件','发布文件净变化']];
+  for(const r of [...report.repos,{stats:report.stats,was:report.was}]){
+    const {stats:s,was:a}=r;
+    rows.push([r.slug?owner+'/'+r.slug:'合计',sampledAt,s.downloads,s.primary,s.checks,s.manifests,s.versions,s.files,
+      preKnown?s.preVersions:null,preKnown?s.preDownloads:null,from,a?.downloads,a?s.downloads-a.downloads:null,
+      a?.primary,a?s.primary-a.primary:null]);
+  }
+  return asCsv(rows);
+}
+function detailTable(report,selection=report.rows){
+  const rows=[['仓库','统计时间','起点时间','状态','匹配依据','原版本','原附件','原分类','原 ID','起点下载',
+    '现版本','现附件','现分类','现 ID','当前下载','同一 ID 计数增加','计数回落']];
+  for (const r of selection) {
+    const a=r.before,b=r.after;
+    rows.push([report.owner+'/'+r.slug,report.sampledAt,report.from,EVENTS[r.event],
+      r.basis==='name'?'标签和文件名':r.basis==='id'?'附件 ID':'',
+      a?.tag,a?.name,a&&LABELS[a.type],a?.id,a?.n,b?.tag,b?.name,b&&LABELS[b.type],b?.id,b?.n,
+      r.change,r.drop?'是':'']);
+  }
+  return asCsv(rows);
+}
+
+
+const pageSize=100;
+const apiRoot='https://api.github.com/repos/';
+const tooLarge=()=>Error('响应过大或分页过多，本次未生成记录。请减少仓库数量。');
+const malformed=()=>Error('GitHub 返回的发布信息不完整，本次未生成记录。');
+
+async function jsonPage(response,budget){
+  const reader=response.body?.getReader();
+  if(!reader)throw malformed();
+  let size=0;
+  const parts=[];
+  try{
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;
+      budget.left-=value.byteLength;
+      if(size>12*1024*1024||budget.left<0){
+        await reader.cancel();
+        throw tooLarge();
+      }
+      parts.push(value);
+    }
+  } finally {reader.releaseLock();}
+  let data;
+  try {
+    const bytes=new Uint8Array(size);
+    let pos=0;
+    for(const part of parts){bytes.set(part,pos);pos+=part.length;}
+    data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  }catch{throw malformed();}
+  if(!Array.isArray(data)||data.length>pageSize)throw malformed();
+  return data;
+}
+
+async function pages(path,limit,context){
+  const {fetcher,signal,budget}=context;
+  const rows=[];
+  for(let number=1;number<=Math.ceil(limit/pageSize)+1;number++){
+    if(++budget.calls>32)throw tooLarge();
+    const url=apiRoot+path+'?per_page='+pageSize+'&page='+number;
+    let response;
+    try{
+      response=await fetcher(url,{signal,method:'GET',credentials:'omit',cache:'no-store',
+        redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/vnd.github+json'}});
+    }catch{
+      if(signal?.aborted)throw Error('读取中止或超时，本次未生成记录。');
+      throw Error('无法连接 GitHub，或仓库发生跳转。请使用当前公开仓库名。');
+    }
+    if(response.status!==200 || response.redirected){
+      if(response.status===404)throw Error('公开仓库或版本不存在，请核对仓库名与访问范围。');
+      if(response.status===403||response.status===429)throw Error('GitHub 暂时限制公开请求，请稍后再试或打开已保存的记录。');
+      throw Error('GitHub 返回 HTTP '+response.status+'，本次未生成记录。');
+    }
+    const data=await jsonPage(response,budget);
+    if(rows.length+data.length>limit)throw tooLarge();
+    rows.push(...data);
+    // Only inspect pagination flags. Never follow a URL from the response,
+    // an attachment, release text or a previously imported snapshot.
+    const link=response.headers.get('link');
+    const more=/\brel\s*=\s*"?next\b/iu.test(link??'');
+    if(more&&!data.length)throw malformed();
+    if(!more && (link || data.length<pageSize))return rows;
+  }
+  throw tooLarge();
+}
+
+async function oneRepository(owner,slug,context){
+  const path=owner+'/'+slug+'/releases';
+  const records=await pages(path,MAX_RELEASES,context);
+  const releases=[];
+  for(const item of records){
+    if(item?.draft===true)continue;
+    if(item?.draft!==false || !item.published_at || !Array.isArray(item.assets))throw malformed();
+    const id=identity(item.id);
+    let assets=item.assets;
+    // Use the dedicated list for long embedded arrays, including releases
+    // with many platforms. Do not silently accept a truncated first page.
+    if(assets.length>=30) {
+      const all=await pages(path+'/'+id+'/assets',MAX_FILES,context);
+      const full=new Map(all.map(a=>[a.id,a.name]));
+      if(assets.some(a=>!full.has(a.id)||full.get(a.id)!==a.name))throw malformed();
+      assets=all;
+    }
+    const uploaded=[];
+    for(const a of assets){
+      if(a?.state==='starter')continue;
+      if(a?.state!=='uploaded')throw malformed();
+      uploaded.push([a.name,a.download_count,a.id]);
+      if(++context.budget.files>MAX_FILES)throw tooLarge();
+    }
+    releases.push({id,version:item.tag_name,at:item.published_at,pre:item.prerelease,assets:uploaded});
+  }
+  return {slug,releases};
+}
+
+async function publicRecord(names,{fetcher=fetch,signal,clock=()=>new Date().toISOString()}={}){
+  const {owner,slugs}=scope(names);
+  const timeout=AbortSignal.timeout(45000);
+  const context={fetcher,signal:signal?AbortSignal.any([signal,timeout]):timeout,
+    budget:{files:0,calls:0,left:32*1024*1024}};
+  const repos=[];
+  for(const slug of slugs){
+    try{repos.push(await oneRepository(owner,slug,context));}
+    catch(e){
+      if(context.signal.aborted)throw Error('读取中止或超时，本次未生成记录。');
+      throw Error(owner+'/'+slug+' · '+e.message);
+    }
+  }
+  const doc=snapshot({owner,repos,sampledAt:clock()});
+  encodeRecord(doc);
+  return doc;
+}
+
+const $=id=>document.getElementById(id);
+const el=(tag,value,css)=>{
+  const e=document.createElement(tag);
+  if(value!==undefined)e.textContent=value;
+  if(css)e.className=css;
+  return e;
+};
+const fmt=n=>n===null||n===undefined?'—':n.toLocaleString('zh-CN');
+const sign=n=>(n>0?'+':'')+fmt(n);
+const tone=n=>n>0?'up':n<0?'minus':'';
+const beijing=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',
+  day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const when=s=>beijing.format(instant(s));
+const compact=s=>when(s).replace(/\D/gu,'');
+const seed=JSON.parse($('seed').textContent);
+let current=null,previous=null,report=null,scopeRows=[],page=0,origin='',pending=false;
+const perPage=30;
+function notice(message,problem=false){
+  $('notice').textContent=message;
+  $('notice').classList.toggle('error',problem);
+}
+function sumCard(){
+  const {stats,net,was,split,legacy,from,preKnown}=report;
+  $('account').textContent=report.owner;
+  $('origin').textContent=origin;
+  $('origin').classList.toggle('demo',origin==='示例数据');
+  $('fill').hidden=origin==='示例数据';
+  $('restore').hidden=!seed.report||origin==='初始记录';
+  $('report').classList.toggle('large',Math.max(stats.downloads,was?.downloads??0)>=1000000);
+  $('when').textContent=when(report.sampledAt)+' 北京时间';
+  $('total').textContent=fmt(stats.downloads);
+  $('total').classList.toggle('long',stats.downloads>=10000000);
+  $('total').classList.toggle('huge',stats.downloads>=100000000000);
+  $('coverage').textContent=report.repos.length+' 个仓库 · '+fmt(stats.versions)+' 个版本 · '+fmt(stats.files)+' 个附件';
+  $('share').textContent=stats.downloads?'发布文件占 '+(stats.primary/stats.downloads*100).toFixed(1)+'%':'暂无下载';
+  const legend=$('legend');legend.replaceChildren();
+  for(const [key,title] of [['primary','发布文件'],['checks','校验与签名'],['manifests','来源与清单']]){
+    $(key).style.width=(stats.downloads?100*stats[key]/stats.downloads:0)+'%';
+    const label=el('div');
+    label.append(el('span',title,key),el('b',fmt(stats[key])));
+    legend.append(label);
+  }
+  $('change').hidden=!was;
+  if(was){
+    $('changeTitle').textContent='累计下载 '+fmt(was.downloads)+' → '+fmt(stats.downloads);
+    $('range').textContent='对比起点 '+when(from);
+    const parts=$('parts');parts.replaceChildren();
+    for(const [title,n] of [['新出现的附件',split.incoming],['匹配附件的变化',split.counters],
+        ['不再显示的附件',-split.outgoing],['下载净变化',net]]){
+      const group=el('div',undefined,n<0?'negative':'');
+      group.append(el('dt',title),el('dd',sign(n||0)));parts.append(group);
+    }
+    const notes=[];
+    if(split.replaced)notes.push('同名换包 '+fmt(split.replaced)+' 项。新包计入新出现，原包计入不再显示。');
+    if(split.renamed)notes.push('改名或移版 '+fmt(split.renamed)+' 项，按原 ID 继续比较。');
+    if(legacy)notes.push('旧记录缺少 ID，按版本和文件名对照，无法确认是否换过包。');
+    if(split.drops)notes.push('有 '+fmt(split.drops)+' 项计数回落，请核实记录。');
+    if(!notes.length)notes.push('匹配到 '+fmt(split.matched)+' 个同一 ID 的附件。新出现和不再显示的计数已单列。');
+    $('explain').textContent=notes.join(' ');
+  }
+  const pre=preKnown?(stats.preVersions?'含 '+fmt(stats.preVersions)+' 个预发布版本的 '+fmt(stats.preDownloads)+' 次下载。':''):'旧记录未标注预发布版本。';
+  $('tip').textContent=pre+' 下载次数可能包含自动请求和重复下载，无法推算使用人数。Pages 直链、克隆和自动生成的源码包未计入。';
+}
+function repoRows(){
+  const body=$('projects');body.replaceChildren();
+  const picker=$('pick');picker.replaceChildren(new Option('全部仓库',''));
+  $('netCol').hidden=!report.was;
+  const sorted=[...report.repos].sort((a,b)=>b.stats.downloads-a.stats.downloads);
+  for(const {slug,stats,was} of sorted){
+    const tr=el('tr'),heading=el('th');heading.scope='row';
+    const button=el('button',slug);
+    button.type='button';button.title='筛选 '+slug+' 的附件';
+    button.onclick=()=>{
+      resetFilters();picker.value=slug;applyFilters();picker.focus({preventScroll:true});
+      $('detail').scrollIntoView({block:'start'});
+    };
+    heading.append(button);
+    if(!stats.versions)heading.append(el('small','没有发布版本'));
+    else if(!stats.files)heading.append(el('small','没有附件'));
+    else if(stats.preVersions)heading.append(el('small','含 '+fmt(stats.preVersions)+' 个预发布版本'));
+    const addValue=(title,s,style)=>{
+      const cell=el('td',s,style);cell.dataset.caption=title;tr.append(cell);
+    };
+    tr.append(heading);
+    addValue('版本',fmt(stats.versions),'wide');addValue('附件',fmt(stats.files),'wide');
+    addValue('累计下载',fmt(stats.downloads));addValue('发布文件',fmt(stats.primary));
+    if(was)addValue('净变化',sign(stats.downloads-was.downloads),tone(stats.downloads-was.downloads));
+    body.append(tr);
+    picker.append(new Option(slug,slug));
+  }
+  $('projectHint').textContent='点击仓库名称筛选下方明细。发布文件按名称排除了常见校验、签名和来源清单。汇总 CSV 包含全部仓库和合计。';
+}
+
+function buildRow(row) {
+  const {slug,before:a,after:b,event,change}=row, focus=b??a;
+  const tr=el('tr'), heading=el('th',focus.name);
+  heading.scope='row';
+  const version=slug+' · '+focus.tag+(focus.pre?' · 预发布':'')+' · '+LABELS[focus.type];
+  heading.append(el('small',version));
+  if(event==='moved')heading.append(el('small','原为 '+a.tag+' / '+a.name));
+  if(event==='replaced')heading.append(el('small','ID '+a.id+' → '+b.id,'identity'));
+  else if(focus.id)heading.append(el('small','ID '+focus.id,'identity'));
+  tr.append(heading);
+  if(report.was){
+    const state=el('td',undefined,'state');
+    state.append(el('span',EVENTS[event],'status '+event));
+    if(row.drop&&event!=='decreased')state.append(el('small','计数回落'));
+    tr.append(state);
+  }
+  const val=(title,value,css)=>{const cell=el('td',value,css);cell.dataset.caption=title;tr.append(cell);};
+  if(report.was)val('起点',fmt(a?.n));
+  val('当前',fmt(b?.n));
+  if(report.was&&!report.legacy)val('同一 ID 增量',change===null?'—':sign(change),tone(change));
+  return tr;
+}
+function renderRows(){
+  const n=scopeRows.length;
+  const start=page*perPage;
+  const shown=scopeRows.slice(start,start+perPage);
+  $('assets').replaceChildren(...shown.map(buildRow));
+  $('shown').textContent=n?(n>perPage?'第 '+fmt(start+1)+'–'+fmt(start+shown.length)+' 行 · ':'')+'共 '+fmt(n)+' 项':'没有符合条件的附件';
+  $('empty').hidden=Boolean(n);
+  $('empty').textContent=report.rows.length?'试试清除筛选，或搜索其他文件名。':'当前记录中没有发布附件。';
+  $('detailCSV').disabled=!n;
+  $('pages').hidden=n<=perPage;
+  $('pageNo').textContent=(page+1)+' / '+Math.ceil(n/perPage);
+  $('back').disabled=page===0;$('next').disabled=start+perPage>=n;
+  const note=!report.was?'选择早期记录，可以查看改名、换包和计数变化。':
+    report.legacy?'按标签和文件名对照，旧记录不能识别同名换包。':
+    '只有同一附件 ID 且计数没有回落时，才显示增量。「—」表示缺少可比值。';
+  $('detailHint').textContent=note+' 明细 CSV 会导出符合筛选条件的所有页。';
+}
+function applyFilters(){
+  const slug=$('pick').value,status=$('event').value,exclude=$('exclude').checked,q=$('search').value.trim().toLowerCase();
+  scopeRows=report.rows.filter(row=>{
+    if(slug&&row.slug!==slug)return false;
+    if(status==='any'&&row.event==='steady')return false;
+    if(status==='drop'&&!row.drop)return false;
+    if(status==='changed'&&!(row.before&&row.after&&row.event!=='replaced'&&row.before.n!==row.after.n))return false;
+    if(status&&!['any','drop','changed'].includes(status)&&status!==row.event)return false;
+    if(exclude&&(row.after??row.before).type!=='file')return false;
+    return !q||[row.after,row.before].some(item=>item&&
+      (item.name.toLowerCase().includes(q)||item.tag.toLowerCase().includes(q)));
+  }).sort((a,b)=>(b.after?.n??-1)-(a.after?.n??-1));
+  page=0;renderRows();
+}
+function resetFilters(){
+  $('pick').value='';$('event').value='';$('search').value='';$('exclude').checked=false;
+}
+
+function display(after,before,label){
+  const next=validated(after),start=before?validated(before):null;
+  const result=reportFor(next,start);
+  current=next;previous=start;report=result;origin=label;
+  sumCard();repoRows();
+  $('eventCol').hidden=$('previousCol').hidden=$('event').hidden=!start;
+  $('gainCol').hidden=!start||report.legacy;
+  $('event').querySelector('[value="replaced"]').disabled=report.legacy;
+  $('event').querySelector('[value="moved"]').disabled=report.legacy;
+  resetFilters();applyFilters();
+}
+
+async function readLocal(file) {
+  if(!file||file.size<=0||file.size>MAX_BYTES)throw Error('记录文件应为非空且不超过 2 MiB 的 JSON。');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(bytes.length!==file.size)throw Error('记录文件读取不完整。');
+  return decodeRecord(bytes);
+}
+async function attempt(action){
+  if(pending)return;
+  pending=true;
+  const controls=['go','scope','open','fill','example','restore','compare','detach'];
+  for(const id of controls)$(id).disabled=true;
+  try{await action();}
+  catch(err){notice((err.message||'读取失败。')+' 保留原结果。',true);}
+  finally{pending=false;for(const id of controls)$(id).disabled=false;}
+}
+function choose(id,callback){
+  $(id).onchange=()=>{
+    const files=[...$(id).files];$(id).value='';
+    if(files.length)attempt(()=>callback(files));
+  };
+}
+
+$('open').onclick=()=>$('files').click();
+$('fill').onclick=()=>{
+  $('scope').value=current.repos.map(r=>current.owner+'/'+r.slug).join(', ');
+  $('scope').focus();
+  notice('已填入 '+current.repos.length+' 个仓库，核对后点击查询即可比较。');
+};
+$('compare').onclick=()=>$('older').click();
+choose('files',async files=>{
+  if(files.length>2)throw Error('一次请选择一份或两份 JSON。');
+  const docs=await Promise.all(files.map(readLocal));
+  docs.sort((a,b)=>instant(b.sampledAt)-instant(a.sampledAt));
+  display(docs[0],docs[1]??null,'本机记录');
+  $('scope').value='';
+  notice('已在本机打开 '+docs.length+' 份记录。');
+});
+choose('older',async files=>{
+  if(files.length!==1)throw Error('请选择一份较早的记录。');
+  display(current,await readLocal(files[0]),origin==='初始记录'?'本机记录':origin);
+  notice('已对比旧记录。');
+});
+$('detach').onclick=()=>{display(current,null,origin==='初始记录'?'本机记录':origin);notice('已结束对比。');};
+$('restore').onclick=()=>{
+  if(!seed.report)return;
+  display(seed.report.after,seed.report.before,'初始记录');$('scope').value='';notice('已恢复页面附带的记录。');
+};
+$('example').onclick=()=>{display(seed.demo.after,seed.demo.before,'示例数据');$('scope').value='';notice('正在查看虚构的示例仓库。');};
+$('lookup').onsubmit=e=>{
+  e.preventDefault();
+  attempt(async()=>{
+    const names=$('scope').value.trim().split(/[\s,，]+/u).filter(Boolean);
+    const selection=scope(names);
+    notice('正在读取 '+selection.slugs.length+' 个仓库的公开发布信息…');
+    const data=await publicRecord(names);
+    const same=origin!=='示例数据'&&current.owner===data.owner&&
+      current.repos.map(r=>r.slug).join('/')===data.repos.map(r=>r.slug).join('/');
+    const base=same&&instant(current.sampledAt)<instant(data.sampledAt)?current:null;
+    display(data,base,'公开查询');
+    notice(base?'已刷新，正在与上一份记录比较。':'已读取公开附件计数。保存记录即可在下次查询时对比。');
+  });
+};
+for(const id of ['pick','event','exclude'])$(id).onchange=applyFilters;
+$('search').oninput=applyFilters;
+$('clear').onclick=()=>{resetFilters();applyFilters()};
+function move(amount){
+  const next=page+amount;
+  if(next<0||next*perPage>=scopeRows.length)return;
+  page=next;renderRows();
+  $('detail').scrollIntoView({block:'start'});
+}
+$('back').onclick=()=>move(-1);
+$('next').onclick=()=>move(1);
+function saveAs(text,mime,label,extension){
+  const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));
+  const a=el('a');
+  a.href=url;a.download=label+'-'+report.owner+'-'+compact(current.sampledAt)+'.'+extension;
+  a.hidden=true;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('save').onclick=()=>{
+  try{saveAs(encodeRecord(current),'application/json','release-counts','json');
+    notice('已请求保存当前记录。导出文件包含全部仓库，不含对比起点。');}
+  catch(e){notice(e.message,true);}
+};
+$('summaryCSV').onclick=()=>saveAs(summaryTable(report),'text/csv','release-summary','csv');
+$('detailCSV').onclick=()=>saveAs(detailTable(report,scopeRows),'text/csv','release-files','csv');
+if(seed.report)display(seed.report.after,seed.report.before,'初始记录');
+else display(seed.demo.after,seed.demo.before,'示例数据');
+
+})();</script>
+</body></html>
