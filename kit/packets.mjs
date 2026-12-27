@@ -67,7 +67,7 @@ export function materials(questions,report,{page,handoff,sourceQuestion}) {
     if (!todo.length) todo.push('本轮没有错题或未答题。可用 worksheet.html 再做一次限时自测。');
     const summaryDoc=handoff({
       goal:'独立复习本轮中尚未掌握的题目。',
-      constraints:'复习题库含参考答案。给同学出题时，只分享不含答案的 worksheet.html，并先查看题面。',
+      constraints:'复习题库含参考答案。给同学发题前先看题面，只分享打印卷 worksheet.html 或离线答题卡 answer-card.html。',
       decisions:'错题和未答题分别记录。未答不归入答错。',
       done:summary, evidence:['答错　'+labelIds(wrong)+'。','未答　'+labelIds(skipped)+'。'],
       pending:wrong.length+skipped.length?'复习后再核实掌握情况。':'本轮已全部答对。',

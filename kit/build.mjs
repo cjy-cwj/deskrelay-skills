@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { archive } from '../scripts/zip.mjs';
 import { sources, unpack, digest, snapshotURL } from './sources.mjs';
 import { adapters, base, kitVersion, kitName } from './adapters.mjs';
+import { matchPaper } from './card.mjs';
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const read = async name=>(await readFile(resolve(folder,name),'utf8')).replaceAll('\r\n','\n');
@@ -31,39 +32,48 @@ async function getArchive(spec,options) {
   return readFile(resolve(options.from,spec.archive));
 }
 
+export async function cardTemplate() {
+  const client=["(()=>{'use strict';",matchPaper.toString().replaceAll('\r\n','\n'),
+    plain(await read('card-draft.mjs')),await read('card-client.js'),'})();'].join('\n');
+  new Script(client);
+  if (/<\/script|\.innerHTML|localStorage|fetch\(|sendBeacon/iu.test(client)) throw Error('Unexpected answer card script');
+  const vars={HASH:createHash('sha256').update(client).digest('base64'),CLIENT:client};
+  return (await read('card.html')).replace(/@@(CLIENT|HASH)@@/gu,(_,key)=>vars[key]);
+}
+
 export async function bundleEngine(skills) {
   const skill = path=>skills.get(path).toString('utf8');
   const study = skill('studyloop/scripts/studyloop.mjs');
   const split = study.indexOf("import { createReadStream } from 'node:fs';");
   if (split<0 || !study.startsWith('#!/usr/bin/env node\n')) throw Error('StudyLoop source format changed');
+  const names='parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions';
+  const template=JSON.stringify(await cardTemplate()).replaceAll('<','\\u003c').replaceAll('@','\\u0040');
   const engine = [
-    'const {parseBank,parseResponses,evaluateBank,sourceQuestion}='+wrapped(study.slice(study.indexOf('\n')+1,split),
-      'parseBank,parseResponses,evaluateBank,sourceQuestion')+';',
+    'const {'+names+'}='+wrapped(study.slice(study.indexOf('\n')+1,split),names)+';',
     'const {page}='+wrapped(skill('relay-page/scripts/page.mjs'),'page')+';',
     'const {handoff}='+wrapped(skill('relay-handoff/scripts/handoff.mjs'),'handoff')+';',
     plain(await read('packets.mjs')),plain(await read('store-zip.mjs')),
-    'function createPacket(bank,answers=null) {',
-    '  const questions=parseBank(bank);',
-    '  if (answers!==null && !answers.trim()) throw Error("请填写作答，或选择只出卷。");',
-    '  const picked=answers===null?null:parseResponses(answers,questions);',
-    '  const report=evaluateBank(questions,picked);',
-    '  const result=materials(questions,report,{page,handoff,sourceQuestion});',
-    '  result.review=beginReview(questions,report,{parseResponses,evaluateBank});',
-    '  return result;',
-    '}'
+    plain(await read('card.mjs')),plain(await read('workbook.mjs')),
+    'const {createPacket,createCaptionPacket}=workbook({'+names+',page,handoff,materials,beginReview,'+
+      'faceRows,paperCode,matchPaper,answerCard,checksum},'+template+');'
   ].join('\n');
   if (/^(?:import |export )/mu.test(engine) || /<\/script/iu.test(engine)) throw Error('Unsupported engine module');
   new Script("'use strict';\n"+engine);
   return engine;
 }
 
-async function web(engine,skills,licenses,offline) {
-  const sample = {
+function example(skills) {
+  return {
     bank:skills.get('studyloop/assets/math.txt').toString('utf8').trim(),
     answers:JSON.parse(skills.get('studyloop/assets/answers.json').toString('utf8'))
       .map(v=>v??'').join('\n'),
-    csv:skills.get('studyloop/assets/questions.csv').toString('utf8')
+    csv:skills.get('studyloop/assets/questions.csv').toString('utf8'),
+    captions:skills.get('studyloop/assets/intro.vtt').toString('utf8').trim(),
+    terms:'磁盘\n大小写\nSetup.md'
   };
+}
+async function web(engine,skills,licenses,offline) {
+  const sample=example(skills);
   const script = ["(()=>{'use strict';",engine,
     'const sample='+JSON.stringify(sample).replaceAll('<','\\u003c')+';',await read('client.mjs'),'})();'].join('\n');
   new Script(script);
@@ -73,6 +83,8 @@ async function web(engine,skills,licenses,offline) {
     STYLE:await read('style.css'),VERSION:kitVersion,
     LICENSE:licenses.replaceAll('--','- -'),
     KIT:offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/'+kitName:kitName,
+    WORKSHEET:(offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/':'')+'relay-worksheet-'+kitVersion+'.zip',
+    PRACTICE:(offline?'https://cjy-cwj.github.io/deskrelay-skills/kit/':'')+'Practice.html',
     GUIDE:'https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md'
   };
   const html=(await read('index.html')).replace(/@@([A-Z]+)@@/gu,(_,key)=>{
@@ -90,24 +102,57 @@ export async function buildKit(options) {
   }
   const permissions=[...new Set([...skills].filter(([k])=>k.endsWith('/LICENSE')).map(([,v])=>v.toString()))].join('\n');
   const engine=await bundleEngine(skills);
+  const sample=example(skills);
+  const api=new Script("'use strict';\n"+engine+'\n({createCaptionPacket,createPacket})').runInNewContext(
+    {TextEncoder,TextDecoder,URL},{timeout:4000,contextCodeGeneration:{strings:false,wasm:false}});
+  const lesson=api.createCaptionPacket(sample.captions,sample.terms.split('\n'));
+  const practice=lesson.files.get('answer-card.html');
+  const response='responses-'+lesson.code+'-000000000000.json';
+  const roundtrip=api.createPacket(lesson.files.get('questions.json'),'["B","C",null]',response);
+  if(roundtrip.code!==lesson.code || roundtrip.stats.correct!==1 || roundtrip.stats.wrong!==1 ||
+    roundtrip.stats.skipped!==1 || roundtrip.files.get('answer-card.html')!==practice ||
+    !practice.includes('根据 00:08.000') || practice.includes('原句（'))throw Error('Example worksheet mismatch');
+  const extra=new Map();
+  extra.set('relay-worksheet/SKILL.md',await read('relay-worksheet/SKILL.md'));
+  extra.set('relay-worksheet/agents/openai.yaml',await read('relay-worksheet/agents/openai.yaml'));
+  extra.set('relay-worksheet/scripts/engine.mjs',engine+'\nexport {createPacket,createCaptionPacket,packetBytes};\n');
+  extra.set('relay-worksheet/scripts/grade.mjs',await read('grade.mjs'));
+  extra.set('relay-worksheet/LICENSE',permissions);
+  for(const filename of ['math.txt','answers.json','questions.csv','intro.vtt']) {
+    extra.set('relay-worksheet/assets/'+filename,skills.get('studyloop/assets/'+filename));
+  }
+  const singleName='relay-worksheet-'+kitVersion+'.zip';
+  const single=archive(extra);
   const kit=adapters();
   for (const [name,data] of skills) kit.set(base+'skills/'+name,data);
+  for (const [name,data] of extra) kit.set(base+'skills/'+name,data);
   kit.set(base+'index.mjs',await read('plugin.mjs'));
   kit.set(base+'assets/mark.svg',await read('../plugins/deskrelay/assets/mark.svg'));
   kit.set(base+'LICENSE',permissions);
   kit.set('LICENSE',permissions);
   kit.set('README.md',await read('README.md'));
-  kit.set('engine.mjs',engine+'\nexport {createPacket,packetBytes};\n');
-  kit.set('grade.mjs',await read('grade.mjs'));
+  kit.set('README.en.md',await read('README.en.md'));
+  const cli='./'+base+'skills/relay-worksheet/scripts/';
+  kit.set('engine.mjs',"export {createPacket,createCaptionPacket,packetBytes} from '"+cli+"engine.mjs';\n");
+  kit.set('grade.mjs',"#!/usr/bin/env node\nimport '"+cli+"grade.mjs';\n");
   kit.set('Review.html',await web(engine,skills,permissions,true));
-  const releaseInfo={kitVersion,sources:sources.map(({files,...v})=>v)};
+  kit.set('Practice.html',practice);
+  const releaseInfo={kitVersion,sources:sources.map(spec=>{
+    const {files,...rest}=spec;
+    return {...rest,pinned:snapshotURL(spec)};
+  }),generated:[{name:'relay-worksheet',version:kitVersion,archive:singleName,hash:digest(single)}]};
   kit.set('sources.json',JSON.stringify(releaseInfo,null,2)+'\n');
   const sums=files=>[...files].map(([name,bytes])=>digest(bytes)+'  '+name).sort().join('\n')+'\n';
   kit.set('SHA256SUMS.txt',sums(kit));
   const zip=archive(new Map([...kit].map(([key,value])=>['deskrelay-kit/'+key,value])));
-  const site=new Map([['index.html',await web(engine,skills,permissions,false)],
-    ['Review.html',kit.get('Review.html')],[kitName,zip],['sources.json',kit.get('sources.json')]]);
-  site.set('SHA256SUMS.txt',sums(site));
+  const site=new Map([['Review.html',kit.get('Review.html')],['Practice.html',practice],
+    [kitName,zip],[singleName,single],['sources.json',kit.get('sources.json')]]);
+  // Release checksums cover exactly the downloadable attachments. The
+  // unversioned Pages list also covers the site and the previous kit ZIP.
+  site.set('SHA256SUMS-'+kitVersion+'.txt',sums(site));
+  site.set('index.html',await web(engine,skills,permissions,false));
+  site.set('SHA256SUMS.txt',sums(site)+
+    '9efdf0f170a0ebd6265ed609e37d735f0af92e5211dee96a34ad7d36c13fae9f  DeskRelay-Kit-0.1.0.zip\n');
   return {site,kit};
 }
 

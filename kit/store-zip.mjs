@@ -1,11 +1,11 @@
-// Browser/Node ZIP writer for the six fixed export names. Only UTF-8 text
+// Browser/Node ZIP writer for the fixed export names. Only UTF-8 text
 // produced by the packet builder enters this uncompressed ZIP.
-const allowed=new Set(['worksheet.html','answers.html','report.html','mistakes.json','skipped.json','review.md']);
+const allowed=new Set(['worksheet.html','answer-card.html','questions.json','answers.html','report.html','mistakes.json','skipped.json','review.md']);
 const crcTable = Uint32Array.from({length:256},(_,i)=>{
   for (let n=0;n<8;n++) i=(i>>>1)^((i&1)?0xedb88320:0);
   return i>>>0;
 });
-function checksum(bytes) {
+export function checksum(bytes) {
   let crc=0xffffffff;
   for (const value of bytes) crc=(crc>>>8)^crcTable[(crc^value)&255];
   return (crc^0xffffffff)>>>0;

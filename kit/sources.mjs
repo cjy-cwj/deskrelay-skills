@@ -14,12 +14,12 @@ export const sources = [
   ['relay-page','0.1.2','deskrelay-skills/relay-page-0.1.2.zip',
     'c2f3f8a77b9ebfc5239379288c06b8eb72750dcaf1ae9f3bc1ad3bea256f59b9',
     ['scripts/page.mjs','scripts/run.mjs','assets/example.md']],
-  ['treeferry','0.3.1','treeferry/treeferry-skill.zip',
-    '9a6b7999a9f31af61a8b6955ab8687792971d79b1570a3e3591b487c39696c87',
+  ['treeferry','0.4.0','treeferry/treeferry-skill.zip',
+    '93a7af776dba117c0af54ca9feca4664c818f39d2b33cd0453b7b3505d2e17c5',
     ['scripts/treeferry.mjs','assets/before.txt','assets/after.txt']],
-  ['studyloop','0.1.0','studyloop/studyloop-skill.zip',
-    '887a0782f115413fc7de19fff8525908831cef4aeac5423ef0cf937ff32b8630',
-    ['scripts/studyloop.mjs','assets/math.txt','assets/answers.json','assets/questions.csv']]
+  ['studyloop','0.2.0','studyloop/studyloop-skill.zip',
+    '7f8cbe7015c3b41edf08b73c1edd4194818c231a56b0c6dc30983068da55f37a',
+    ['scripts/studyloop.mjs','assets/math.txt','assets/answers.json','assets/questions.csv','assets/intro.vtt']]
 ].map(([name,version,location,hash,files])=>({
   name,version,hash,url:'https://cjy-cwj.github.io/'+location,archive:location.split('/').at(-1),
   files:[...common,...files].map(file=>name+'/'+file)
@@ -28,11 +28,11 @@ export const digest = data=>createHash('sha256').update(data).digest('hex');
 
 // Published Pages links are convenient for people, but two of the public
 // filenames intentionally track their latest release. Build from the exact
-// Pages commits instead. Keep the original sources.json inside Kit 0.1.0.
+// Pages commits instead and include each fixed URL in the release manifest.
 const snapshots = new Map([
   ['deskrelay-skills','5498c1434982605ad933f6d5dbd5e5a6c0e1954f'],
-  ['treeferry','050f03ac45cb15d717e9d84d0705f99f6e1c08c8'],
-  ['studyloop','c276f581c7b3af0ad46583248b4bf71c40877dd9']
+  ['treeferry','d15abba9554d4831682c80521c27e850636f1376'],
+  ['studyloop','cdb03d67316ab519b8e6b128f47f3fcd775baec9']
 ]);
 export function snapshotURL(spec) {
   const repo=new URL(spec.url).pathname.split('/')[1];

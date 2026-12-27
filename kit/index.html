@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f7f7fb">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>复习包生成器 · DeskRelay Kit</title>
-  <meta name="description" content="用本地题库和作答生成可打印的空白卷、批改报告、错题和未答题。可下载五个独立 Skill。">
+  <meta name="description" content="用本地题库、算式或字幕制作离线答题卡与打印卷。载入作答后分别导出错题和未答题。可下载六个 Skill。">
   <style>@@STYLE@@</style>
 </head>
 <body>
@@ -27,13 +27,13 @@
     <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645be"/><path d="M9 10h9q8 0 8 8t-8 8H9" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="M9 18h9m-3-3 3 3-3 3" fill="none" stroke="#d8f89e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
     DeskRelay <span>Kit</span>
   </a>
-  <nav><a href="#skills">五个 Skill</a><a href="@@GUIDE@@" target="_blank" rel="noreferrer">安装说明</a>
+  <nav><a href="#skills">六个 Skill</a><a href="@@GUIDE@@" target="_blank" rel="noreferrer">安装说明</a>
     <a class="button ink" href="@@KIT@@" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
   </nav>
 </div></header>
 <main class="frame">
   <div class="heading row">
-    <div><h1>复习包生成器</h1><p>一份题库，分开生成空白练习卷和个人批改报告。</p></div>
+    <div><h1>复习包生成器</h1><p>用题库或字幕制作离线答题卡，收回作答后批改。</p></div>
     <div class="private"><svg class="ico"><use href="#i-lock"/></svg>仅在本机处理</div>
   </div>
   <div class="desk">
@@ -47,9 +47,10 @@
       </div>
       <div class="modes" aria-label="用途" role="group">
         <button id="gradeMode" aria-pressed="true">批改练习</button>
-        <button id="sheetMode" aria-pressed="false">只出卷</button>
+        <button id="sheetMode" aria-pressed="false">题库出卷</button>
+        <button id="captionMode" aria-pressed="false">字幕出卷</button>
       </div>
-      <div class="fields">
+      <div class="fields" id="bankFields">
         <div class="field">
           <div class="row"><label for="bank">题库</label><button id="chooseBank" class="mini"><svg class="ico"><use href="#i-up"/></svg>选文件</button></div>
           <textarea id="bank" rows="6" wrap="off" spellcheck="false" placeholder="每行一个算式，或粘贴表格和 JSON"></textarea>
@@ -61,22 +62,41 @@
           <input type="file" hidden id="answerFile" accept=".txt,.json">
         </div>
       </div>
+      <div class="fields captionFields" id="captionFields" hidden>
+        <div class="field">
+          <div class="row"><label for="captionText">字幕</label><button id="chooseCaption" class="mini"><svg class="ico"><use href="#i-up"/></svg>选字幕</button></div>
+          <textarea id="captionText" rows="8" spellcheck="false" autocapitalize="off" placeholder="粘贴带时间的 SRT 或 WebVTT，或选择字幕文件"></textarea>
+          <input type="file" hidden id="captionFile" accept=".srt,.vtt">
+        </div>
+        <div class="field">
+          <div class="row"><label for="terms">原词</label><small>2 至 8 个</small></div>
+          <textarea id="terms" rows="8" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="每行一个&#10;磁盘&#10;大小写"></textarea>
+        </div>
+      </div>
       <p class="hint" id="inputHelp">作答按题号排列。第四行留空，代表第四题未答。</p>
+      <a id="trySample" href="@@PRACTICE@@" target="_blank" rel="noreferrer" hidden>在线试答这三题 ↗</a>
       <div class="row controls">
-        <button id="template" class="quiet"><svg class="ico"><use href="#i-file"/></svg>题库模板</button>
-        <button id="prepare" class="button prime">生成复习包<svg class="ico"><use href="#i-next"/></svg></button>
+        <button id="template" class="quiet"><svg class="ico"><use href="#i-file"/></svg><span id="templateText">题库模板</span></button>
+        <button id="prepare" class="button prime"><span id="makeLabel">生成复习包</span><svg class="ico"><use href="#i-next"/></svg></button>
       </div>
       <p id="error" hidden role="alert"></p>
       <details><summary>支持什么题目和文件？</summary>
         <p>题库可用 UTF-8 的 CSV、TSV、JSON 或每行一个算式的 TXT。支持四则运算、分数、括号和百分号。普通文字题需要参考答案。最多 600 题，每个输入最多 1 MiB。内容很长时请分批处理。</p>
         <p>选择题写字母，多选如 AC。判断题写正确或错误。作答可用逐行文字，或用 JSON 数组并以 null 标记未答。批改不会写进其他页面的学习记录。</p>
+        <p>字幕出卷需要 UTF-8 的 SRT 或 WebVTT，最多 5000 句。每行写一个不同的原词，保留大小写。程序从不同句子中挖空，选项来自你填写的词。想听原声可用 <a href="https://cjy-cwj.github.io/studyloop/#listen" target="_blank" rel="noreferrer">StudyLoop 逐句复听 ↗</a>。</p>
+        <p>只交给答题人「离线答题卡」或「空白练习卷」。答题卡可导出 JSON。原题库或字幕生成的试卷上，点击「载入作答并批改」，选择文件即可。保留原文件名方便核对试卷编号。普通文本没有编号，请先核对题目顺序。</p>
       </details>
     </section>
     <section class="box output" aria-labelledby="resultHead">
       <div class="row"><h2 id="resultHead">生成结果</h2><span class="tag" id="sampleFlag">示例数据</span></div>
-      <div id="pending" hidden><svg class="ico"><use href="#i-file"/></svg><h3>等待生成</h3><p>确认题目和作答后，再生成本轮文件。</p></div>
+      <div id="pending" hidden><svg class="ico"><use href="#i-file"/></svg><h3>等待生成</h3><p>确认输入内容后，再生成本轮文件。</p></div>
       <div id="ready">
         <div class="result" id="score" aria-live="polite"></div>
+        <div id="receive">
+          <div class="row"><span>试卷 <code id="paper"></code></span><button id="receiveBtn" class="mini">载入作答并批改</button></div>
+          <input id="returnFile" type="file" hidden accept=".json">
+          <p id="received" role="status"></p>
+        </div>
         <details id="review" hidden>
           <summary id="reviewHeading">重练错题和未答题</summary>
           <div class="retry">
@@ -99,15 +119,16 @@
           </div>
         </details>
         <div id="results" class="files"></div>
-        <button id="download" class="button ink"><svg class="ico"><use href="#i-download"/></svg>下载复习包 ZIP</button>
-        <p class="hint" id="privacy">分享练习时只发送空白卷。批改报告和重练题库含参考答案。</p>
+        <button id="download" class="button ink"><svg class="ico"><use href="#i-download"/></svg>下载完整 ZIP（含答案）</button>
+        <p class="hint" id="privacy">完整 ZIP 含参考答案。只分享答题卡或空白卷，发送前请查看题目。</p>
       </div>
     </section>
   </div>
   <section id="skills">
-    <div class="row"><div><h2>带到你的编程助手里</h2><p>五个独立 Skill，也可以整套安装。脚本需要 Node.js 22 或更新版本。</p></div>
-      <a href="@@KIT@@" class="button outline" download>下载五件套<svg class="ico"><use href="#i-download"/></svg></a></div>
+    <div class="row"><div><h2>带到你的编程助手里</h2><p>六个本地 Skill。脚本需要 Node.js 22 或更新版本。</p></div>
+      <a href="@@KIT@@" class="button outline" download>下载六件套<svg class="ico"><use href="#i-download"/></svg></a></div>
     <div class="catalog">
+      <a href="@@WORKSHEET@@" download><strong>下载答题卡 Skill ↓</strong><code>relay-worksheet</code><p>独立生成、收卷与批改。</p></a>
       <a href="https://cjy-cwj.github.io/studyloop/#math" target="_blank" rel="noreferrer"><strong>练习批改 ↗</strong><code>studyloop</code><p>分步解算式，重练错题。</p></a>
       <a href="https://cjy-cwj.github.io/treeferry/zh/" target="_blank" rel="noreferrer"><strong>文件名检查 ↗</strong><code>treeferry</code><p>先找出 ZIP 里的重名。</p></a>
       <a href="https://cjy-cwj.github.io/deskrelay-skills/#diff" target="_blank" rel="noreferrer"><strong>表格对比 ↗</strong><code>relay-diff</code><p>按编号对比两版表格。</p></a>

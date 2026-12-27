@@ -6,7 +6,7 @@ import { dirname } from 'node:path';
 
 export const name='deskrelay-kit';
 export const inject=['skills'];
-const names=['relay-handoff','relay-diff','relay-page','treeferry','studyloop'];
+const names=['relay-handoff','relay-diff','relay-page','treeferry','studyloop','relay-worksheet'];
 function manifest(id) {
   const path=fileURLToPath(new URL('./skills/'+id+'/SKILL.md',import.meta.url));
   const raw=readFileSync(path,'utf8').replaceAll('\r\n','\n');
