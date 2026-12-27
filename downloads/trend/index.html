@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k3TsmXhQL9renQi0x073Ypv5FiCaLPQqgepk4+LalZo='; style-src 'sha256-aIbVirUtmL/fg+BynWHWeMkKkg0GGTeHY1iH85eP0U4='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare GitHub Release download snapshots locally. Separate existing gains, new files, replacements and removed counters.">
+<meta name="theme-color" content="#f6f6f9">
+<title>下载变化 · DeskRelay</title>
+<link rel="canonical" href="https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgNjQgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVza1JlbGF5Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzU3NDViZCIvPgogIDxwYXRoIGQ9Ik0xNCAxNWgxNmExNyAxNyAwIDEgMSAwIDM0aC03di04aDdhOSA5IDAgMSAwIDAtMThIMTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTEwIDMyaDE4bS01LTUgNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdmODliIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
+<style>:root{
+  font-family:"Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --ink:#232333;--muted:#626374;--accent:#54448e;--accent-deep:#382874;--border:#e0e0ea;
+  --up:#126c54;--down:#a04525;--sheet:#fff;--back:#f6f6f9;
+  color:var(--ink);background:var(--back);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,p,h1,h2{margin:0}
+.wrap{width:min(1120px,calc(100% - 4rem));margin:auto}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.header,nav,.logo,.intro,.top,footer,.filters,.filters label,.identity,.step,.selectRow,.result,.line,.total,.pagination{display:flex;align-items:center;gap:1rem}
+.header,.intro,.top,.selectRow,.result,footer{justify-content:space-between}
+.header{padding:1rem 0}
+nav>*{white-space:nowrap}
+.logo{gap:.65rem;font-size:1.17rem;font-weight:720;letter-spacing:-.035em;color:var(--ink);text-decoration:none}
+a{color:var(--accent);text-underline-offset:.22em}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{font-size:.88rem;line-height:1.35;min-height:2.5rem;border:1px solid #d6d6e1;border-radius:.65rem;background:#fff;padding:.5rem .83rem;max-width:100%}
+button{font-weight:630;display:inline-flex;justify-content:center;align-items:center;gap:.45rem}
+button:hover:not(:disabled),select:hover{border-color:var(--accent);background:#f7f6ff}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid #bb570d;outline-offset:3px}
+.text{display:inline-flex;align-items:center;min-height:2.25rem;padding:0;border:none;background:transparent;color:var(--accent);font-size:.875rem;font-weight:600;text-decoration:none}
+.text:hover:not(:disabled){text-decoration:underline;text-underline-offset:.24em;background:transparent}
+.intro{margin:2.55rem 0 1.75rem;gap:2rem}
+h1{font-size:clamp(1.75rem,3vw,2.28rem);line-height:1.25;letter-spacing:-.035em}
+h2{font-size:1.16rem;line-height:1.45;font-weight:680}
+p{font-size:.9rem;color:var(--muted)}
+.intro p{max-width:41rem;margin-top:.6rem;font-size:.98rem}
+.open{flex-shrink:0;display:flex;align-items:center;gap:1.3rem}
+.primary{padding:.84rem 1.17rem;border-color:var(--accent);background:var(--accent);color:white;font-size:.94rem;box-shadow:0 2px 4px #3128631a}
+.primary:hover:not(:disabled){background:var(--accent-deep)}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#message:not(:empty),#caution:not(:empty){padding:.7rem 1rem;background:#eae9f7;color:#483781;margin-bottom:1.15rem;border-radius:.65rem}
+#caution:not(:empty),#message.error{color:#814321;background:#fbefdf}
+.filters{border-top:1px solid var(--border);padding:1.05rem 0;gap:.65rem 1.25rem;flex-wrap:wrap;color:var(--muted);font-size:.86rem}
+.identity{min-width:0;gap:.62rem;margin-right:auto;flex-wrap:wrap}
+.identity strong{font-size:.92rem;color:var(--ink);overflow-wrap:anywhere}
+#source{background:#e7f3ec;color:#246247;font-weight:650;border-radius:1.5rem;font-size:.78rem;padding:.28rem .68rem}
+#source.demo{background:#ece8f9;color:#564492}
+.filters label{gap:.5rem;min-width:0;max-width:100%}
+.filters select{color:var(--ink);min-width:0;max-width:17rem}
+.filters .toggle{font-weight:580;color:var(--ink);cursor:pointer;padding:.4rem 0}
+input{accent-color:var(--accent);width:1.05rem;height:1.05rem;margin:0}
+.cards{display:grid;grid-template-columns:1.16fr 1fr;gap:1.15rem;margin-bottom:1.15rem}
+.panel,.chart{min-width:0;border:1px solid var(--border);border-radius:1.15rem;box-shadow:0 2px 5px #38375406;padding:1.34rem 1.5rem;background:var(--sheet)}
+.chart{background:#30265d;border-color:transparent;color:#fff;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.chart .top{flex-wrap:wrap;gap:.35rem}
+.chart h2{font-size:1rem;font-weight:610}
+.timestamp,.chart p{font-size:.81rem;color:#d8d4ee}
+.total{align-items:center;margin:.6rem 0 1rem;flex-wrap:wrap;gap:.5rem .97rem}
+.total b{font-size:clamp(2.65rem,4vw,3.5rem);letter-spacing:-.035em;line-height:1.12;font-weight:640;max-width:100%}
+.total span{color:#e9e2ff;border:1px solid #766d9b;font-size:.89rem;padding:.18rem .64rem;border-radius:3rem}
+.total .up{color:#deffab;background:#444968;border-color:#647957}
+.total .down{color:#ffddcc;background:#594055;border-color:#8f676e}
+#bars{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#aca4d4 transparent;gap:.35rem;align-items:stretch;margin-top:auto;padding:5px}
+.bar{display:flex;flex-direction:column;gap:.23rem;flex:1 0 63px;justify-content:flex-end;align-items:center;font-size:.78rem;line-height:1.38;min-height:auto;max-width:100%;padding:.36rem .2rem;color:#e3e1f6;font-weight:470;border:1px solid transparent;background:transparent;border-radius:.5rem}
+.bar b{font-size:.91rem;font-weight:660}
+.bar svg{width:100%;height:94px;fill:#a9a1d7;background:linear-gradient(transparent calc(100% - 1px),#8178aa 0)}
+.bar[aria-pressed=true]{background:#423773;border-color:#7d73ac;color:white}
+.bar[aria-pressed=true] svg{fill:#d7f7a4}
+.bar:hover:not(:disabled){background:#4b407b;color:white;border-color:#978fc6}
+.bar:focus-visible{outline-color:#d3eea7}
+.bar.baseline svg{fill:#8175b5}
+.barLink{display:flex;align-items:center;justify-content:space-between;gap:.22rem .85rem;flex-wrap:wrap;font-size:.87rem;border-top:1px solid #5b5285;padding-top:.24rem;margin-top:.52rem}
+.barLink>span{min-width:0;overflow-wrap:anywhere}
+.barLink button{color:#defab1}
+.barLink button:focus-visible{outline-color:#defab1}
+#barHelp{margin-top:.16rem;line-height:1.55}
+.top{flex-wrap:wrap;gap:.3rem 1rem}
+.ledger .top{margin-top:-.25rem}
+.ledger{display:flex;flex-direction:column}
+.ledger p{font-size:.82rem;margin-top:.23rem}
+#lines{margin:.78rem 0;flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+.line{justify-content:space-between;gap:1rem;padding:.45rem 0;font-size:.93rem}
+.line>span{display:flex;align-items:center;gap:.62rem}
+.line>span::before{content:"";width:.55rem;height:.55rem;border-radius:2px;background:currentColor;flex:none}
+.line>span em{color:var(--ink);font-style:normal}
+.line b,.result b{text-align:right;overflow-wrap:anywhere;min-width:0}
+.appeared{color:#8174bd}.fromZero{color:#3e759d}.continued{color:var(--up)}
+.gone,.decreased,.outOfTools{color:var(--down)}.intoTools{color:#6a58a2}
+.result{border-top:1px solid var(--border);padding-top:.86rem;font-size:1.02rem}
+.result b{font-size:1.38rem}
+.detail{scroll-margin-top:.8rem}
+.selectRow{margin:.66rem 0;gap:.72rem 1.3rem;flex-wrap:wrap}
+.step{gap:.4rem;max-width:100%;min-width:0}
+.step button{flex-shrink:0;min-width:2.6rem;font-size:1.12rem;padding:.28rem .6rem}
+.step select{min-width:0;font-weight:560}
+#span,#outcome{font-size:.87rem}
+#outcome{color:#403277;background:#f4f1fc;border-radius:.58rem;margin:1rem 0 .4rem;padding:.7rem .9rem;overflow-wrap:anywhere}
+.change{display:grid;grid-template-columns:minmax(12rem,1.65fr) minmax(8rem,1fr) minmax(8rem,1fr) minmax(5rem,.56fr);gap:.6rem 1rem;align-items:center;border-top:1px solid #ebebf2;font-size:.9rem;padding:.86rem .25rem;overflow-wrap:anywhere}
+.change>*{min-width:0}
+.change span:nth-last-child(-n+2),.change>b{text-align:right}
+.change strong,.change small{display:block}
+.change small{font-size:.81rem;color:var(--muted);margin-top:.19rem}
+.change strong{font-family:Consolas,ui-monospace,monospace;font-weight:610;font-size:.92rem}
+.change .tag{font-size:.84rem;color:#5d5785}
+.titles{border-top:0;color:var(--muted);font-size:.8rem;font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}
+#rows>p{padding:1rem 0}
+.pagination{justify-content:center;border-top:1px solid var(--border);padding-top:.8rem;font-size:.87rem}
+.footnote{margin:.7rem 0}
+details{margin:1.55rem 0;color:var(--muted);font-size:.9rem;max-width:56rem}
+summary{color:var(--accent);font-weight:620;cursor:pointer}
+ol{padding-left:1.3rem}
+li{margin-top:.5rem}
+footer{margin-top:1.25rem;border-top:1px solid var(--border);font-size:.86rem;padding:1.05rem 0 1.66rem;color:var(--muted);flex-wrap:wrap}
+footer>span{margin-right:auto}
+@media(max-width:1010px){
+  .wrap{width:calc(100% - 3rem)}.cards{grid-template-columns:1fr 1fr}
+  .identity{width:100%}.open{align-items:flex-end;flex-direction:column;gap:.3rem}
+  .panel,.chart{padding:1.16rem}.bar{flex-basis:54px}
+  .line{font-size:.9rem}.change{grid-template-columns:1.4fr 1fr 1fr .5fr}
+}
+@media(max-width:810px){
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .intro{margin:1.7rem 0 1.1rem;gap:1.4rem}
+  .bar svg{height:73px}.total{margin:.65rem 0}
+  .filters{gap:.25rem 1rem}.identity{margin:0 0 .48rem}
+  .panel,.chart{border-radius:1rem}
+}
+@media(max-width:650px){
+  .wrap{width:calc(100% - 2rem)}.header{padding:.78rem 0}.header,nav,.logo{gap:.6rem}
+  .logo{font-size:1.05rem}.logo img{width:27px;height:27px}
+  .intro{flex-direction:column;align-items:stretch;gap:.95rem}
+  .intro p{font-size:.92rem}
+  .open{flex-direction:row;align-items:center;gap:.85rem;flex-wrap:wrap}
+  .primary{padding:.75rem 1rem;font-size:.91rem}
+  .filters{display:grid;grid-template-columns:minmax(0,1fr)}
+  .filters label:not(.toggle){display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.25rem}
+  .filters select{max-width:none;width:100%}
+  .step{width:100%}.step select{flex:1;padding:.46rem .35rem;font-size:.85rem}
+  .panel,.chart{padding:1rem}.cards{gap:.9rem;margin-bottom:.9rem}
+  h2{font-size:1.08rem}.line{font-size:.89rem}
+  #bars{gap:2px;padding:4px 1px;margin-inline:-.25rem}
+  .bar{flex-basis:49px;padding:.32rem .06rem;font-size:.74rem}
+  .bar b{font-size:.87rem}
+  .change{grid-template-columns:minmax(0,1fr) auto;gap:.22rem .65rem}
+  .change>div{grid-column:1/-1}
+  .change .tag{grid-area:2/1/3/3;font-size:.82rem}
+  .change span:nth-last-child(2){grid-area:3/1;text-align:left}
+  .change>b{grid-area:3/2}
+  .titles{display:none}
+  .footnote,#barHelp{font-size:.8rem}
+  footer{gap:.3rem 1rem;justify-content:flex-start}
+}
+@media(max-width:390px){
+  .wrap{width:calc(100% - 1.44rem)}.header,nav{gap:.42rem}
+  nav a.text,.text{font-size:.8rem}nav button{font-size:.8rem;padding:.42rem .58rem}
+  .open{gap:.45rem .7rem}.primary{font-size:.87rem;padding:.68rem .8rem}
+  .panel,.chart{padding:.86rem}
+  .filters label:not(.toggle){grid-template-columns:5.2rem minmax(0,1fr)}
+  .filters select{font-size:.8rem;padding-inline:.3rem}
+  .step button{min-width:2.3rem}
+  .bar{flex-basis:45px;font-size:.7rem}
+  .barLink,.barLink .text{font-size:.78rem}
+  .line{font-size:.84rem}
+}
+@media print{
+  .open,header,button:not(.bar),footer,details{display:none}
+  .panel,.chart,.change{break-inside:avoid}.chart{print-color-adjust:exact}
+  .wrap{width:100%}body{background:white}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header">
+    <a class="logo" href="https://cjy-cwj.github.io/deskrelay-skills/"><img width="32" height="32" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgNjQgNjQiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVza1JlbGF5Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzU3NDViZCIvPgogIDxwYXRoIGQ9Ik0xNCAxNWgxNmExNyAxNyAwIDEgMSAwIDM0aC03di04aDdhOSA5IDAgMSAwIDAtMThIMTRaIiBmaWxsPSIjZmZmIi8+CiAgPHBhdGggZD0iTTEwIDMyaDE4bS01LTUgNSA1LTUgNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdmODliIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">DeskRelay</a>
+    <nav>
+      <a class="text" href="https://cjy-cwj.github.io/deskrelay-skills/downloads/" target="_blank" rel="noreferrer" data-en="Get data ↗">获取记录 ↗</a>
+      <button id="lang" lang="en">English</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1 data-en="What changed the download count?">下载量为什么变了？</h1>
+      <p data-en="Compare 2–60 DeskRelay snapshots of GitHub Releases. Your files stay in the browser.">选 2 至 60 份 DeskRelay 导出的 GitHub 下载记录，按时间核对变化。文件只在本机读取。</p>
+    </div>
+    <div class="open">
+      <button class="primary" id="choose">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 14v5h14v-5"/></svg>
+        <span data-en="Choose JSON files">选择多份 JSON</span>
+      </button>
+      <input type="file" id="files" multiple accept=".json,application/json" hidden>
+      <button id="sample" class="text" data-en="Load example" hidden>回到示例</button>
+      <button id="saveSamples" class="text" data-en="Download example ZIP">下载示例 ZIP</button>
+    </div>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+  <noscript>请启用 JavaScript。此页只在浏览器中读取所选 JSON。Enable JavaScript to use the local viewer.</noscript>
+  <div id="view" hidden>
+    <section class="filters">
+      <div class="identity">
+        <span id="source"></span>
+        <strong id="owner"></strong>
+        <span id="size"></span>
+      </div>
+      <label><span data-en="Repository">仓库</span><select id="repo"></select></label>
+      <label><span data-en="Start (UTC)">起点 (UTC)</span><select id="start"></select></label>
+      <label class="toggle"><input id="only" type="checkbox"><span data-en="Skip checksums and metadata">排除校验和清单</span></label>
+    </section>
+    <div class="cards">
+      <section class="chart" aria-labelledby="countTitle">
+        <div class="top">
+          <h2 id="countTitle" data-en="Release asset downloads">发布附件累计下载</h2>
+          <span class="timestamp" id="lastTime"></span>
+        </div>
+        <div class="total" aria-live="polite"><b id="total"></b><span id="delta"></span></div>
+        <div id="bars" role="group" aria-labelledby="countTitle" aria-describedby="barHelp"></div>
+        <div class="barLink"><span id="selection"></span><button class="text" id="jump" data-en="See changes ↓">看附件变化 ↓</button></div>
+        <p id="barHelp" data-en="Select a bar to change the interval. Time between snapshots varies.">点柱子切换时段。各次记录之间的实际间隔可能不同。</p>
+      </section>
+      <section class="panel ledger" aria-labelledby="ledgerTitle">
+        <div class="top">
+          <h2 id="ledgerTitle" data-en="How the total changed">增减明细</h2>
+          <button class="text save" id="saveTrend" data-en="Intervals CSV ↓">导出时段 CSV ↓</button>
+        </div>
+        <p id="period"></p>
+        <div id="lines"></div>
+        <div class="result"><strong data-en="Net change">净变化</strong><b id="balance"></b></div>
+      </section>
+    </div>
+    <p id="caution" role="status"></p>
+    <section class="panel detail" id="detail" aria-labelledby="changes">
+      <div class="top">
+        <h2 id="changes" tabindex="-1" data-en="File changes">附件变化</h2>
+        <button id="saveFiles" class="text save" data-en="Changes CSV ↓">导出文件变化 CSV ↓</button>
+      </div>
+      <div class="selectRow">
+        <div class="step">
+          <button id="prev" aria-label="前一段">←</button>
+          <select id="interval" aria-label="按结束时间选择时段"></select>
+          <button id="next" aria-label="后一段">→</button>
+        </div>
+        <p id="span"></p>
+      </div>
+      <p id="outcome" aria-live="polite"></p>
+      <div class="titles change">
+        <span data-en="Asset / release">附件与版本</span><span data-en="Change">状态</span>
+        <span data-en="Before → after">起点 → 终点</span><span data-en="Net">增减</span>
+      </div>
+      <div id="rows"></div>
+      <div class="pagination" id="pager" hidden><button id="back" data-en="Previous">上一页</button><span id="page"></span><button id="more" data-en="Next">下一页</button></div>
+    </section>
+    <p class="footnote" id="matching"></p>
+  </div>
+  <details>
+    <summary data-en="Where do the files come from? How do I read the totals?">从哪里获取记录？怎样看这些数字？</summary>
+    <ol>
+      <li><a href="https://cjy-cwj.github.io/deskrelay-skills/downloads/" target="_blank" rel="noreferrer" data-en="Open the release counter ↗">打开下载量对比工具 ↗</a><span data-en=" and query one account's public repositories. Save a snapshot JSON, then repeat later with the same repositories. You can also use relay-releases with --format snapshot.">，查询同一账号下的公开仓库，保存一份记录 JSON。稍后对同一组仓库再做一次。也可以用 relay-releases 的 --format snapshot。</span></li>
+      <li data-en="Select the JSON files together. Each file can be up to 2 MiB. The batch limit is 12 MiB and 80,000 asset entries. Duplicate snapshots at the same instant are merged. Conflicting records are rejected.">一次选齐多份 JSON，每份最多 2 MiB，合计最多 12 MiB、8 万条附件记录。相同时刻的等价记录会合并。数据冲突会提示重新选择。</li>
+      <li data-en="Each interval compares two adjacent snapshots. If a counter goes from 0 to 3, all three count as gains from zero. If it then goes from 3 to 5, the next interval gains two on a positive counter. For a new file we can only see the count when first recorded.">每段比较相邻两份记录。从 0 次变到 3 次，这 3 次都计入「从零增加」。下次从 3 变到 5，后面的 2 次计入「已有下载后继续增加」。新出现的附件只能按初次记录时的次数计算。</li>
+      <li data-en="Checksums, signatures and manifests are identified by filename. A renamed file may switch categories. Counts can include retries or automatic requests. They cannot measure users or installs. Git clones, direct website downloads and source archives are outside this report.">校验文件、签名和来源清单按名称识别。改名可能改变分类。计数可能包含重复或自动请求，无法换算为用户数或安装量。这里不含 Git 克隆、网站直链和源码归档下载。</li>
+      <li data-en="CSV files contain repository, time and count data. The file change export also includes release tags, filenames and available asset IDs. Check these before sharing. All times are UTC.">CSV 包含仓库、时间和计数，文件变化表还包含版本、文件名和可用的附件 ID。分享前请核对内容。时间统一用 UTC。</li>
+    </ol>
+  </details>
+</main>
+<footer class="wrap">
+  <span>DeskRelay · MIT</span>
+  <a class="text" id="offline" href="./index.html" download="DeskRelay-Download-Trends.html" hidden data-en="Save offline viewer ↓">保存离线页 ↓</a>
+  <a class="text" href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/downloads/trend" rel="noreferrer" target="_blank" data-en="Source ↗">查看源码 ↗</a>
+</footer>
+<script>(()=>{'use strict';
+const trendEngine=(()=>{
+// Portable snapshots contain only public release metadata. Import by
+// projection so local paths, traffic and unrelated API fields never travel.
+const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_REPOS = 8;
+const MAX_RELEASES = 1000;
+const MAX_FILES = 20000;
+const LABELS = {file:'发布文件',check:'校验与签名',manifest:'来源与清单'};
+
+function repoName(s) {
+  if(typeof s!=='string' || s.length>140) throw Error('请填写 owner/repo 格式的公开仓库名称。');
+  const parts=s.trim().toLowerCase().split('/');
+  const [owner,slug]=parts;
+  if(parts.length!==2 || owner.length>39 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(owner) ||
+     !/^[a-z0-9_.-]{1,100}$/u.test(slug) || slug==='.' || slug==='..')
+    throw Error('请填写 owner/repo 格式的公开仓库名称，勿粘贴网址或令牌。');
+  return {owner,slug};
+}
+
+function scope(names) {
+  if(!Array.isArray(names)||!names.length||names.length>MAX_REPOS)
+    throw Error('一次填写同一账号的 1 至 '+MAX_REPOS+' 个仓库。');
+  const parsed=names.map(repoName);
+  const owner=parsed[0].owner, slugs=parsed.map(r=>r.slug);
+  if(parsed.some(row=>row.owner!==owner))throw Error('请分开查询不同账号的仓库。');
+  if(new Set(slugs).size!==slugs.length)throw Error('仓库名称重复。');
+  return {owner,slugs:slugs.sort()};
+}
+
+function instant(s) {
+  if(typeof s==='string' && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/u.test(s)){
+    const ms=Date.parse(s);
+    if(Number.isFinite(ms) && new Date(s.slice(0,10)+'T00:00:00Z').toISOString().slice(0,10)===s.slice(0,10))return ms;
+  }
+  throw Error('记录缺少有效日期、时间或时区。');
+}
+
+function count(n) {
+  if(!Number.isSafeInteger(n) || n<0)throw Error('下载次数缺失或超出可精确表示的范围。');
+  return n;
+}
+function identity(n) {
+  if(!Number.isSafeInteger(n) || n<1)throw Error('发布或附件缺少有效的数字 ID。');
+  return n;
+}
+function label(s) {
+  if(typeof s!=='string'||!s.trim()||s.length>255||!s.isWellFormed()||
+    /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(s))
+    throw Error('标签或文件名为空、过长或包含控制字符。');
+  return s;
+}
+
+// Classification is an explicit filename heuristic, never a content probe.
+function assetType(name,schema=2) {
+  if(/^sources\.json$/iu.test(name))return 'manifest';
+  if(/^(?:sha(?:1|256|512)sums?|checksums?|md5sums?)(?:[._-].*)?$|\.(?:sha256|sha512|md5|sig|asc)$/iu.test(name))return 'check';
+  if(schema===2){
+    if(/(?:^|[._-])(?:sbom|spdx|cdx|intoto|provenance)(?:[._-].*)?\.(?:jsonl?|xml|yaml|yml|spdx)$|\.(?:spdx|sbom)$/iu.test(name))return 'manifest';
+    if(/^(?:sha(?:1|224|256|384|512)|md5)[._-]?(?:sums?|checksums?)(?:[._-].*)?$|\.(?:sha1|sha224|sha384|sha256sum|sha512sum|minisig|sigstore|sigstore\.json|gpg|sha(?:256|512)\.txt)$/iu.test(name))return 'check';
+  }
+  return 'file';
+}
+
+function unique(set,value,text) {
+  if(set.has(value))throw Error(text+(text.endsWith('ID')?' ':'')+'重复，请检查记录是否完整。');
+  set.add(value);
+}
+const order=(a,b)=>a<b?-1:a>b?1:0;
+
+// In schema 1 assets were [name,count]. Never invent an ID for an old file.
+// Schema 2 adds release ID and prerelease status and stores [name,count,id].
+function snapshot({owner,sampledAt,repos,schema=2}) {
+  if(schema!==1&&schema!==2)throw Error('不支持此记录版本。');
+  if(!Array.isArray(repos)||!repos.length||repos.length>MAX_REPOS || typeof owner!=='string')
+    throw Error('记录中缺少仓库或仓库过多。');
+  const at=instant(sampledAt);
+  const names=repos.map(r=>{
+    if(typeof r?.slug!=='string'||r.slug!==r.slug.trim()||owner!==owner.trim())throw Error('仓库名称无效。');
+    return owner+'/'+r.slug;
+  });
+  const group=scope(names);
+  const totals={versions:0,files:0,downloads:0,auxiliary:0};
+  const result=repos.map((repo,index)=>{
+    const slug=repoName(names[index]).slug;
+    if(!Array.isArray(repo.releases)||repo.releases.length>MAX_RELEASES)throw Error('版本缺失或单个仓库超过 1000 个版本。');
+    const tags=new Set(), releaseIds=new Set(), assetIds=new Set();
+    const releases=repo.releases.map(release=>{
+      const version=label(release?.version);
+      unique(tags,version,'版本标签');
+      if(instant(release.at)>at)throw Error('版本发布时间晚于记录时间，请检查系统时钟。');
+      const row={version,at:release.at};
+      if(schema===2){
+        row.id=identity(release.id);
+        unique(releaseIds,row.id,'发布 ID');
+        if(typeof release.pre!=='boolean')throw Error('记录缺少预发布标记。');
+        row.pre=release.pre;
+      }
+      if(!Array.isArray(release.assets))throw Error('版本缺少附件列表。');
+      totals.versions++;
+      const files=new Set();
+      row.assets=release.assets.map(tuple=>{
+        if(!Array.isArray(tuple)||tuple.length!==schema+1)throw Error('附件字段不完整。');
+        const name=label(tuple[0]), n=count(tuple[1]), item=[name,n];
+        unique(files,name,'同一版本的文件名');
+        if(schema===2){
+          const id=identity(tuple[2]);
+          unique(assetIds,id,'附件 ID');
+          item.push(id);
+        }
+        if(++totals.files>MAX_FILES)throw Error('附件超过 2 万个，请缩小仓库范围。');
+        totals.downloads=count(totals.downloads+n);
+        if(assetType(name,schema)!=='file')totals.auxiliary+=n;
+        return item;
+      }).sort((a,b)=>order(a[0],b[0]));
+      return row;
+    }).sort((a,b)=>instant(b.at)-instant(a.at)||order(a.version,b.version));
+    return {slug,releases};
+  }).sort((a,b)=>order(a.slug,b.slug));
+  return {kind:'github-release-downloads',schema,owner:group.owner,sampledAt,repos:result,totals};
+}
+
+function validated(raw) {
+  if(raw?.kind!=='github-release-downloads' || ![1,2].includes(raw.schema))
+    throw Error('请选择此工具导出的完整记录 JSON。');
+  const record=snapshot(raw);
+  if(Object.entries(record.totals).some(([k,v])=>raw.totals?.[k]!==v))
+    throw Error('记录总数和附件明细不符，请重新导出。');
+  return record;
+}
+function decodeRecord(bytes) {
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.byteLength>MAX_BYTES)
+    throw Error('请选择非空、大小不超过 2 MiB 的 JSON 记录。');
+  let raw;
+  try{raw=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+  catch{throw Error('记录必须是完整的 UTF-8 JSON 文件。');}
+  return validated(raw);
+}
+function encodeRecord(record) {
+  const text=JSON.stringify(validated(record))+'\n';
+  if(new TextEncoder().encode(text).length>MAX_BYTES)throw Error('超过 2 MiB，请减少仓库数量。');
+  return text;
+}
+
+
+const EVENTS={now:'当前记录',added:'新出现',removed:'不再显示',replaced:'同名换包',moved:'改名或移版',
+  changed:'计数变化',steady:'未变',decreased:'计数回落'};
+const blankStats=()=>({versions:0,files:0,downloads:0,primary:0,checks:0,manifests:0,preVersions:0,preDownloads:0});
+function flatten(repo) {
+  const stats=blankStats(), items=[];
+  for (const rel of repo.releases) {
+    stats.versions++;
+    if(rel.pre)stats.preVersions++;
+    for (const [name,n,id] of rel.assets) {
+      const type=assetType(name);
+      const category=type==='file'?'primary':type==='check'?'checks':'manifests';
+      stats.files++;stats.downloads+=n;stats[category]+=n;
+      if(rel.pre)stats.preDownloads+=n;
+      items.push({id:id??null,release:rel.id??null,tag:rel.version,at:rel.at,pre:rel.pre??null,name,n,type});
+    }
+  }
+  return {stats,items};
+}
+function combine(list) {
+  const stats=blankStats();
+  for(const x of list)for(const key of Object.keys(stats))stats[key]=count(stats[key]+x[key]);
+  return stats;
+}
+const place=file=>JSON.stringify([file.tag,file.name]);
+function pairAssets(slug,before,now,legacy) {
+  const old=before?.items??[];
+  const byId=new Map(old.map(x=>[x.id,x]));
+  const byPlace=new Map(old.map(x=>[place(x),x]));
+  const current=new Set(now.items.map(x=>x.id));
+  const used=new Set(),result=[];
+  const add=(a,b,event)=>{
+    const connected=Boolean(a&&b&&event!=='replaced');
+    const difference=connected?b.n-a.n:null;
+    const drop=connected&&difference<0;
+    const change=connected && !drop && !legacy ? difference:null;
+    // Net totals may decrease after deletion or replacement. A missing
+    // observation has no counter delta, even if its contribution is zero.
+    result.push({slug,before:a,after:b,event,drop,change,
+      basis:!before?'single':legacy?'name':'id',
+      net:before?(b?.n??0)-(a?.n??0):null});
+  };
+  for (const b of now.items) {
+    if (!before){add(null,b,'now');continue;}
+    const atName=byPlace.get(place(b));
+    const a=legacy?atName:byId.get(b.id);
+    if(a) {
+      used.add(a);
+      const moved=place(a)!==place(b)||(!legacy&&a.release!==b.release);
+      add(a,b,moved?'moved':a.n>b.n?'decreased':a.n!==b.n?'changed':'steady');
+    } else if(atName && !current.has(atName.id)) {
+      // A name reused by a new ID is a replacement only if the old ID is
+      // absent. Swapping two names must keep both original counters.
+      used.add(atName);add(atName,b,'replaced');
+    } else add(null,b,'added');
+  }
+  for(const a of old)if(!used.has(a))add(a,null,'removed');
+  return result;
+}
+function sumRows(rows) {
+  let incoming=0,outgoing=0,counters=0,matched=0,renamed=0,replaced=0,drops=0;
+  for(const r of rows) {
+    if(r.event==='added'||r.event==='replaced') incoming+=r.after.n;
+    if(r.event==='removed'||r.event==='replaced') outgoing+=r.before.n;
+    if(r.before&&r.after&&r.event!=='replaced'){
+      counters+=r.net;matched++;
+    }
+    if(r.event==='moved')renamed++;
+    if(r.event==='replaced')replaced++;
+    if(r.drop)drops++;
+  }
+  return {incoming,outgoing,counters,matched,renamed,replaced,drops};
+}
+
+function reportFor(current,previous=null) {
+  const now=validated(current),before=previous===null?null:validated(previous);
+  if(before){
+    if(instant(before.sampledAt)>=instant(now.sampledAt))throw Error('起点必须早于当前记录，请核对先后顺序。');
+    if(now.owner!==before.owner||now.repos.length!==before.repos.length||
+        now.repos.some((r,i)=>before.repos[i].slug!==r.slug))throw Error('两次记录的账号和仓库列表必须完全一致。');
+  }
+  const legacy=Boolean(before&&(before.schema===1||now.schema===1));
+  const repos=now.repos.map((repo,i)=>{
+    const a=before&&flatten(before.repos[i]), b=flatten(repo);
+    const rows=pairAssets(repo.slug,a,b,legacy);
+    return {slug:repo.slug,was:a?.stats??null,stats:b.stats,rows};
+  });
+  const stats=combine(repos.map(x=>x.stats));
+  const was=before&&combine(repos.map(x=>x.was));
+  const rows=repos.flatMap(x=>x.rows);
+  const net=before?stats.downloads-was.downloads:null;
+  const split=before&&sumRows(rows);
+  if(before&&net!==split.incoming-split.outgoing+split.counters)throw Error('附件计数与汇总不符。');
+  return {owner:now.owner,sampledAt:now.sampledAt,from:before?.sampledAt??null,legacy,
+    preKnown:now.schema===2,stats,was,net,split,repos,rows};
+}
+
+function signed(n) {return n>0?'+'+n:String(n);}
+function csvCell(value) {
+  let s=String(value??'');
+  if(typeof value==='string'&&/^[\s\u200b-\u200f]*[=+@\-＝＋＠－]/u.test(s))s="'"+s;
+  return '"'+s.replaceAll('"','""')+'"';
+}
+function asCsv(rows) {
+  return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+function summaryTable(report){
+  const {owner,sampledAt,from,preKnown}=report;
+  const rows=[['仓库','统计时间','附件下载','发布文件','校验与签名','来源与清单','版本数','附件数','预发布版本数','预发布附件下载','起点时间','起点附件下载','总数净变化','起点发布文件','发布文件净变化']];
+  for(const r of [...report.repos,{stats:report.stats,was:report.was}]){
+    const {stats:s,was:a}=r;
+    rows.push([r.slug?owner+'/'+r.slug:'合计',sampledAt,s.downloads,s.primary,s.checks,s.manifests,s.versions,s.files,
+      preKnown?s.preVersions:null,preKnown?s.preDownloads:null,from,a?.downloads,a?s.downloads-a.downloads:null,
+      a?.primary,a?s.primary-a.primary:null]);
+  }
+  return asCsv(rows);
+}
+function detailTable(report,selection=report.rows){
+  const rows=[['仓库','统计时间','起点时间','状态','匹配依据','原版本','原附件','原分类','原 ID','起点下载',
+    '现版本','现附件','现分类','现 ID','当前下载','同一 ID 计数增加','计数回落']];
+  for (const r of selection) {
+    const a=r.before,b=r.after;
+    rows.push([report.owner+'/'+r.slug,report.sampledAt,report.from,EVENTS[r.event],
+      r.basis==='name'?'标签和文件名':r.basis==='id'?'附件 ID':'',
+      a?.tag,a?.name,a&&LABELS[a.type],a?.id,a?.n,b?.tag,b?.name,b&&LABELS[b.type],b?.id,b?.n,
+      r.change,r.drop?'是':'']);
+  }
+  return asCsv(rows);
+}
+
+// Counters observed at two adjacent checks. An unobserved file has no
+// prior counter. A replacement contributes the full new and old values
+// separately. A rename can change whether a file is considered a tool.
+const flowKeys=['appeared','fromZero','continued','decreased','gone','intoTools','outOfTools'];
+const flowNet=f=>f.appeared-f.gone+f.fromZero+f.continued-f.decreased+f.intoTools-f.outOfTools;
+function contributions(row,toolsOnly=false){
+  const a=row.before,b=row.after;
+  const old=a&&(!toolsOnly||a.type==='file');
+  const now=b&&(!toolsOnly||b.type==='file');
+  const result=[];
+  const add=(key,before,after)=>{
+    const delta=(after?.n??0)-(before?.n??0);
+    result.push({key,delta,slug:row.slug,event:row.event,basis:row.basis,before,after});
+  };
+  if(!a||!b||row.event==='replaced'){
+    if(old)add('gone',a,null);
+    if(now)add('appeared',null,b);
+  }else if(old&&now){
+    if(b.n<a.n)add('decreased',a,b);
+    else if(b.n>a.n)add(a.n===0?'fromZero':'continued',a,b);
+    else if(row.event==='moved')add('renamed',a,b);
+  }else if(old)add('outOfTools',a,null);
+  else if(now)add('intoTools',null,b);
+  return result;
+}
+
+function intervalFlow(report,toolsOnly=false){
+  const counts=Object.fromEntries(flowKeys.map(k=>[k,0]));
+  for(const row of report.rows){
+    for(const {key,delta} of contributions(row,toolsOnly)){
+      if(key!=='renamed')counts[key]+=Math.abs(delta);
+    }
+  }
+  const field=toolsOnly?'primary':'downloads';
+  const exact=Object.fromEntries(flowKeys.map(k=>[k,BigInt(counts[k])]));
+  if(flowNet(exact)!==BigInt(report.stats[field]-report.was[field]))
+    throw Error('分段统计与附件计数不一致。');
+  return counts;
+}
+// Cumulative increases and decreases can each exceed a safe Number even
+// when every individual GitHub observation fits in one. Keep them exact.
+function counterFlow(rows,selected,include=true){
+  const start=rows.findIndex(r=>r.at===selected);
+  if(start<0||start===rows.length-1)throw Error('需要早于当前记录的对比起点。');
+  const sums=Object.fromEntries(flowKeys.map(k=>[k,0n]));
+  const key=include?'all':'tools';
+  let approximate=0;
+  for(let i=start+1;i<rows.length;i++){
+    const row=rows[i];
+    if(!row.id||!rows[i-1].id)approximate++;
+    for(const k of flowKeys)sums[k]+=BigInt(row.flow[key][k]);
+  }
+  const net=rows.at(-1)[key]-rows[start][key];
+  if(flowNet(sums)!==BigInt(net))throw Error('分段下载和总变化不一致。');
+  return {...sums,net,steps:rows.length-1-start,approximate,start};
+}
+
+
+const maxRecords=60;
+const maxInputBytes=12*1024*1024;
+const maxEntries=80000;
+const fieldNames=['appeared','fromZero','continued','decreased','gone','intoTools','outOfTools'];
+const failure=(code,position)=>Object.assign(new Error(code),{code,position});
+
+function normalized(item){
+  const record=validated(item);
+  const iso=stamp=>new Date(instant(stamp)).toISOString();
+  record.sampledAt=iso(record.sampledAt);
+  for(const r of record.repos)for(const rel of r.releases)rel.at=iso(rel.at);
+  return record;
+}
+function identityFree(record){
+  return JSON.stringify(record.repos.map(r=>[r.slug,r.releases.map(v=>
+    [v.version,v.at,v.assets.map(([file,n])=>[file,n])])]));
+}
+function validQuantity(n){
+  if(!Number.isInteger(n)||n<2||n>maxRecords)throw failure('quantity');
+}
+
+// Same instant, including equivalent UTC offsets, represents one check.
+// Keep the richer version only if both projections agree on every counter.
+function prepare(input){
+  if(!Array.isArray(input))throw failure('quantity');
+  validQuantity(input.length);
+  const times=new Map();
+  let scopeKey,seen=0;
+  for(const [index,item] of input.entries()){
+    let record;
+    try{record=normalized(item);}catch{throw failure('malformed',index+1);}
+    seen+=record.totals.files;
+    if(seen>maxEntries)throw failure('entries');
+    const key=JSON.stringify([record.owner,...record.repos.map(r=>r.slug)]);
+    if(scopeKey!==undefined&&scopeKey!==key)throw failure('scope',index+1);
+    scopeKey=key;
+    const current=times.get(record.sampledAt);
+    if(current){
+      const equal=current.schema===record.schema?JSON.stringify(current)===JSON.stringify(record):
+        identityFree(current)===identityFree(record);
+      if(!equal)throw failure('conflict',index+1);
+      if(current.schema>=record.schema)continue;
+    }
+    times.set(record.sampledAt,record);
+  }
+  if(times.size<2)throw failure('times');
+  const records=[...times.values()].sort((a,b)=>instant(a.sampledAt)-instant(b.sampledAt));
+  return {records,owner:records[0].owner,slugs:records[0].repos.map(r=>r.slug),duplicates:input.length-records.length};
+}
+
+async function readSeries(sources){
+  validQuantity(sources?.length);
+  let total=0;
+  for(let index=0;index<sources.length;index++){
+    const n=sources[index]?.size;
+    if(!Number.isSafeInteger(n)||n<1||n>MAX_BYTES)throw failure('size',index+1);
+    total+=n;
+  }
+  if(total>maxInputBytes)throw failure('totalSize');
+  const records=[];
+  let files=0;
+  for(const [index,source] of Array.from(sources).entries()){
+    let bytes;
+    try{bytes=new Uint8Array(await source.arrayBuffer());}
+    catch{throw failure('unreadable',index+1);}
+    if(source.size!==bytes.length)throw failure('unreadable',index+1);
+    let data;
+    try{data=decodeRecord(bytes);}catch{throw failure('malformed',index+1);}
+    files+=data.totals.files;
+    if(files>maxEntries)throw failure('entries');
+    records.push(data);
+  }
+  return prepare(records);
+}
+
+function project(report,slug){
+  if(!slug)return report;
+  const result=report.repos.find(repo=>repo.slug===slug);
+  if(!result)throw failure('project');
+  return result;
+}
+function seriesFor(set,slug=''){
+  const rows=[];
+  for(const [i,record] of set.records.entries()){
+    const report=reportFor(record,i?set.records[i-1]:null);
+    const repo=project(report,slug);
+    rows.push({at:record.sampledAt,id:record.schema===2,all:repo.stats.downloads,tools:repo.stats.primary,
+      flow:i?{all:intervalFlow(repo),tools:intervalFlow(repo,true)}:null});
+  }
+  return rows;
+}
+function inspectInterval(set,index,slug='',include=true){
+  if(!Number.isInteger(index)||index<1||index>=set.records.length)throw failure('interval');
+  const report=reportFor(set.records[index],set.records[index-1]);
+  // Keep the old counter and its replacement together, even when the new
+  // archive still has zero downloads.
+  const parts=project(report,slug).rows.map(row=>contributions(row,!include)).filter(rows=>rows.length);
+  const weight=rows=>Math.max(...rows.map(r=>Math.abs(r.delta)));
+  return parts.sort((a,b)=>weight(b)-weight(a)).flat();
+}
+function rangeFor(series,start=0,include=true){
+  if(!Number.isInteger(start)||start<0||start>=series.length-1)throw failure('interval');
+  return counterFlow(series,series[start].at,include);
+}
+const protectCell=value=>{
+  let text=String(value??'');
+  if(typeof value==='string'&&/^[\s\u200b-\u200f]*[+=@＝＋＠－-]/u.test(text))text="'"+text;
+  return '"'+text.replaceAll('"','""')+'"';
+};
+const table=rows=>'\ufeff'+rows.map(row=>row.map(protectCell).join(',')).join('\r\n')+'\r\n';
+function segmentTable(set,series,{start=0,slug='',include=true}={}){
+  rangeFor(series,start,include);
+  const mode=include?'all':'tools';
+  const list=[['owner','repository','scope','start_utc','end_utc','matching','start_count','end_count','net',
+    'incoming','up_from_zero','up_from_positive','decreases','outgoing','reclassified_in','reclassified_out']];
+  for(let i=start+1;i<series.length;i++){
+    const row=series[i],prior=series[i-1];
+    list.push([set.owner,slug||'*',mode,prior.at,row.at,prior.id&&row.id?'asset-id':'tag-and-name',
+      prior[mode],row[mode],row[mode]-prior[mode],...fieldNames.map(key=>row.flow[mode][key])]);
+  }
+  return table(list);
+}
+function changesTable(set,index,slug='',include=true){
+  const rows=inspectInterval(set,index,slug,include);
+  const records=[['owner','repository','scope','start_utc','end_utc','matching','event','reason','old_tag','old_file',
+    'old_id','old_count','new_tag','new_file','new_id','new_count','contribution']];
+  for(const {slug:project,basis,event,key,delta,before:a,after:b} of rows){
+    records.push([set.owner,project,include?'all':'tools',set.records[index-1].sampledAt,set.records[index].sampledAt,
+      basis==='id'?'asset-id':'tag-and-name',event,key,a?.tag,a?.name,a?.id,a?.n,b?.tag,b?.name,b?.id,b?.n,delta]);
+  }
+  return table(records);
+}
+
+return {prepare,readSeries,seriesFor,rangeFor,inspectInterval,segmentTable,changesTable};})();
+const fixtures=[{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-01T08:00:00.000Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00.000Z","id":9,"pre":true,"assets":[["Reader.html",11,15],["sources.json",1,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.4.0","at":"2025-01-10T03:00:00.000Z","id":7,"pre":false,"assets":[["SHA256SUMS",7,12],["note-mac.zip",48,10],["note-win.zip",32,11]]}]}],"totals":{"versions":2,"files":5,"downloads":99,"auxiliary":8}},{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-03T08:00:00.000Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00.000Z","id":9,"pre":true,"assets":[["Reader.html",12,15],["sources.json",1,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.4.0","at":"2025-01-10T03:00:00.000Z","id":7,"pre":false,"assets":[["SHA256SUMS",7,12],["note-mac.zip",53,10],["note-win.zip",32,11]]}]}],"totals":{"versions":2,"files":5,"downloads":105,"auxiliary":8}},{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-05T08:00:00.000Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00.000Z","id":9,"pre":true,"assets":[["Reader.html",12,15],["sources.json",1,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.5.0","at":"2025-02-04T15:00:00.000Z","id":8,"pre":false,"assets":[["SHA256SUMS.txt",0,22],["note-mac.zip",0,20],["note-win.zip",8,21]]},{"version":"v1.4.0","at":"2025-01-10T03:00:00.000Z","id":7,"pre":false,"assets":[["SHA256SUMS.txt",8,12],["note-mac.zip",56,10],["note-win.zip",32,11]]}]}],"totals":{"versions":3,"files":8,"downloads":117,"auxiliary":9}},{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-06T08:00:00.000Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00.000Z","id":9,"pre":true,"assets":[["Reader.html",13,15],["sources.json",2,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.5.0","at":"2025-02-04T15:00:00.000Z","id":8,"pre":false,"assets":[["SHA256SUMS.txt",2,22],["note-mac.zip",9,20],["note-win.zip",15,21]]},{"version":"v1.4.0","at":"2025-01-10T03:00:00.000Z","id":7,"pre":false,"assets":[["SHA256SUMS.txt",8,12],["note-mac.zip",59,10],["note-win.zip",0,17]]}]}],"totals":{"versions":3,"files":8,"downloads":108,"auxiliary":12}},{"kind":"github-release-downloads","schema":2,"owner":"demo-workshop","sampledAt":"2025-02-08T08:00:00.000Z","repos":[{"slug":"ink-reader","releases":[{"version":"v0.7.0-beta","at":"2025-01-24T07:20:00.000Z","id":9,"pre":true,"assets":[["Reader.html",13,15],["sources.json",2,16]]}]},{"slug":"note-kit","releases":[{"version":"v1.5.0","at":"2025-02-04T15:00:00.000Z","id":8,"pre":false,"assets":[["SHA256SUMS.txt",3,22],["note-mac.zip",18,20],["note-win.zip",26,21]]},{"version":"v1.4.0","at":"2025-01-10T03:00:00.000Z","id":7,"pre":false,"assets":[["SHA256SUMS.txt",8,12],["note-mac.zip",61,10],["note-win.zip",4,17]]}]}],"totals":{"versions":3,"files":8,"downloads":135,"auxiliary":13}}];
+const exampleZip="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";
+const $=id=>document.getElementById(id);
+function dom(tag,text,cls){
+  const result=document.createElement(tag);
+  if(text!==undefined)result.textContent=String(text);
+  if(cls)result.className=cls;
+  return result;
+}
+let english=location.hash==='#en'||(location.hash!=='#zh'&&!/^zh\b/iu.test(navigator.language));
+const t=(zh,en)=>english?en:zh;
+const format=n=>n.toLocaleString(t('zh-CN','en-US'));
+const signed=n=>(n>0?'+':'')+format(n);
+const tone=n=>n>0?'up':n<0?'down':'';
+const stamp=value=>value.replace('T',' ').replace(/(?:\.000)?Z$/u,'');
+function short(value){
+  const first=series[start].at.slice(0,4)===series.at(-1).at.slice(0,4)?5:0;
+  return stamp(value).slice(first,timeDigits);
+}
+const copy=Array.from(document.querySelectorAll('[data-en]'),e=>[e,e.textContent,e.dataset.en]);
+const errors={
+  quantity:['一次选择 2 至 60 份记录 JSON。','Select 2–60 snapshot JSON files together.'],
+  scope:['每份记录必须来自同一账号，且覆盖相同的仓库。','All snapshots must cover the same account and repositories.'],
+  conflict:['同一时刻的记录内容不同。请核对后重新选择。','Snapshots with the same time disagree. Check them and retry.'],
+  times:['仅发现一个记录时刻。请再选至少一个不同时间的记录。','These copies represent only one instant. Include another time.'],
+  size:['每份 JSON 需非空且不超过 2 MiB。','Choose nonempty JSON files of up to 2 MiB each.'],
+  totalSize:['文件合计超过 12 MiB。请减少记录数量。','Choose fewer files to stay within 12 MiB.'],
+  entries:['附件条目总数超过 8 万。请选较少的记录。','Over 80,000 asset entries. Select fewer snapshots.'],
+  unreadable:['文件读取失败，请重新选择。','Could not read a file. Select the files again.'],
+  malformed:['请选择 DeskRelay 导出的完整记录 JSON，检查格式和合计。','Use complete DeskRelay snapshot JSON files. Check the format and totals.'],
+  unknown:['无法处理这组记录，请检查文件。','Could not process this set. Check the files.']
+};
+const labels={
+  appeared:['新出现时已有','Incoming counts'],
+  fromZero:['从零增加','Gains from zero'],
+  continued:['已有下载后继续增加','Gains from positive counts'],
+  decreased:['计数回落','Counter decreases'],
+  gone:['旧附件移出','Outgoing counts'],
+  intoTools:['改名后计入','Renamed into scope'],
+  outOfTools:['改名后移出','Renamed out of scope'],
+  renamed:['改名或移版','Renamed or moved']
+};
+const initial=trendEngine.prepare(fixtures);
+const perPage=20;
+let data=initial,series,slug='',start=0,include=true,index=3,page=0,items=[],busy=false,timeDigits=16;
+function note(text,error=false){
+  $('message').textContent=text;
+  $('message').className=error?'error':'';
+}
+function option(value,name){
+  const opt=dom('option',name);
+  opt.value=String(value);
+  return opt;
+}
+const activeKey=()=>include?'all':'tools';
+const at=i=>series[i][activeKey()];
+function difference(i){return at(i)-at(i-1);}
+function initialIndex(rows){
+  for(let i=rows.length-1;i>0;i--)if(Object.values(rows[i].flow[activeKey()]).some(n=>n!==0))return i;
+  return rows.length-1;
+}
+function language(){
+  for(const [el,zh,en]of copy)el.textContent=t(zh,en);
+  document.documentElement.lang=t('zh-CN','en');
+  document.title=t('下载变化','Download history')+' · DeskRelay';
+  $('lang').textContent=t('English','中文');
+  $('lang').lang=t('en','zh-CN');
+  $('interval').setAttribute('aria-label',t('按结束时间选择时段','Choose interval by end time'));
+  $('prev').setAttribute('aria-label',t('前一段','Previous interval'));
+  $('next').setAttribute('aria-label',t('后一段','Next interval'));
+  $('offline').hidden=location.protocol==='file:';
+  $('choose').disabled=busy;
+  $('sample').disabled=busy;
+}
+function drawControls(){
+  const demo=data===initial;
+  $('view').hidden=false;
+  $('source').className=demo?'demo':'';
+  $('source').textContent=demo?t('虚构示例','Example'):t('本机记录','Local files');
+  $('owner').textContent=data.owner;
+  $('size').textContent=t(series.length+' 份记录',series.length+' snapshots');
+  $('saveSamples').hidden=!demo;
+  $('sample').hidden=demo;
+  $('repo').replaceChildren(option('',t('全部仓库','All repositories')),...data.slugs.map(s=>option(s,s)));
+  $('repo').value=slug;
+  $('start').replaceChildren(...series.slice(0,-1).map((s,i)=>option(i,stamp(s.at))));
+  $('start').value=String(start);
+  $('only').checked=!include;
+}
+function drawTotals(){
+  const result=trendEngine.rangeFor(series,start,include);
+  const last=series.at(-1);
+  $('countTitle').textContent=include?t('发布附件累计下载','Release asset downloads'):t('工具文件累计下载','Tool downloads');
+  $('lastTime').textContent=stamp(last.at)+' UTC';
+  $('total').textContent=format(last[activeKey()]);
+  $('delta').className=tone(result.net);
+  $('delta').textContent=signed(result.net);
+  $('period').textContent=short(series[start].at)+' → '+short(last.at)+' UTC · '+
+    t(result.steps+' 个时段',result.steps+(result.steps===1?' interval':' intervals'));
+  const lines=[];
+  for(const key of ['appeared','fromZero','continued','gone','decreased','intoTools','outOfTools']){
+    if(!result[key]&&['intoTools','outOfTools','decreased'].includes(key))continue;
+    const value=['gone','decreased','outOfTools'].includes(key)?-result[key]:result[key];
+    const label=dom('span',undefined,key);
+    label.append(dom('em',t(...labels[key])));
+    const row=dom('div',undefined,'line');
+    row.append(label,dom('b',signed(value),tone(value)));
+    lines.push(row);
+  }
+  $('lines').replaceChildren(...lines);
+  $('balance').textContent=signed(result.net);
+  $('balance').className=tone(result.net);
+  $('caution').textContent=result.approximate?t(
+    result.approximate+' 个时段缺少完整附件 ID，只能按版本和文件名近似匹配。同名换包可能被误判为计数增减。',
+    result.approximate+' interval(s) lack complete IDs. Matching by tag and filename can miss same-name replacements.'):'';
+}
+function drawBars(){
+  const maximum=Math.max(1,...series.slice(start).map((_,i)=>at(start+i)));
+  const multipleYears=series[start].at.slice(0,4)!==series.at(-1).at.slice(0,4);
+  const bars=series.slice(start).map((record,n)=>{
+    const i=n+start;
+    const title=stamp(record.at)+' UTC · '+format(at(i))+(n?' · '+signed(difference(i)):t(' · 起点',' · Baseline'));
+    const bar=dom(n?'button':'div',undefined,'bar'+(n?'':' baseline'));
+    bar.title=title;
+    if(n){
+      bar.type='button';
+      bar.setAttribute('aria-label',title);
+      bar.addEventListener('click',()=>setIndex(i));
+    }
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg'),rect=document.createElementNS(ns,'rect');
+    svg.setAttribute('viewBox','0 0 54 100');
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('aria-hidden','true');
+    const height=at(i)?Math.max(.9,100*at(i)/maximum):0;
+    for(const [name,value]of Object.entries({x:7,y:100-height,width:40,height,rx:2.5}))
+      rect.setAttribute(name,String(value));
+    svg.append(rect);
+    const date=record.at.slice(multipleYears?0:5,10).replaceAll('-','/');
+    bar.append(dom('b',format(at(i))),svg,dom('span',date),dom('span',record.at.slice(11,timeDigits)));
+    return bar;
+  });
+  $('bars').replaceChildren(...bars);
+}
+function markBar(){
+  const bars=$('bars');
+  for(const [n,bar]of Array.from(bars.children).entries()){
+    if(n)bar.setAttribute('aria-pressed',String(n+start===index));
+  }
+  const current=bars.children[index-start];
+  const rect=current.getBoundingClientRect(),frame=bars.getBoundingClientRect();
+  if(rect.left<frame.left||rect.right>frame.right)
+    bars.scrollLeft+=rect.left-frame.left-(frame.width-rect.width)/2;
+}
+function badge(row){
+  if(row.event==='replaced')return row.key==='gone'?t('同名旧包移出','Replaced · old asset'):t('同名新包计入','Replaced · new asset');
+  if(row.event==='moved'&&!['intoTools','outOfTools'].includes(row.key))return t(...labels.renamed);
+  if(row.key==='appeared')return t('新出现','New asset');
+  if(row.key==='gone')return t('已移出','Removed');
+  return t(...labels[row.key]);
+}
+function paintPage(){
+  const pages=Math.ceil(items.length/perPage);
+  const rows=items.slice(page*perPage,(page+1)*perPage).map(r=>{
+    const {before:a,after:b,delta}=r;
+    const item=b??a;
+    const name=a&&b&&a.name!==b.name?a.name+' → '+b.name:item.name;
+    const tag=a&&b&&a.tag!==b.tag?a.tag+' → '+b.tag:item.tag;
+    const heading=dom('div');
+    const id=a?.id??b?.id;
+    heading.append(dom('strong',name),dom('small',r.slug+' · '+tag+(id?' · ID '+id:'')));
+    const entry=dom('div',undefined,'change');
+    entry.append(heading,dom('span',badge(r),'tag'),dom('span',(a?format(a.n):'—')+' → '+(b?format(b.n):'—')),
+      dom('b',signed(delta),tone(delta)));
+    return entry;
+  });
+  $('rows').replaceChildren(...(rows.length?rows:[dom('p',t('这个时段没有符合条件的变化。','No changes in this interval for the current filter.'))]));
+  $('pager').hidden=pages<=1;
+  $('back').disabled=page===0;
+  $('more').disabled=page>=pages-1;
+  $('page').textContent=(page+1)+' / '+pages;
+}
+function setIndex(i,reset=true){
+  index=i;
+  if(reset)page=0;
+  markBar();
+  $('interval').value=String(i);
+  $('prev').disabled=i<=start+1;
+  $('next').disabled=i>=series.length-1;
+  $('span').textContent=stamp(series[i-1].at)+' → '+stamp(series[i].at)+' UTC';
+  $('selection').textContent=format(at(i-1))+' → '+format(at(i))+' ('+signed(difference(i))+')';
+  items=trendEngine.inspectInterval(data,index,slug,include);
+  const text=format(at(i-1))+' → '+format(at(i))+' · '+t('净变化 ','Net ')+signed(difference(i));
+  const replaced=items.find(item=>item.event==='replaced'&&item.key==='gone');
+  let detail='';
+  if(replaced){
+    const removed=replaced.before;
+    const added=items.find(item=>item.event==='replaced'&&item.slug===replaced.slug&&item.after?.tag===removed.tag&&item.after?.name===removed.name)?.after;
+    if(added){
+      const rest=signed(BigInt(difference(i))+BigInt(removed.n)-BigInt(added.n));
+      detail=t('。'+removed.name+' 同名换包，旧包移出 '+format(removed.n)+' 次，新包计入 '+format(added.n)+' 次。其他附件净变化 '+rest+' 次。',
+        '. '+removed.name+' was replaced. The old file accounted for '+format(removed.n)+' downloads and the new one has '+format(added.n)+'. Other changes total '+rest+'.');
+    }
+  }
+  $('outcome').textContent=text+detail;
+  $('saveFiles').disabled=!items.length;
+  $('matching').textContent=(series[i-1].id&&series[i].id?
+    t('该段按附件 ID 匹配。同名换包会把旧包和新包分两行列出。','Matched by asset ID. A replacement is shown as two rows.'):
+    t('该段缺少附件 ID，按版本和文件名近似匹配。','Approximate match by tag and filename because IDs are missing.'))+
+    t('「—」表示本次没有计入该附件。重复下载和自动请求也可能计数。',' A dash means the asset is outside that observation or filter. Retries and automatic requests may count.');
+  paintPage();
+}
+function draw(reset=true){
+  const times=series.slice(start).map(r=>r.at);
+  timeDigits=[16,19,23].find(n=>new Set(times.map(s=>s.slice(0,n))).size===times.length);
+  drawControls();
+  drawTotals();
+  drawBars();
+  $('interval').replaceChildren(...series.slice(start+1).map((record,n)=>{
+    const i=start+n+1;
+    return option(i,short(record.at)+' · '+signed(difference(i)));
+  }));
+  setIndex(Math.max(index,start+1),reset);
+}
+function loadSet(set){
+  const pending=trendEngine.seriesFor(set);
+  data=set;
+  series=pending;
+  slug='';
+  start=0;
+  index=set===initial?3:initialIndex(pending);
+  draw();
+}
+$('choose').onclick=()=>$('files').click();
+$('jump').onclick=()=>{
+  $('changes').focus({preventScroll:true});
+  $('detail').scrollIntoView({block:'start'});
+};
+$('files').onchange=async e=>{
+  const chosen=Array.from(e.target.files);
+  e.target.value='';
+  if(!chosen.length||busy)return;
+  busy=true;
+  for(const key of ['choose','sample','lang'])$(key).disabled=true;
+  note(t('正在本机读取文件…','Reading files locally…'));
+  try{
+    const set=await trendEngine.readSeries(chosen);
+    loadSet(set);
+    const duplicates=set.duplicates?t('，已合并 '+set.duplicates+' 份重复记录',' · '+set.duplicates+' duplicate(s) merged'):'';
+    note(t('已载入 '+set.records.length+' 个时点','Loaded '+set.records.length+' snapshots')+duplicates+t('。','.'));
+  }catch(error){
+    const source=error.position?t('第 '+error.position+' 份文件 · ','File '+error.position+' · '):'';
+    note(source+t(...(errors[error.code]??errors.unknown))+t('已保留原来的结果。',' Previous results kept.'),true);
+  }finally{
+    busy=false;
+    for(const key of ['choose','sample','lang'])$(key).disabled=false;
+  }
+};
+$('sample').onclick=()=>{note('');include=true;loadSet(initial);};
+$('repo').onchange=e=>{
+  slug=e.target.value;
+  series=trendEngine.seriesFor(data,slug);
+  draw();
+};
+$('start').onchange=e=>{start=Number(e.target.value);draw();};
+$('only').onchange=e=>{include=!e.target.checked;draw();};
+$('interval').onchange=e=>setIndex(Number(e.target.value));
+$('prev').onclick=()=>{if(index>start+1)setIndex(index-1);};
+$('next').onclick=()=>{if(index<series.length-1)setIndex(index+1);};
+function jump(next){page=next;paintPage();$('detail').scrollIntoView({block:'start'});}
+$('back').onclick=()=>jump(page-1);
+$('more').onclick=()=>jump(page+1);
+$('lang').onclick=()=>{
+  english=!english;note('');language();draw(false);
+  try{history.replaceState(null,'',english?'#en':'#zh');}catch{}
+};
+function save(blob,name){
+  const link=dom('a');
+  const url=URL.createObjectURL(blob);
+  link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),45000);
+  note(t('已请求保存 ','Requested download of ')+name);
+}
+function csv(text,name){
+  const date=series[name==='files'?index:series.length-1].at.slice(0,19).replace(/\D/gu,'');
+  save(new Blob([text],{type:'text/csv;charset=utf-8'}),'DeskRelay-'+name+'-'+date+'Z.csv');
+}
+$('saveTrend').onclick=()=>csv(trendEngine.segmentTable(data,series,{start,include,slug}),'intervals');
+$('saveFiles').onclick=()=>csv(trendEngine.changesTable(data,index,slug,include),'files');
+$('saveSamples').onclick=()=>save(new Blob([Uint8Array.from(atob(exampleZip),s=>s.charCodeAt(0))],{type:'application/zip'}),'DeskRelay-trend-samples.zip');
+language();
+loadSet(initial);
+
+})();</script>
+</body>
+</html>
