@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f7fb">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-md9PWCs0xa1RtdVSIyjXEWMXuoKMxM53YVU+tym3Og0='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zSgb+MWQvChTO3o7U+YEYOM7dcU6sAV33FIOK5hPrRc='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>复习包生成器 · DeskRelay Kit</title>
-  <meta name="description" content="用本地题库、算式或字幕制作离线答题卡与打印卷。载入作答后分别导出错题和未答题。可下载六个 Skill。">
+  <meta name="description" content="用本地题库、算式或字幕制作离线答题卡与打印卷。收回作答后批改，汇总每道题的答对、答错与未答份数。可下载六个 Skill。">
   <style>:root{font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--ink:#222438;--muted:#646679;--paper:#f7f7fb;--line:#e3e4ef;--brand:#5544b7;--green:#23644d;--orange:#a94725;--grey:#81869b;color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
@@ -194,6 +194,35 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);f
  .box{padding:21px 24px}.result{margin-top:15px;margin-bottom:10px;padding:11px 18px}.file{padding:7px 0}
  .modes{margin:15px 0}.controls{margin-top:14px}details{margin-top:16px;padding-top:14px}
 }
+
+#batch{margin:12px 0;padding:12px 14px;background:#f8f9fc;border:1px solid var(--line);border-radius:12px;scroll-margin-top:16px}
+#batch summary{font-weight:650;color:var(--brand);font-size:14px}
+#batch p{font-size:12.5px}
+#batch .batchActions{display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#batchRead{padding:8px 12px;font-size:13px;min-height:36px}
+#batchState:empty{display:none}
+#batchState.warn{color:var(--orange)}
+#batchOutput{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+#batchSummary{font-size:15px}
+#batchScroll{margin-top:11px;max-height:16rem;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+#batchScroll:focus-visible{outline:3px solid #d79339;outline-offset:3px}
+#batch table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+#batch thead th{position:sticky;top:0;background:#f3f4fa;color:#56586e;font-weight:600}
+#batch td,#batch th{padding:7px 5px;white-space:nowrap}
+#batch tbody tr+tr{border-top:1px solid var(--line)}
+#batch tr>th:first-child{padding-left:9px;text-align:left}
+#batch tr>:last-child{width:35%;padding-inline:12px;text-align:left}
+#batch .meter{display:flex;height:8px;border-radius:2px;overflow:hidden}
+#batch .meter>i{display:block;min-width:0}
+#batch .correct{background:#14785e}
+#batch .wrong{background:#cf592d}
+#batch .skip{background:#b4b3bf}
+#batchFailures{margin-top:11px;padding:0;border:0}
+#batchFailures summary{color:var(--orange);font-size:13px}
+#batchList{padding:0;list-style:none;max-height:180px;overflow:auto;font-size:12px;color:var(--muted)}
+#batchList li{background:#fff;padding:6px 9px;margin:3px 0}
+#batchList bdi{display:block;color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:470px){#batch{padding:10px}#batch table{font-size:12px}#batch tr>:last-child{width:25%;padding-inline:6px}#batch .batchActions{column-gap:12px}}
 </style>
 </head>
 <body>
@@ -279,12 +308,12 @@ SOFTWARE.
     DeskRelay <span>Kit</span>
   </a>
   <nav><a href="#skills">六个 Skill</a><a href="https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md" target="_blank" rel="noreferrer">安装说明</a>
-    <a class="button ink" href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.2.0.zip" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
+    <a class="button ink" href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.3.0.zip" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
   </nav>
 </div></header>
 <main class="frame">
   <div class="heading row">
-    <div><h1>复习包生成器</h1><p>用题库或字幕制作离线答题卡，收回作答后批改。</p></div>
+    <div><h1>复习包生成器</h1><p>用题库或字幕出卷，收回作答后逐份批改或按题汇总。</p></div>
     <div class="private"><svg class="ico"><use href="#i-lock"/></svg>仅在本机处理</div>
   </div>
   <div class="desk">
@@ -348,6 +377,33 @@ SOFTWARE.
           <input id="returnFile" type="file" hidden accept=".json">
           <p id="received" role="status"></p>
         </div>
+        <details id="batch">
+          <summary>汇总多份作答</summary>
+          <p>一次选齐同一试卷的 JSON，最多 100 份、共 16 MiB。再次选择会替换上次汇总。副本只计一次，重新导出另计。</p>
+          <div class="batchActions">
+            <button class="button prime" type="button" id="batchRead"><svg class="ico"><use href="#i-up"/></svg>选择作答文件</button>
+            <button class="mini" type="button" id="batchExample" hidden>试算四份示例</button>
+            <input type="file" hidden multiple accept=".json" id="batchFiles">
+          </div>
+          <p id="batchState" role="status"></p>
+          <div id="batchOutput" hidden>
+            <h3 id="batchSummary"></h3>
+            <p id="batchHint"></p>
+            <div id="batchScroll" tabindex="0" role="region" aria-label="逐题统计">
+              <table aria-label="按作答份数统计">
+                <thead><tr><th>题号</th><th>答对</th><th>答错</th><th>未答</th><th>分布</th></tr></thead>
+                <tbody id="batchTable"></tbody>
+              </table>
+            </div>
+            <details hidden id="batchFailures"><summary id="batchReasons"></summary><ul id="batchList"></ul></details>
+            <div class="batchActions">
+              <button id="batchPage" class="mini">下载汇总网页</button>
+              <button id="batchCsv" class="mini">逐题 CSV</button>
+              <button id="batchZip" class="mini">汇总 ZIP ↓</button>
+            </div>
+            <p>汇总只保留题号与统计，不含姓名、文件名和作答内容。份数不能换算为人数，请妥善保管小样本结果。</p>
+          </div>
+        </details>
         <details id="review" hidden>
           <summary id="reviewHeading">重练错题和未答题</summary>
           <div class="retry">
@@ -377,9 +433,9 @@ SOFTWARE.
   </div>
   <section id="skills">
     <div class="row"><div><h2>带到你的编程助手里</h2><p>六个本地 Skill。脚本需要 Node.js 22 或更新版本。</p></div>
-      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.2.0.zip" class="button outline" download>下载六件套<svg class="ico"><use href="#i-download"/></svg></a></div>
+      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.3.0.zip" class="button outline" download>下载六件套<svg class="ico"><use href="#i-download"/></svg></a></div>
     <div class="catalog">
-      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.2.0.zip" download><strong>下载答题卡 Skill ↓</strong><code>relay-worksheet</code><p>独立生成、收卷与批改。</p></a>
+      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.3.0.zip" download><strong>下载答题卡 Skill ↓</strong><code>relay-worksheet</code><p>独立生成、收卷与批改。</p></a>
       <a href="https://cjy-cwj.github.io/studyloop/#math" target="_blank" rel="noreferrer"><strong>练习批改 ↗</strong><code>studyloop</code><p>分步解算式，重练错题。</p></a>
       <a href="https://cjy-cwj.github.io/treeferry/zh/" target="_blank" rel="noreferrer"><strong>文件名检查 ↗</strong><code>treeferry</code><p>先找出 ZIP 里的重名。</p></a>
       <a href="https://cjy-cwj.github.io/deskrelay-skills/#diff" target="_blank" rel="noreferrer"><strong>表格对比 ↗</strong><code>relay-diff</code><p>按编号对比两版表格。</p></a>
@@ -388,7 +444,7 @@ SOFTWARE.
     </div>
   </section>
 </main>
-<footer class="frame row"><span>DeskRelay Kit · v0.2.0 · MIT</span><a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/kit" target="_blank" rel="noreferrer">查看源码 ↗</a></footer>
+<footer class="frame row"><span>DeskRelay Kit · v0.3.0 · MIT</span><a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/kit" target="_blank" rel="noreferrer">查看源码 ↗</a></footer>
 <noscript>请启用 JavaScript 后重新打开此页面。</noscript>
 <script>(()=>{'use strict';
 const {parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions}=(()=>{
@@ -590,6 +646,12 @@ function identity(q) {
   return JSON.stringify([q.lesson, q.question, [...q.options].sort(), normalized]);
 }
 
+// Import permits one key per prompt, while history may retain different
+// answer keys for the same prompt. Keep the export boundary in sync.
+function promptKey(q) {
+  return JSON.stringify([q.lesson, q.question, [...q.options].sort()]);
+}
+
 function validateBank(items) {
   if (!Array.isArray(items) || !items.length) throw new Error('题库为空');
   if (items.length > MAX_QUESTIONS) throw new Error('每组最多 600 题');
@@ -597,7 +659,7 @@ function validateBank(items) {
   return items.map((item, index) => {
     try {
       const q = parseItem(item);
-      const key = JSON.stringify([q.lesson, q.question, [...q.options].sort()]);
+      const key = promptKey(q);
       if (seen.has(key)) throw new Error('和第 ' + seen.get(key) + ' 题重复，请保留一份');
       seen.set(key, index + 1);
       return q;
@@ -665,6 +727,66 @@ function answerText(q) {
   return q.options.length ? [...q.answer].map(c => c + '. ' + q.options[LETTERS.indexOf(c)]).join('、') : q.answer;
 }
 
+// lib/parts
+// Keep each standalone JSON bank within the input budget even if a shell
+// appends CRLF and a UTF-8 BOM. Count encoded, escaped text, not characters.
+const PART_LIMIT = BANK_LIMIT - 5;
+function exerciseParts(questions) {
+  if (!Array.isArray(questions) || questions.length > 3000) throw Error('每次最多整理 3000 道练习');
+  const encoder = new TextEncoder();
+  const start = '{"questions":[', end = ']}';
+  const fixed = start.length + end.length;
+  const parts = [], seen = new Set();
+  let first = 1, bytes = fixed, rows = [];
+  function finish(reason) {
+    if (!rows.length) return;
+    const last = first + rows.length - 1;
+    parts.push({first,last,bytes,reason,json:start+rows.join(',')+end});
+    first = last + 1;
+    bytes = fixed;
+    seen.clear();
+    rows = [];
+  }
+  for (const q of questions) {
+    const key = promptKey(q);
+    const row = JSON.stringify(sourceQuestion(q));
+    const size = encoder.encode(row).byteLength;
+    if (fixed + size > PART_LIMIT) throw Error('有单道题超过文件大小上限');
+    if (seen.has(key)) finish('duplicate');
+    else if (rows.length === MAX_QUESTIONS) finish('count');
+    else if (bytes + 1 + size > PART_LIMIT) finish('size');
+    bytes += size + Number(rows.length > 0);
+    rows.push(row);
+    seen.add(key);
+  }
+  finish('end');
+  return parts;
+}
+
+function partFile(index,total) {
+  if (!Number.isInteger(total) || total < 1 || total > 3000 ||
+      !Number.isInteger(index) || index < 0 || index >= total) throw Error('分卷编号无效');
+  const width = Math.max(2,String(total).length);
+  return 'part-'+String(index+1).padStart(width,'0')+'-of-'+String(total).padStart(width,'0')+'.json';
+}
+
+function renderReviewParts(questions,part) {
+  const parts = exerciseParts(questions);
+  if (part === 'list') {
+    const list = parts.map(({first,last,bytes},i)=>({number:i+1,first,last,bytes,file:partFile(i,parts.length)}));
+    return JSON.stringify({questions:questions.length,parts:list},null,2);
+  }
+  if (part === undefined) {
+    if (!parts.length) return '{"questions":[]}';
+    if (parts.length > 1) throw Error('错题需分为 '+parts.length+' 份。先用 --part list 查看范围，再分别加 --part 1 至 --part '+parts.length+' 导出');
+    return parts[0].json;
+  }
+  if (typeof part !== 'string' || !/^[1-9]\d{0,3}$/u.test(part) || Number(part) > parts.length) {
+    throw Error(parts.length ? '请用 --part list 查看分卷，或填写 1 至 '+parts.length+' 的分卷编号' : '本次没有错题，无可导出的分卷');
+  }
+  return parts[Number(part)-1].json;
+}
+
 // lib/report
 function parseResponses(source, questions) {
   if (typeof source!=='string' || new TextEncoder().encode(source).length > BANK_LIMIT) throw new Error('作答文件最大 1 MiB');
@@ -715,10 +837,13 @@ function evaluateBank(questions, responses=null) {
   return {mode:responses?'grade':'demo',summary,rows};
 }
 
-function reviewBank(questions, report) {
+function reviewQuestions(questions, report) {
   if (report.mode!=='grade') throw new Error('整理错题需要提供作答文件');
-  const items = questions.filter((_,i)=>report.rows[i].status==='wrong').map(sourceQuestion);
-  return { questions:items };
+  return questions.filter((_,i)=>report.rows[i].status==='wrong');
+}
+
+function reviewBank(questions, report) {
+  return { questions:reviewQuestions(questions,report).map(sourceQuestion) };
 }
 
 function plain(value) {
@@ -748,6 +873,307 @@ function renderReport(report,format='text') {
     if (item.explanation) body.push('解析  '+item.explanation);
     for (const line of plain(body.join('\n')).split('\n')) lines.push((md?'    ':'')+line);
   }
+  return lines.join('\n');
+}
+
+// lib/queue
+const FILE_TYPES = /\.(?:mp3|m4a|wav|ogg|oga|opus|flac|aac|mp4|m4v|webm|mov|ogv)$/iu;
+const MAX_MEDIA = 200;
+const PLAY_RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const FOLLOW_MODES = ['queue', 'practice', 'demo', 'stop'];
+
+function orderMedia(files) {
+  const compare = new Intl.Collator('zh-Hans', { numeric: true, sensitivity: 'base' });
+  return [...files].sort((a,b) => compare.compare(a.name, b.name));
+}
+
+async function mediaEntry(file) {
+  if (!file || !FILE_TYPES.test(file.name) || !file.size || file.name.length > 512) {
+    throw new Error('无法识别媒体文件：' + (file?.name ?? '未知'));
+  }
+  if (!globalThis.crypto?.subtle) throw new Error('请在新版浏览器里打开离线版，或使用 HTTPS / localhost');
+  // A bounded fingerprint for reconnecting files without persisting any media.
+  const text = JSON.stringify([file.name, file.size, file.lastModified]);
+  const width = 32768;
+  const samples = file.size <= width * 3 ? [file] :
+    [0, Math.floor((file.size - width) / 2), file.size - width].map(at => file.slice(at, at + width));
+  const bytes = await new Blob([text, ...samples]).arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return { id: 'm-' + [...digest].map(n => n.toString(16).padStart(2,'0')).join(''),
+    name: file.name, size: file.size, modified: file.lastModified };
+}
+
+function mergeMedia(existing, additions) {
+  const result = new Map(existing.map(i => [i.id, i]));
+  for (const entry of additions) result.set(entry.id, entry);
+  if (result.size > MAX_MEDIA) throw new Error('单个队列最多 200 个文件，请先移除不需要的项目');
+  return [...result.values()];
+}
+
+function recordPosition(state, id, position, duration, ended = false) {
+  if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(position)) return false;
+  if (!/^s[1-3]$/u.test(id) && !state.media.some(e => e.id === id)) return false;
+  const bounded = Math.max(0, Math.min(position, duration));
+  const old = state.marks[id];
+  const complete = Boolean(old?.complete || (ended && bounded >= duration - 0.1));
+  state.marks[id] = { position: bounded, duration, complete };
+  return true;
+}
+
+function resumeAt(mark, duration) {
+  if (!mark || !Number.isFinite(duration) || duration <= 0 || Math.abs(duration - mark.duration) > 1) return 0;
+  if (mark.position >= duration - 0.1) return 0;
+  return Math.max(0, Math.min(mark.position, duration));
+}
+
+function afterLesson(mode, hasQuestions, next) {
+  if (mode === 'stop') return 'stop';
+  if (hasQuestions && (mode === 'practice' || mode === 'demo')) return mode;
+  return next ? 'next' : 'finish';
+}
+
+function gate() {
+  let epoch = 0;
+  return { revoke: () => { epoch++; }, issue: () => {
+    const mine = ++epoch;
+    return () => epoch === mine;
+  } };
+}
+
+// lib/store
+const STORAGE_KEY = 'studyloop.local.v1';
+const MAX_STATE = 4700000;
+
+function blankState() {
+  return { format: 'StudyLoop/1', rev: 0, media: [], marks: {}, records: [], banks: [],
+    current: { intro: 's1', local: '', shelf: 'intro', bank: 'intro' },
+    settings: { rate: 1, follow: 'queue', explain: 6 } };
+}
+
+const requireValid = flag => { if (!flag) throw new Error('备份内容不完整或版本不匹配'); };
+const finite = value => Number.isFinite(value) && value >= 0;
+const integer = value => Number.isSafeInteger(value) && value >= 0;
+const string = (value,max) => typeof value === 'string' && value.length <= max && value.isWellFormed();
+const items = (input,max) => { requireValid(Array.isArray(input) && input.length <= max); return input; };
+function storedQuestion(q) {
+  if (q?.solved !== true) return q;
+  requireValid(Array.isArray(q.options) && typeof q.question==='string');
+  return sourceQuestion(q);
+}
+const validateItem = q => validateBank([storedQuestion(q)])[0];
+
+function readState(raw) {
+  if (typeof raw !== 'string' || raw.length > MAX_STATE) throw new Error('备份过大，请使用本应用导出的 JSON 文件');
+  let data;
+  try { data = JSON.parse(raw); } catch { throw new Error('备份不是有效的 JSON 文件'); }
+  requireValid(data?.format === 'StudyLoop/1' && data.current && data.settings && data.marks &&
+    !Array.isArray(data.marks) && typeof data.marks === 'object' && integer(data.rev));
+  const state = blankState();
+  state.rev = data.rev;
+  const ids = new Set(['s1','s2','s3']);
+  for (const e of items(data.media, MAX_MEDIA)) {
+    requireValid(e && string(e.id, 66) && /^m-[a-f0-9]{64}$/u.test(e.id) && !ids.has(e.id) &&
+      string(e.name,512) && FILE_TYPES.test(e.name) && integer(e.size) && e.size > 0 && Number.isSafeInteger(e.modified));
+    ids.add(e.id);
+    state.media.push({id:e.id, name:e.name, size:e.size, modified:e.modified});
+  }
+  for (const [id,mark] of Object.entries(data.marks)) {
+    requireValid(ids.has(id) && mark && finite(mark.position) && finite(mark.duration) &&
+      mark.duration > 0 && mark.position <= mark.duration && typeof mark.complete === 'boolean');
+    state.marks[id] = {position:mark.position, duration:mark.duration, complete:mark.complete};
+  }
+  const bankIds = new Set(['intro','math']);
+  for (const bank of items(data.banks,20)) {
+    requireValid(bank && string(bank.id,80) && /^b-[a-z0-9-]+$/u.test(bank.id) && !bankIds.has(bank.id) &&
+      string(bank.name,100) && bank.name.trim());
+    const questions = validateBank(items(bank.questions,600).map(storedQuestion));
+    state.banks.push({id:bank.id, name:bank.name, questions});
+    bankIds.add(bank.id);
+  }
+  const seen = new Set();
+  for (const r of items(data.records,3000)) {
+    requireValid(r && integer(r.hits) && integer(r.tries) && r.tries > 0 && r.hits <= r.tries &&
+      typeof r.firstHit === 'boolean' && (r.firstHit ? r.hits > 0 : r.tries > r.hits) &&
+      integer(r.streak) && r.streak <= r.hits && integer(r.lastAt) && string(r.token,150) && string(r.lastWrong,2000));
+    const q = validateItem(r.q);
+    const id = identity(q);
+    requireValid(!seen.has(id));
+    seen.add(id);
+    state.records.push({q, tries:r.tries, hits:r.hits, streak:r.streak, lastAt:r.lastAt,
+      lastWrong:r.lastWrong, token:r.token, firstHit:r.firstHit});
+  }
+  const { intro, local, shelf, bank } = data.current, { rate, follow, explain } = data.settings;
+  requireValid(['s1','s2','s3'].includes(intro) && (local === '' || state.media.some(o => o.id === local))
+    && ['intro','local'].includes(shelf) && bankIds.has(bank)
+    && PLAY_RATES.includes(rate) && FOLLOW_MODES.includes(follow) && [3,6,10].includes(explain));
+  state.current = {intro,local,shelf,bank};
+  state.settings = {rate,follow,explain};
+  return state;
+}
+
+function addBank(state, bank) {
+  if (state.banks.length >= 20) throw new Error('已有 20 个题库，请先备份并移除不用的题库');
+  if (state.banks.some(row => row.name === bank.name)) throw new Error('已有同名题库，请改用其他名称');
+  state.banks.push(bank);
+  state.current.bank = bank.id;
+}
+
+// Re-read under a Web Lock before every mutation. Commit to storage before
+// replacing the in-memory snapshot, so a quota error preserves the prior data.
+function createStore(storage, lock = job => job()) {
+  let state = blankState(), raw = null;
+  function refresh() {
+    const saved = storage.getItem(STORAGE_KEY);
+    if (saved === raw) return false;
+    state = saved == null ? blankState() : readState(saved);
+    raw = saved;
+    return true;
+  }
+  refresh();
+  function change(edit) {
+    return lock(() => {
+      refresh();
+      const draft = structuredClone(state);
+      if (edit(draft) === false) return false;
+      draft.rev = state.rev + 1;
+      if (!Number.isSafeInteger(draft.rev)) throw Error('记录版本已达上限，请先下载备份。原记录已保留');
+      const next = JSON.stringify(draft);
+      if (next.length > MAX_STATE) throw new Error('本机记录已接近上限，原记录已保留。请备份后整理题库');
+      if (storage.getItem(STORAGE_KEY) !== raw) throw new Error('记录刚在其他页面更新，请重试');
+      try { storage.setItem(STORAGE_KEY, next); }
+      catch { throw new Error('本机存储空间不足或不可写，原记录已保留。请先备份'); }
+      raw = next;
+      state = draft;
+      return true;
+    });
+  }
+  return { get: () => state, refresh, change };
+}
+
+// lib/recovery
+function recoveryCounts(s) {
+  return {media:s.media.length,marks:Object.keys(s.marks).length,banks:s.banks.length,records:s.records.length};
+}
+
+async function readBackupFile(file) {
+  if (!Number.isSafeInteger(file?.size) || file.size<=0 || file.size>MAX_STATE*3) {
+    throw Error('备份为空或过大，请选择 StudyLoop 导出的 JSON');
+  }
+  const bytes=await file.arrayBuffer();
+  if (bytes.byteLength!==file.size) throw Error('文件读取不完整，请重新选择');
+  try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch { throw Error('备份文件需要 UTF-8 编码'); }
+}
+
+// Compare the exact state the user reviewed, not just the revision counter.
+// Another tab can clear storage and subsequently reach the same revision.
+function recoveryPlan(live,raw) {
+  const source=readState(raw);
+  const original=JSON.stringify(live);
+  const local=readState(original);
+  const extra={media:[],marks:{},banks:[],records:[]};
+  const mismatched=new Set();
+  const byId=new Map(local.media.map(m=>[m.id,m]));
+  for (const media of source.media) {
+    const hit=byId.get(media.id);
+    if (!hit) extra.media.push(media);
+    else if (hit.name!==media.name || hit.size!==media.size || hit.modified!==media.modified) {
+      mismatched.add(media.id);
+    }
+  }
+  for (const [id,mark] of Object.entries(source.marks)) {
+    if (!mismatched.has(id) && !Object.hasOwn(local.marks,id)) extra.marks[id]=mark;
+  }
+
+  const nameKey=name=>name.trim().normalize('NFC');
+  const byBankId=new Map(local.banks.map(b=>[b.id,b]));
+  const byName=new Map(local.banks.map(b=>[nameKey(b.name),b]));
+  const conflicts=[];
+  for (const bank of source.banks) {
+    const key=nameKey(bank.name);
+    const idHit=byBankId.get(bank.id), nameHit=byName.get(key);
+    if (idHit || nameHit) {
+      const hit=idHit || nameHit;
+      if ((idHit && nameHit && idHit!==nameHit) || key!==nameKey(hit.name) ||
+          JSON.stringify(hit.questions)!==JSON.stringify(bank.questions)) conflicts.push(bank.name);
+      continue;
+    }
+    extra.banks.push(bank);
+    byBankId.set(bank.id,bank);
+    byName.set(key,bank);
+  }
+  const seen=new Set(local.records.map(r=>identity(r.q)));
+  for (const rec of source.records) {
+    if (!seen.has(identity(rec.q))) extra.records.push(rec);
+  }
+  const counts={local:recoveryCounts(local),backup:recoveryCounts(source),add:recoveryCounts(extra)};
+  const version=local.rev+1;
+  function checkDraft(draft) {
+    if (JSON.stringify(draft)!==original) throw Error('预览后本机记录已更新。请重新选择备份，再核对一次。');
+  }
+  function fits(candidate) {
+    if (!Number.isSafeInteger(version)) return '当前版本计数过大，请先下载本机备份';
+    if (JSON.stringify({...candidate,rev:version}).length>MAX_STATE) return '超出本机记录大小限制';
+    return '';
+  }
+  const replacementProblem=fits(source);
+  function select(selected) {
+    // Omitted or malformed fields must never turn on an unselected category.
+    const media=selected?.media===true, banks=selected?.banks===true, records=selected?.records===true;
+    const additions={
+      media:media?extra.media:[],marks:media?extra.marks:{},
+      banks:banks?extra.banks:[],records:records?extra.records:[]
+    };
+    const add=recoveryCounts(additions);
+    const next={...local,media:[...local.media,...additions.media],marks:{...local.marks,...additions.marks},
+      banks:[...local.banks,...additions.banks],records:[...local.records,...additions.records]};
+    let problem='';
+    if (!Object.values(add).some(n=>n>0)) problem='所选内容没有可补入的新记录';
+    else if (next.media.length>MAX_MEDIA) problem='合计超过 200 个媒体引用';
+    else if (next.banks.length>20) problem='合计超过 20 个自建题库';
+    else if (next.records.length>3000) problem='合计超过 3000 道已练习题目';
+    else problem=fits(next);
+    return {add,problem,apply(draft) {
+      checkDraft(draft);
+      if (problem) throw Error(problem);
+      // Preserve the current course, playback rules, active bank and every
+      // existing record. Nothing is written until the store commits the draft.
+      const patch=structuredClone(additions);
+      draft.media.push(...patch.media);
+      Object.assign(draft.marks,patch.marks);
+      draft.banks.push(...patch.banks);
+      draft.records.push(...patch.records);
+      return true;
+    }};
+  }
+  function replace(draft) {
+    checkDraft(draft);
+    if (replacementProblem) throw Error(replacementProblem);
+    Object.assign(draft,structuredClone(source),{rev:local.rev});
+    return true;
+  }
+  return {counts,conflicts,blockedMedia:mismatched.size,select,replace,replacementProblem};
+}
+
+// Only aggregate numbers and a fixed capacity message can leave the CLI.
+// Do not print filenames, bank titles, timestamps, prompts or answers.
+function compareBackups(current,backup,format='text') {
+  if(!['text','json'].includes(format)) throw Error('比较备份只支持 text 或 json');
+  let plan;
+  try {
+    plan=recoveryPlan(readState(current),backup);
+  } catch {
+    throw Error('请使用两份完整、有效的 StudyLoop 备份');
+  }
+  const all=plan.select({media:true,banks:true,records:true});
+  const result={counts:plan.counts,bankConflicts:plan.conflicts.length,mediaConflicts:plan.blockedMedia,
+    canAddAll:!all.problem,notice:all.problem};
+  if (format==='json') return JSON.stringify(result,null,2);
+  const fields=[['media','媒体引用'],['marks','课程断点'],['banks','自建题库'],['records','已练题目']];
+  const lines=['只读比较 · 将第二份补入第一份','项目\t第一份\t第二份\t可新增'];
+  for(const [key,label] of fields) lines.push([label,plan.counts.local[key],plan.counts.backup[key],all.add[key]].join('\t'));
+  lines.push('跳过的冲突项为 '+result.bankConflicts+' 个题库、'+result.mediaConflicts+' 个媒体引用。');
+  lines.push((all.problem || '全部所选内容在应用的容量限制内')+'。未改动文件。');
   return lines.join('\n');
 }
 
@@ -1197,23 +1623,36 @@ function handoff(input, { lang = 'zh', brief = false, budget = 6000 } = {}) {
 
 return {handoff};
 })();
-// Data is always literal text. A fence longer than any user-supplied run
-// keeps URLs, HTML and Markdown inside code blocks when rendered offline.
-function literal(lines) {
-  const text=lines.join('\n').replace(/\r\n?/gu,'\n').replace(/[\u202a-\u202e\u2066-\u2069]/gu,'');
-  let size=3;
-  for (const match of text.matchAll(/^~{3,}/gmu)) size=Math.max(size,match[0].length+1);
-  const fence='~'.repeat(size);
-  return fence+'\n'+text+'\n'+fence;
+// The renderer only sees our headings and numbered placeholders. The
+// (possibly long) answers and prompts go into text nodes in one final
+// pass. They cannot introduce Markdown links, headings or template fields.
+function sheetBody(header) {
+  const layout=[...header],content=[];
+  return {
+    append(title,lines,blank=false) {
+      const text=lines.join('\n').replace(/\r\n?/gu,'\n').replace(/[\u202a-\u202e\u2066-\u2069]/gu,'');
+      if(text.length>500000)throw Error('单题内容较长，请将题目分成两组后再导出。');
+      const n=content.push(text);
+      layout.push('',title,'','~~~','DR-ROW-'+n,'~~~');
+      if(blank)layout.push('','作答　________________________________');
+    },
+    render(renderer,theme) {
+      const {html}=renderer(layout.join('\n'),{theme});
+      let used=0;
+      const page=html.replace(/<pre><code>DR-ROW-([0-9]+)<\/code><\/pre>/gu,(_,index)=>{
+        if(Number(index)!==++used || used>content.length)throw Error('题目排版次序不一致。');
+        const safe=content[used-1].replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+          .replaceAll('"','&quot;').replaceAll("'",'&#39;');
+        return '<pre><code>'+safe+'</code></pre>';
+      });
+      if(used!==content.length)throw Error('题目排版不完整。');
+      return page.replace('</style>',printStyle+'</style>');
+    }
+  };
 }
 
-function sheet(markdown, renderer, theme) {
-  if (markdown.length>500000) throw Error('报告较长，请将题目分成两组后再导出。');
-  const result=renderer(markdown,{theme});
-  const style='pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.65}'+
+const printStyle='pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.65}'+
     '@media print{nav,footer,main>small{display:none!important}h2{break-after:avoid}pre{break-inside:avoid;white-space:pre-wrap;background:white!important;color:black!important;border:1px solid #ddd}main{padding:0!important}}';
-  return result.html.replace('</style>',style+'</style>');
-}
 
 function labelIds(items) {
   if (!items.length) return '无';
@@ -1231,27 +1670,28 @@ function materials(questions,report,{page,handoff,sourceQuestion}) {
   const summary=graded?
     '共 '+stats.total+' 题，答对 '+stats.correct+' 题，答错 '+stats.wrong+' 题，跳过 '+stats.skipped+' 题。':
     '共 '+stats.total+' 题，其中 '+stats.calculated+' 题由算式求解，其余按题库参考答案展示。';
-  const blank=['# 自测练习卷','','共 '+rows.length+' 题。姓名 ____________　日期 ____________'];
-  const solutions=['# '+(graded?'练习批改报告':'参考答案与解法'),'',summary];
-  if (graded) solutions.push('','答错的题号　'+labelIds(wrong),'','未答的题号　'+labelIds(skipped));
+  const blank=sheetBody(['# 自测练习卷','','共 '+rows.length+' 题。姓名 ____________　日期 ____________']);
+  const header=['# '+(graded?'练习批改报告':'参考答案与解法'),'',summary];
+  if (graded) header.push('','答错的题号　'+labelIds(wrong),'','未答的题号　'+labelIds(skipped));
+  const solutions=sheetBody(header);
   for (let i=0;i<rows.length;i++) {
     const row=rows[i], q=questions[i];
     if (row.number!==i+1 || q.question!==row.question) throw Error('题目次序发生变化');
     const title='## 第 '+(i+1)+' 题';
     const prompt=[q.question,...q.options.map((text,j)=>String.fromCharCode(65+j)+'. '+text)];
-    blank.push('',title,'',literal(prompt),'','作答　________________________________');
+    blank.append(title,prompt,true);
     const status={wrong:'答错',skip:'未答',correct:'答对',demo:row.source==='calculator'?'自动计算':'题库答案'}[row.status];
     const answer=[...prompt,''];
     if (graded) answer.push('作答　'+(row.input || '未作答'));
     answer.push('答案　'+row.result,...row.steps);
     if (q.explanation) answer.push('解析　'+q.explanation);
-    solutions.push('',title+' · '+status,'',literal(answer));
+    solutions.append(title+' · '+status,answer);
   }
   const output=new Map();
   // Build the blank worksheet from question prompts and options only. The
   // answer key and history do not exist in its HTML, even as hidden elements.
-  output.set('worksheet.html',sheet(blank.join('\n'),page,'paper'));
-  output.set(graded?'report.html':'answers.html',sheet(solutions.join('\n'),page,'sea'));
+  output.set('worksheet.html',blank.render(page,'paper'));
+  output.set(graded?'report.html':'answers.html',solutions.render(page,'sea'));
   for (const [name,group] of [['mistakes.json',wrong],['skipped.json',skipped]]) {
     if (!group.length) continue;
     const data=group.map(r=>sourceQuestion(questions[r.number-1]));
@@ -1316,6 +1756,7 @@ function beginReview(questions, report, {parseResponses,evaluateBank}) {
 // Browser/Node ZIP writer for the fixed export names. Only UTF-8 text
 // produced by the packet builder enters this uncompressed ZIP.
 const allowed=new Set(['worksheet.html','answer-card.html','questions.json','answers.html','report.html','mistakes.json','skipped.json','review.md']);
+const aggregated=new Set(['summary.html','by-question.csv']);
 const crcTable = Uint32Array.from({length:256},(_,i)=>{
   for (let n=0;n<8;n++) i=(i>>>1)^((i&1)?0xedb88320:0);
   return i>>>0;
@@ -1328,10 +1769,11 @@ function checksum(bytes) {
 
 function packetBytes(files) {
   if (!(files instanceof Map) || !files.size || files.size>allowed.size) throw Error('导出内容为空或数量异常');
+  const names=[...aggregated].some(name=>files.has(name))?aggregated:allowed;
   const utf8=new TextEncoder(), chunks=[], headers=[];
   let offset=0, headerSize=0;
   for (const [file,text] of files) {
-    if (!allowed.has(file) || typeof text!=='string') throw Error('导出文件名或类型不在清单中');
+    if (!names.has(file) || typeof text!=='string') throw Error('导出文件名或类型不在清单中');
     const body=utf8.encode(text), name=utf8.encode(file);
     if (offset+body.length>12*1024*1024) throw Error('本组内容过长，请分组导出');
     const local=new Uint8Array(30), index=new Uint8Array(46);
@@ -1412,14 +1854,203 @@ function answerCard(faces,code,template) {
   return template.replace(/@@(PAPER|TOTAL|QUESTIONS)@@/gu,(_,k)=>replacements[k]);
 }
 
+// Validate the whole import before touching any form controls.
+function validateDraft(raw,layout) {
+  if(typeof raw!=='string' || new TextEncoder().encode(raw).length>1048576) throw Error('作答文件最多 1 MiB。');
+  let values;
+  try {values=JSON.parse(raw.replace(/^\ufeff/u,''));}
+  catch {throw Error('请选择之前导出的 JSON 作答。');}
+  if(!Array.isArray(values)||values.length!==layout.length) throw Error('作答数量和试卷不一致。');
+  return values.map((entry,i)=>{
+    if(entry===null)return '';
+    const fail=()=>{throw Error('第 '+(i+1)+' 个作答不符合题目格式。');};
+    if(typeof entry!=='string'||entry.length>260||!entry.isWellFormed()||/[\u0000-\u001f]/u.test(entry))fail();
+    const value=entry.normalize('NFC').trim();
+    if(value.length>260)fail();
+    if(!value || layout[i].mode==='text')return value;
+    const keys=value.toUpperCase();
+    if(!/^[A-H]{1,8}$/u.test(keys) || (layout[i].mode==='single'&&keys.length!==1) ||
+      new Set(keys).size!==keys.length || [...keys].some(l=>l.charCodeAt(0)-65>=layout[i].count))fail();
+    return [...keys].sort().join('');
+  });
+}
+
+// Work with individual exports, never with names or learner identities.
+// Do not use the text of identical answers as a proxy for the same person.
+const batchLimit=100,returnLimit=1048576,readBudget=16*1048576;
+const outcomes={
+  included:'已计入',copy:'同一导出的副本',conflict:'同一导出编号有不同作答',name:'不是答题卡导出的文件名',
+  other:'另一份试卷',size:'文件为空或超过 1 MiB',read:'读取失败或不是 UTF-8',format:'作答格式或题数不符'
+};
+function receipt(file,code,index) {
+  const row={number:index+1,status:'',key:''};
+  // Also recognize the extra number a browser can add on a second save.
+  const m=/^responses-([a-f0-9]{8})-([a-f0-9]{12})(?:[ \u3000]*(?:\([0-9０-９]{1,6}\)|（[0-9０-９]{1,6}）))?\.json$/iu.exec(file?.name??'');
+  if(!m)row.status='name';
+  else if(m[1].toUpperCase()!==code)row.status='other';
+  else if(!Number.isSafeInteger(file.size)||file.size<1||file.size>returnLimit)row.status='size';
+  else {row.key=m[2].toLowerCase();row.numbered=/[(（]/u.test(file.name);}
+  return row;
+}
+async function countReturns(files,questions,faces,code,tools,progress=()=>{}){
+  if(!Array.isArray(files)||!files.length||files.length>batchLimit)
+    throw Error('请一次选择 1 至 100 份答题卡导出的 JSON。');
+  if(!/^[A-F0-9]{8}$/u.test(code)||!questions.length||faces.length!==questions.length||questions.length>600)
+    throw Error('请先生成当前试卷。');
+  const records=files.map((file,i)=>receipt(file,code,i));
+  const bytes=files.reduce((n,f,i)=>n+(records[i].key?f.size:0),0);
+  if(bytes>readBudget)throw Error('本批有效文件合计超过 16 MiB，请分批汇总。');
+  const layout=faces.map(f=>({mode:f.mode,count:f.choices.length}));
+  const groups=new Map(),decoder=new TextDecoder('utf-8',{fatal:true});
+  for(let i=0;i<files.length;i++){
+    progress(i,files.length);
+    const item=records[i];
+    if(item.status)continue;
+    let raw;
+    try{
+      const data=await files[i].arrayBuffer();
+      if(data.byteLength!==files[i].size)throw Error('文件已变化');
+      raw=decoder.decode(data);
+    }catch{item.status='read';continue;}
+    let responses;
+    try{
+      responses=tools.validateDraft(raw,layout);
+    }catch{item.status='format';continue;}
+    const key=JSON.stringify(responses);
+    const group=groups.get(item.key);
+    if(!group)groups.set(item.key,{key,responses,items:[item],conflict:false});
+    else {
+      group.items.push(item);
+      if(key!==group.key)group.conflict=true;
+    }
+  }
+  progress(files.length,files.length);
+  const rows=questions.map((_,i)=>({number:i+1,correct:0,wrong:0,skip:0}));
+  let included=0;
+  for(const {responses,items,conflict} of groups.values()){
+    if(conflict){
+      for(const item of items)item.status='conflict';
+      continue;
+    }
+    const result=tools.evaluateBank(questions,responses);
+    if(result.rows.length!==rows.length)throw Error('批改题数与试卷不同。');
+    for(const [i,row]of result.rows.entries()){
+      if(row.number!==i+1||!['correct','wrong','skip'].includes(row.status))throw Error('批改结果无效。');
+      rows[i][row.status]++;
+    }
+    const original=items.find(r=>!r.numbered)??items[0];
+    for(const item of items)item.status=item===original?'included':'copy';
+    included++;
+  }
+  const counts={};
+  const slips=records.map(({number,status})=>{
+    if(!Object.hasOwn(outcomes,status))throw Error('部分文件尚未处理。');
+    counts[status]=(counts[status]??0)+1;
+    return {number,status,reason:outcomes[status]};
+  });
+  const totals={correct:0,wrong:0,skip:0};
+  for(const row of rows){
+    if(row.correct+row.wrong+row.skip!==included)throw Error('每题统计与作答份数不同。');
+    for(const field of Object.keys(totals))totals[field]+=row[field];
+  }
+  return {code,selected:files.length,included,excluded:files.length-included,counts,rows,slips,totals};
+}
+
+function collectMessage(report){
+  return '选中 '+report.selected+' 份，计入 '+report.included+' 份，未计入 '+report.excluded+' 份。';
+}
+function mostMissed(rows,key){
+  if(!['wrong','skip'].includes(key))throw Error('未知分类');
+  const max=Math.max(...rows.map(r=>r[key]));
+  if(!max)return '无';
+  const items=rows.filter(r=>r[key]===max);
+  return '第 '+items.slice(0,5).map(r=>r.number).join('、')+' 题'+(items.length>5?'等 '+items.length+' 题':'')+
+    '（'+(items.length>1?'各 ':'')+max+' 份）';
+}
+function countNotes(report) {
+  return Object.keys(outcomes).filter(key=>key!=='included'&&report.counts[key])
+    .map(key=>outcomes[key]+' '+report.counts[key]+' 份').join('，');
+}
+function countFiles(report,example=false) {
+  const {code,included:n,selected,rows,totals:t}=report;
+  if(!n)throw Error(countNotes(report)||'没有可以汇总的作答。');
+  if(!/^[A-F0-9]{8}$/u.test(code)||![n,selected,t.correct,t.wrong,t.skip,...Object.values(report.counts),
+      ...rows.flatMap(r=>[r.number,r.correct,r.wrong,r.skip])].every(v=>Number.isSafeInteger(v)&&v>=0)||
+      n>selected||selected>batchLimit||report.excluded!==selected-n||
+      rows.some((r,i)=>r.number!==i+1||r.correct+r.wrong+r.skip!==n))throw Error('汇总数据无效。');
+  const prefix=example?'示例 · ':'';
+  const message=collectMessage(report);
+  const exclusions=countNotes(report);
+  const rate=value=>(100*value/n).toFixed(1)+'%';
+  const csv=[['题号','计入份数','答对','答错','未答','答对占比（含未答）'],
+    ...rows.map(r=>[r.number,n,r.correct,r.wrong,r.skip,rate(r.correct)])];
+  if(example)csv[0][0]='示例题号';
+  const bars=r=>'<div class="meter" aria-hidden="true"><i style="flex:'+r.correct+'"></i><i style="flex:'+r.wrong+
+    '"></i><i style="flex:'+r.skip+'"></i></div>';
+  const body=rows.map(r=>'<tr><th scope="row">'+r.number+'</th><td>'+r.correct+'</td><td>'+r.wrong+'</td><td>'+
+    r.skip+'</td><td>'+rate(r.correct)+'</td><td>'+bars(r)+'</td></tr>').join('');
+  const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'+
+    '<title>'+prefix+'作答汇总 · '+code+'</title><style>'+summaryStyle+'</style></head><body><main>'+
+    '<header><b>DESKRELAY　 /　 '+code+'</b><h1>'+prefix+'作答汇总</h1><p>'+message+'</p>'+
+    (exclusions?'<p class="excluded">'+exclusions+'。</p>':'')+'</header>'+
+    '<section><div><strong>'+n+'</strong> 份作答</div><div><strong>'+rows.length+'</strong> 道题</div>'+
+    '<div><strong>'+t.correct+'</strong> 次答对</div><div><strong>'+t.wrong+'</strong> 次答错</div>'+
+    '<div><strong>'+t.skip+'</strong> 次未答</div></section>'+
+    '<p>答错最多　'+mostMissed(rows,'wrong')+'<br>未答最多　'+mostMissed(rows,'skip')+'</p>'+
+    '<h2>逐题结果</h2><p class="key"><span><i></i>答对　<i></i>答错　<i></i>未答　 ·　</span>答对占比按计入的全部作答计算。</p>'+
+    '<table><thead><tr><th>题号</th><th>对</th><th>错</th><th>未答</th><th>答对占比</th><th>分布</th></tr></thead><tbody>'+
+    body+'</tbody></table><footer>每个导出编号最多计一次。独立导出的相同作答会分别计入，份数无法换算为人数。'+
+    '小样本仍可能暴露作答情况，请妥善保管。</footer></main></body></html>\n';
+  // These two exports contain aggregate counts only. Keep all filenames, raw
+  // inputs, per-file scores, prompts, answer keys and error text out of them.
+  return new Map([['summary.html',html],['by-question.csv','\ufeff'+csv.map(r=>r.join(',')).join('\r\n')+'\r\n']]);
+}
+const summaryStyle=[
+  '*{box-sizing:border-box}body{margin:0;color:#232035;background:#f4f3f0;font:16px/1.65 system-ui,sans-serif}',
+  'main{max-width:880px;margin:24px auto;background:white;padding:clamp(16px,5vw,56px);border-radius:18px}',
+  'b{font-size:13px;letter-spacing:.1em;color:#5344b3}h1{margin:12px 0 0;font-size:clamp(28px,5vw,40px)}h2{margin:32px 0 0}',
+  'p{margin:8px 0 16px}.excluded{color:#8d381a}section{border-block:1px solid #e3e1e9;display:flex;gap:18px 24px;flex-wrap:wrap;padding:20px 0;margin:24px 0}',
+  'section div{flex:auto}strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}',
+  'table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid #e1e2e8}',
+  'th:first-child{text-align:left}th:last-child{width:32%}th:last-child,td:last-child{text-align:left;padding-left:20px}',
+  '.meter{display:flex;height:10px;overflow:hidden;border-radius:3px}.key,footer{font-size:14px;color:#5f5d6b}',
+  '.key i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}',
+  'i:nth-of-type(1){background:#14785e}i:nth-of-type(2){background:#cf592d}i:nth-of-type(3){background:#b4b3bf}footer{margin-top:28px}',
+  '@media(max-width:580px){body{font-size:14px}main{margin:0}th:last-child,td:last-child,.key span{display:none}td,th{padding:7px 3px}section{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 8px}section div{grid-column:span 2}section div:nth-child(-n+2){grid-column:span 3}strong{font-size:clamp(20px,5vw,26px)}}',
+  '@media print{body,main{margin:0;background:#fff;color:#000}main{padding:0}tr{break-inside:avoid}.meter,.key{print-color-adjust:exact}thead{display:table-header-group}}'
+].join('');
+
 // Both the CLI and the offline page use this exact pipeline.
 function workbook(tools,template) {
   const {parseCaptions,captionQuestions,parseBank,parseResponses,evaluateBank,
     sourceQuestion,page,handoff,materials,beginReview,faceRows,paperCode,matchPaper,answerCard,checksum}=tools;
+  function paper(questions) {
+    const faces=faceRows(questions);
+    return {faces,code:paperCode(faces,checksum)};
+  }
+  // Card-only exports never construct a private worksheet or answer key.
+  function publicCard(questions) {
+    const {faces,code}=paper(questions);
+    return {code,total:faces.length,html:answerCard(faces,code,template)};
+  }
+  function createCard(bank) {
+    return publicCard(parseBank(bank));
+  }
+  function createCaptionCard(text,terms) {
+    return publicCard(captionQuestions(parseCaptions(text),terms));
+  }
+  async function collectCards(bank,files,progress) {
+    const questions=parseBank(bank);
+    const {faces,code}=paper(questions);
+    return tools.countReturns(files,questions,faces,code,{
+      validateDraft:tools.validateDraft,evaluateBank
+    },progress);
+  }
   function prepare(questions,answers,filename) {
     if(answers!==null && (typeof answers!=='string'||!answers.trim())) throw Error('请填写作答，或选择「题库出卷」。');
-    const faces=faceRows(questions);
-    const code=paperCode(faces,checksum);
+    const {faces,code}=paper(questions);
     if(answers!==null)matchPaper(filename,code);
     const picked=answers===null?null:parseResponses(answers,questions);
     const report=evaluateBank(questions,picked);
@@ -1446,11 +2077,140 @@ function workbook(tools,template) {
     const questions=captionQuestions(cues,terms);
     return prepare(questions,answers,filename);
   }
-  return {createPacket,createCaptionPacket};
+  return {createPacket,createCaptionPacket,createCard,createCaptionCard,collectCards};
 }
 
-const {createPacket,createCaptionPacket}=workbook({parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions,page,handoff,materials,beginReview,faceRows,paperCode,matchPaper,answerCard,checksum},"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta name=\"referrer\" content=\"no-referrer\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'sha256-mG7pTo0THPAZ9jrtSXIo28+OQgrXLOjA5Trp+TiRnJM=';style-src 'unsafe-inline';connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'\">\n\u003ctitle>自测答题卡 · \u0040\u0040PAPER\u0040\u0040\u003c/title>\n\u003cstyle>\n:root{--ink:#242535;--brand:#5442b4;--muted:#626379;--edge:#dedfeb;--back:#f6f6fa;--green:#23624a;color:var(--ink);background:var(--back);font:16px/1.6 \"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n*{box-sizing:border-box}body,p,h1,fieldset,legend{margin:0;padding:0}body{min-height:100vh}button,input{font:inherit;color:inherit}button,label{cursor:pointer;touch-action:manipulation}button{background:white;border:1px solid var(--edge);border-radius:9px;min-height:41px;padding:.48rem .95rem;font-size:14px;font-weight:600}button:hover{border-color:var(--brand)}button:disabled{opacity:.56;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ce812c;outline-offset:3px}button.primary{background:var(--brand);color:white;border-color:var(--brand)}button.primary:hover{background:#422e9e}.wrap{width:min(752px,calc(100% - 40px));margin:auto}\n.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.brand{display:inline-flex;gap:9px;align-items:center;font-weight:750;letter-spacing:-.02em}.brand span{display:grid;place-items:center;width:30px;height:30px;color:#fff;background:var(--brand);border-radius:10px;font-size:18px}header{padding:1.7rem 0 .9rem}header small{color:var(--muted)}code{letter-spacing:.04em;font-weight:bold;color:var(--ink);font-size:14px}h1{font-size:clamp(1.7rem,3vw,2.1rem);line-height:1.25;margin:1.7rem 0 .65rem;letter-spacing:-.04em}header p,footer,#status{color:var(--muted);font-size:.9rem}.tools{position:sticky;top:0;background:var(--back);z-index:2;padding:.7rem 0 .1rem}.tools .row{gap:.55rem}.tools b{font-size:.95rem;white-space:nowrap;font-variant-numeric:tabular-nums}.group{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}progress{appearance:none;display:block;width:100%;height:6px;margin:.9rem 0 .35rem;border:0;background:#e1e1ef;border-radius:10px;overflow:hidden;accent-color:var(--brand)}progress::-webkit-progress-bar{background:#e1e1ef}progress::-webkit-progress-value{background:var(--brand);border-radius:10px}#status{color:#513eab;overflow-wrap:anywhere}#status:not(:empty){padding:.33rem 0 .5rem}\nfieldset{min-width:0;margin-top:1.35rem;padding:0 1.45rem .8rem;border:1px solid var(--edge);background:white;border-radius:16px;scroll-margin-top:130px;box-shadow:0 2px 5px #28234505}legend{float:left;padding-top:1.2rem;font-weight:650;color:var(--brand);font-size:.88rem}legend+.question{clear:both;padding:.56rem 0 1rem;font-size:1.08rem;font-weight:600;line-height:1.7}.question,.word{overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.options label{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:start;gap:.65rem;border:1px solid var(--edge);border-radius:10px;padding:.75rem .9rem}.options label:has(:checked){border-color:#7663d1;background:#f2efff;box-shadow:0 0 0 1px #7663d1}.options label:hover{border-color:var(--brand)}input[type=checkbox],input[type=radio]{margin:.25rem 0 0;width:17px;height:17px;accent-color:var(--brand)}.letter{font-weight:650;color:var(--brand)}.write{font-size:1rem;grid-column:1/-1;width:100%;padding:.73rem .9rem;border:1px solid #c9cedd;border-radius:10px;background:#fafbff}fieldset.filled .state{color:var(--green);font-weight:600}.foot{margin-top:.6rem;color:var(--muted);font-size:.83rem}.erase{color:var(--muted);padding:.4rem 0;font-size:.83rem;background:none;border:0;min-height:36px}.erase:hover{text-decoration:underline}footer{margin-top:1.35rem;padding-bottom:3rem}\n\u0040media(max-width:640px){.wrap{width:calc(100% - 28px)}.options{grid-template-columns:1fr}.tools .group{width:100%}.tools button{padding:.48rem .62rem;font-size:13px;flex:1 1 0;white-space:nowrap}fieldset{padding:0 1rem .6rem}.question{font-size:1rem}header{padding-top:1.1rem}.tools{padding-top:.5rem}.tools b{font-size:.9rem}.row{gap:.5rem}h1{margin-top:1.2rem}progress{margin-top:.7rem}.tools .group{gap:.35rem}}\n\u0040media(max-width:370px){.wrap{width:calc(100% - 22px)}.tools button{font-size:12px;padding:.5rem .3rem}.brand{font-size:14px}fieldset{padding:0 .85rem .5rem}}\n\u0040media print{body,.wrap{color:#000;background:white;width:auto}.tools,.foot,footer,header p{display:none}fieldset{break-inside:avoid;padding-bottom:1rem;box-shadow:none}header{padding:0}h1{margin-top:.5rem}input{print-color-adjust:exact}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader class=\"wrap\">\n  \u003cdiv class=\"row\">\u003cdiv class=\"brand\">\u003cspan aria-hidden=\"true\">D\u003c/span>DeskRelay\u003c/div>\u003csmall>试卷编号　\u003ccode id=\"code\">\u0040\u0040PAPER\u0040\u0040\u003c/code>\u003c/small>\u003c/div>\n  \u003ch1>自测答题卡\u003c/h1>\n  \u003cp>关页前点「导出作答」，下次可用「载入作答」接着做。完成后把导出的文件交给出题人，或导回复习包生成器。\u003c/p>\n\u003c/header>\n\u003cdiv class=\"tools wrap\">\n  \u003cdiv class=\"row\">\n    \u003cb>已答 \u003cspan id=\"done\">0\u003c/span> / \u0040\u0040TOTAL\u0040\u0040 题\u003c/b>\n    \u003cdiv class=\"group\">\n      \u003cbutton id=\"blank\">找未答题\u003c/button>\u003cbutton id=\"load\">载入作答\u003c/button>\n      \u003cinput id=\"file\" type=\"file\" hidden accept=\".json\">\n      \u003cbutton class=\"primary\" id=\"save\">导出作答\u003c/button>\n    \u003c/div>\n  \u003c/div>\n  \u003cprogress id=\"progress\" max=\"\u0040\u0040TOTAL\u0040\u0040\" value=\"0\" aria-label=\"作答进度\">\u003c/progress>\n  \u003cp role=\"status\" id=\"status\">\u003c/p>\n\u003c/div>\n\u003cmain class=\"wrap\">\n\u003cnoscript>当前浏览器未启用 JavaScript，不能导出作答。你可以直接打印这份练习。\u003c/noscript>\n\u0040\u0040QUESTIONS\u0040\u0040\n\u003c/main>\n\u003cfooter class=\"wrap\">本页不会自动保存。导出的 JSON 按题号排列，空题用 null 表示。文件名含试卷编号和一次性随机后缀，方便区分同名文件。请保留原文件名，只交回最后一份。\u003c/footer>\n\u003cscript>(()=>{'use strict';\nfunction matchPaper(name,code) {\n  const base=String(name||'').split(/[\\\\/]/u).at(-1);\n  const match=/^responses-([0-9a-f]{8})(?=[-_\\s.(]|$)/iu.exec(base);\n  if (match && match[1].toUpperCase()!==code) throw Error('作答文件对应另一份试卷。请核对题干、选项和顺序，或重新载入配套题库。');\n  return Boolean(match);\n}\n// Validate the whole import before touching any form controls.\nfunction validateDraft(raw,layout) {\n  if(typeof raw!=='string' || new TextEncoder().encode(raw).length>1048576) throw Error('作答文件最多 1 MiB。');\n  let values;\n  try {values=JSON.parse(raw.replace(/^\\ufeff/u,''));}\n  catch {throw Error('请选择之前导出的 JSON 作答。');}\n  if(!Array.isArray(values)||values.length!==layout.length) throw Error('作答数量和试卷不一致。');\n  return values.map((entry,i)=>{\n    if(entry===null)return '';\n    const fail=()=>{throw Error('第 '+(i+1)+' 个作答不符合题目格式。');};\n    if(typeof entry!=='string'||entry.length>260||!entry.isWellFormed()||/[\\u0000-\\u001f]/u.test(entry))fail();\n    const value=entry.normalize('NFC').trim();\n    if(value.length>260)fail();\n    if(!value || layout[i].mode==='text')return value;\n    const keys=value.toUpperCase();\n    if(!/^[A-H]{1,8}$/u.test(keys) || (layout[i].mode==='single'&&keys.length!==1) ||\n      new Set(keys).size!==keys.length || [...keys].some(l=>l.charCodeAt(0)-65>=layout[i].count))fail();\n    return [...keys].sort().join('');\n  });\n}\n\nconst byId=id=>document.getElementById(id);\nconst code=byId('code').textContent;\nconst sets=Array.from(document.querySelectorAll('fieldset'));\nconst inputs=sets.map(field=>Array.from(field.querySelectorAll('input')));\nconst layout=sets.map((field,i)=>({mode:field.dataset.type,count:inputs[i].length}));\nconst status=byId('status');\nconst readAt=i=>layout[i].mode==='text'?inputs[i][0].value.trim():inputs[i].filter(e=>e.checked).map(e=>e.value).join('');\nconst readAll=()=>sets.map((_,i)=>readAt(i)||null);\nlet version=0;\nlet answered=0;\nfunction setAt(i,value) {\n  if(layout[i].mode==='text')inputs[i][0].value=value;\n  else for(const e of inputs[i])e.checked=value.includes(e.value);\n}\nfunction paint(i){\n  const present=!!readAt(i),box=sets[i];\n  const was=box.classList.contains('filled');\n  if(present!==was)answered+=present?1:-1;\n  box.classList.toggle('filled',present);\n  box.querySelector('.state').textContent=present?'已答':'未答';\n}\nfunction update(i){\n  ++version;\n  status.textContent='';\n  if(i===undefined)sets.forEach((_,index)=>paint(index));else paint(i);\n  byId('done').textContent=answered;\n  byId('progress').value=answered;\n  byId('blank').disabled=answered===sets.length;\n}\nsets.forEach((box,i)=>{\n  box.oninput=()=>update(i);\n  box.querySelector('.erase').onclick=()=>{\n    setAt(i,'');update(i);inputs[i][0].focus();\n  };\n});\nbyId('blank').onclick=()=>{\n  const at=sets.findIndex((_,i)=>!readAt(i));\n  if(at\u003c0)return;\n  sets[at].scrollIntoView({block:'center'});\n  inputs[at][0].focus({preventScroll:true});\n};\nbyId('save').onclick=()=>{\n  try {\n    const values=validateDraft(JSON.stringify(readAll()),layout).map(v=>v||null);\n    const json=JSON.stringify(values)+'\\n';\n    if(new TextEncoder().encode(json).length>1048576)throw Error('作答较长，请精简后导出。');\n    const a=document.createElement('a');\n    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));\n    // A new, non-persistent suffix reduces collisions when collecting\n    // multiple anonymous files in one directory. Never store it with a user.\n    const suffix=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('');\n    a.download='responses-'+code+'-'+suffix+'.json';\n    document.body.append(a);a.click();a.remove();\n    setTimeout(()=>URL.revokeObjectURL(a.href),30000);\n    status.textContent='已请求下载 '+a.download+'。'+(values.some(v=>!v)?'未答位置保留为空。':'已全部填写。');\n  }catch(e){status.textContent=e.message;}\n};\nbyId('load').onclick=()=>byId('file').click();\nbyId('file').onchange=async()=>{\n  const f=byId('file').files[0];\n  byId('file').value='';\n  if(!f)return;\n  const at=++version;\n  try{\n    if(!matchPaper(f.name,code))throw Error('请选择文件名以 responses-'+code+' 开头的 JSON 作答。');\n    if(!f.size||f.size>1048576)throw Error('作答文件应为非空的 JSON，最多 1 MiB。');\n    const raw=new TextDecoder('utf8',{fatal:true}).decode(await f.arrayBuffer());\n    if(at!==version)return;\n    const values=validateDraft(raw,layout);\n    if(answered && !window.confirm('载入后会替换本页作答，确定继续吗？'))return;\n    values.forEach((v,i)=>setAt(i,v));\n    update();\n    status.textContent='已载入 '+answered+' 道作答。';\n  }catch(e){\n    if(at===version)status.textContent=e instanceof TypeError?'请选择 UTF-8 编码的作答文件。':e.message;\n  }\n};\nupdate();\n\n})();\u003c/script>\n\u003c/body>\n\u003c/html>\n");
+const {createPacket,createCaptionPacket,createCard,createCaptionCard,collectCards}=workbook({parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions,page,handoff,materials,beginReview,faceRows,paperCode,matchPaper,answerCard,checksum,countReturns,validateDraft},"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta name=\"referrer\" content=\"no-referrer\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'sha256-mG7pTo0THPAZ9jrtSXIo28+OQgrXLOjA5Trp+TiRnJM=';style-src 'unsafe-inline';connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'\">\n\u003ctitle>自测答题卡 · \u0040\u0040PAPER\u0040\u0040\u003c/title>\n\u003cstyle>\n:root{--ink:#242535;--brand:#5442b4;--muted:#626379;--edge:#dedfeb;--back:#f6f6fa;--green:#23624a;color:var(--ink);background:var(--back);font:16px/1.6 \"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n*{box-sizing:border-box}body,p,h1,fieldset,legend{margin:0;padding:0}body{min-height:100vh}button,input{font:inherit;color:inherit}button,label{cursor:pointer;touch-action:manipulation}button{background:white;border:1px solid var(--edge);border-radius:9px;min-height:41px;padding:.48rem .95rem;font-size:14px;font-weight:600}button:hover{border-color:var(--brand)}button:disabled{opacity:.56;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ce812c;outline-offset:3px}button.primary{background:var(--brand);color:white;border-color:var(--brand)}button.primary:hover{background:#422e9e}.wrap{width:min(752px,calc(100% - 40px));margin:auto}\n.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.brand{display:inline-flex;gap:9px;align-items:center;font-weight:750;letter-spacing:-.02em}.brand span{display:grid;place-items:center;width:30px;height:30px;color:#fff;background:var(--brand);border-radius:10px;font-size:18px}header{padding:1.7rem 0 .9rem}header small{color:var(--muted)}code{letter-spacing:.04em;font-weight:bold;color:var(--ink);font-size:14px}h1{font-size:clamp(1.7rem,3vw,2.1rem);line-height:1.25;margin:1.7rem 0 .65rem;letter-spacing:-.04em}header p,footer,#status{color:var(--muted);font-size:.9rem}.tools{position:sticky;top:0;background:var(--back);z-index:2;padding:.7rem 0 .1rem}.tools .row{gap:.55rem}.tools b{font-size:.95rem;white-space:nowrap;font-variant-numeric:tabular-nums}.group{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}progress{appearance:none;display:block;width:100%;height:6px;margin:.9rem 0 .35rem;border:0;background:#e1e1ef;border-radius:10px;overflow:hidden;accent-color:var(--brand)}progress::-webkit-progress-bar{background:#e1e1ef}progress::-webkit-progress-value{background:var(--brand);border-radius:10px}#status{color:#513eab;overflow-wrap:anywhere}#status:not(:empty){padding:.33rem 0 .5rem}\nfieldset{min-width:0;margin-top:1.35rem;padding:0 1.45rem .8rem;border:1px solid var(--edge);background:white;border-radius:16px;scroll-margin-top:130px;box-shadow:0 2px 5px #28234505}legend{float:left;padding-top:1.2rem;font-weight:650;color:var(--brand);font-size:.88rem}legend+.question{clear:both;padding:.56rem 0 1rem;font-size:1.08rem;font-weight:600;line-height:1.7}.question,.word{overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.options label{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:start;gap:.65rem;border:1px solid var(--edge);border-radius:10px;padding:.75rem .9rem}.options label:has(:checked){border-color:#7663d1;background:#f2efff;box-shadow:0 0 0 1px #7663d1}.options label:hover{border-color:var(--brand)}input[type=checkbox],input[type=radio]{margin:.25rem 0 0;width:17px;height:17px;accent-color:var(--brand)}.letter{font-weight:650;color:var(--brand)}.write{font-size:1rem;grid-column:1/-1;width:100%;padding:.73rem .9rem;border:1px solid #c9cedd;border-radius:10px;background:#fafbff}fieldset.filled .state{color:var(--green);font-weight:600}.foot{margin-top:.6rem;color:var(--muted);font-size:.83rem}.erase{color:var(--muted);padding:.4rem 0;font-size:.83rem;background:none;border:0;min-height:36px}.erase:hover{text-decoration:underline}footer{margin-top:1.35rem;padding-bottom:3rem}\n\u0040media(max-width:640px){.wrap{width:calc(100% - 28px)}.options{grid-template-columns:1fr}.tools .group{width:100%}.tools button{padding:.48rem .62rem;font-size:13px;flex:1 1 0;white-space:nowrap}fieldset{padding:0 1rem .6rem}.question{font-size:1rem}header{padding-top:1.1rem}.tools{padding-top:.5rem}.tools b{font-size:.9rem}.row{gap:.5rem}h1{margin-top:1.2rem}progress{margin-top:.7rem}.tools .group{gap:.35rem}}\n\u0040media(max-width:370px){.wrap{width:calc(100% - 22px)}.tools button{font-size:12px;padding:.5rem .3rem}.brand{font-size:14px}fieldset{padding:0 .85rem .5rem}}\n\u0040media print{body,.wrap{color:#000;background:white;width:auto}.tools,.foot,footer,header p{display:none}fieldset{break-inside:avoid;padding-bottom:1rem;box-shadow:none}header{padding:0}h1{margin-top:.5rem}input{print-color-adjust:exact}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader class=\"wrap\">\n  \u003cdiv class=\"row\">\u003cdiv class=\"brand\">\u003cspan aria-hidden=\"true\">D\u003c/span>DeskRelay\u003c/div>\u003csmall>试卷编号　\u003ccode id=\"code\">\u0040\u0040PAPER\u0040\u0040\u003c/code>\u003c/small>\u003c/div>\n  \u003ch1>自测答题卡\u003c/h1>\n  \u003cp>关页前点「导出作答」，下次可用「载入作答」接着做。完成后把导出的文件交给出题人，或导回复习包生成器。\u003c/p>\n\u003c/header>\n\u003cdiv class=\"tools wrap\">\n  \u003cdiv class=\"row\">\n    \u003cb>已答 \u003cspan id=\"done\">0\u003c/span> / \u0040\u0040TOTAL\u0040\u0040 题\u003c/b>\n    \u003cdiv class=\"group\">\n      \u003cbutton id=\"blank\">找未答题\u003c/button>\u003cbutton id=\"load\">载入作答\u003c/button>\n      \u003cinput id=\"file\" type=\"file\" hidden accept=\".json\">\n      \u003cbutton class=\"primary\" id=\"save\">导出作答\u003c/button>\n    \u003c/div>\n  \u003c/div>\n  \u003cprogress id=\"progress\" max=\"\u0040\u0040TOTAL\u0040\u0040\" value=\"0\" aria-label=\"作答进度\">\u003c/progress>\n  \u003cp role=\"status\" id=\"status\">\u003c/p>\n\u003c/div>\n\u003cmain class=\"wrap\">\n\u003cnoscript>当前浏览器未启用 JavaScript，不能导出作答。你可以直接打印这份练习。\u003c/noscript>\n\u0040\u0040QUESTIONS\u0040\u0040\n\u003c/main>\n\u003cfooter class=\"wrap\">本页不会自动保存。导出的 JSON 按题号排列，空题用 null 表示。文件名含试卷编号和一次性随机后缀，方便区分同名文件。请保留原文件名，只交回最后一份。\u003c/footer>\n\u003cscript>(()=>{'use strict';\nfunction matchPaper(name,code) {\n  const base=String(name||'').split(/[\\\\/]/u).at(-1);\n  const match=/^responses-([0-9a-f]{8})(?=[-_\\s.(]|$)/iu.exec(base);\n  if (match && match[1].toUpperCase()!==code) throw Error('作答文件对应另一份试卷。请核对题干、选项和顺序，或重新载入配套题库。');\n  return Boolean(match);\n}\n// Validate the whole import before touching any form controls.\nfunction validateDraft(raw,layout) {\n  if(typeof raw!=='string' || new TextEncoder().encode(raw).length>1048576) throw Error('作答文件最多 1 MiB。');\n  let values;\n  try {values=JSON.parse(raw.replace(/^\\ufeff/u,''));}\n  catch {throw Error('请选择之前导出的 JSON 作答。');}\n  if(!Array.isArray(values)||values.length!==layout.length) throw Error('作答数量和试卷不一致。');\n  return values.map((entry,i)=>{\n    if(entry===null)return '';\n    const fail=()=>{throw Error('第 '+(i+1)+' 个作答不符合题目格式。');};\n    if(typeof entry!=='string'||entry.length>260||!entry.isWellFormed()||/[\\u0000-\\u001f]/u.test(entry))fail();\n    const value=entry.normalize('NFC').trim();\n    if(value.length>260)fail();\n    if(!value || layout[i].mode==='text')return value;\n    const keys=value.toUpperCase();\n    if(!/^[A-H]{1,8}$/u.test(keys) || (layout[i].mode==='single'&&keys.length!==1) ||\n      new Set(keys).size!==keys.length || [...keys].some(l=>l.charCodeAt(0)-65>=layout[i].count))fail();\n    return [...keys].sort().join('');\n  });\n}\n\nconst byId=id=>document.getElementById(id);\nconst code=byId('code').textContent;\nconst sets=Array.from(document.querySelectorAll('fieldset'));\nconst inputs=sets.map(field=>Array.from(field.querySelectorAll('input')));\nconst layout=sets.map((field,i)=>({mode:field.dataset.type,count:inputs[i].length}));\nconst status=byId('status');\nconst readAt=i=>layout[i].mode==='text'?inputs[i][0].value.trim():inputs[i].filter(e=>e.checked).map(e=>e.value).join('');\nconst readAll=()=>sets.map((_,i)=>readAt(i)||null);\nlet version=0;\nlet answered=0;\nfunction setAt(i,value) {\n  if(layout[i].mode==='text')inputs[i][0].value=value;\n  else for(const e of inputs[i])e.checked=value.includes(e.value);\n}\nfunction paint(i){\n  const present=!!readAt(i),box=sets[i];\n  const was=box.classList.contains('filled');\n  if(present!==was)answered+=present?1:-1;\n  box.classList.toggle('filled',present);\n  box.querySelector('.state').textContent=present?'已答':'未答';\n}\nfunction update(i){\n  ++version;\n  status.textContent='';\n  if(i===undefined)sets.forEach((_,index)=>paint(index));else paint(i);\n  byId('done').textContent=answered;\n  byId('progress').value=answered;\n  byId('blank').disabled=answered===sets.length;\n}\nsets.forEach((box,i)=>{\n  box.oninput=()=>update(i);\n  box.querySelector('.erase').onclick=()=>{\n    setAt(i,'');update(i);inputs[i][0].focus();\n  };\n});\nbyId('blank').onclick=()=>{\n  const at=sets.findIndex((_,i)=>!readAt(i));\n  if(at\u003c0)return;\n  sets[at].scrollIntoView({block:'center'});\n  inputs[at][0].focus({preventScroll:true});\n};\nbyId('save').onclick=()=>{\n  try {\n    const values=validateDraft(JSON.stringify(readAll()),layout).map(v=>v||null);\n    const json=JSON.stringify(values)+'\\n';\n    if(new TextEncoder().encode(json).length>1048576)throw Error('作答较长，请精简后导出。');\n    const a=document.createElement('a');\n    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));\n    // A new, non-persistent suffix reduces collisions when collecting\n    // multiple anonymous files in one directory. Never store it with a user.\n    const suffix=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('');\n    a.download='responses-'+code+'-'+suffix+'.json';\n    document.body.append(a);a.click();a.remove();\n    setTimeout(()=>URL.revokeObjectURL(a.href),30000);\n    status.textContent='已请求下载 '+a.download+'。'+(values.some(v=>!v)?'未答位置保留为空。':'已全部填写。');\n  }catch(e){status.textContent=e.message;}\n};\nbyId('load').onclick=()=>byId('file').click();\nbyId('file').onchange=async()=>{\n  const f=byId('file').files[0];\n  byId('file').value='';\n  if(!f)return;\n  const at=++version;\n  try{\n    if(!matchPaper(f.name,code))throw Error('请选择文件名以 responses-'+code+' 开头的 JSON 作答。');\n    if(!f.size||f.size>1048576)throw Error('作答文件应为非空的 JSON，最多 1 MiB。');\n    const raw=new TextDecoder('utf8',{fatal:true}).decode(await f.arrayBuffer());\n    if(at!==version)return;\n    const values=validateDraft(raw,layout);\n    if(answered && !window.confirm('载入后会替换本页作答，确定继续吗？'))return;\n    values.forEach((v,i)=>setAt(i,v));\n    update();\n    status.textContent='已载入 '+answered+' 道作答。';\n  }catch(e){\n    if(at===version)status.textContent=e instanceof TypeError?'请选择 UTF-8 编码的作答文件。':e.message;\n  }\n};\nupdate();\n\n})();\u003c/script>\n\u003c/body>\n\u003c/html>\n");
 const sample={"bank":"12 × (8 - 3) = ?\n180 × 15%\n0.1 + 0.2\n1 ÷ 3\n(23 + 7) × 1.5","answers":"60\n27\n0.31\n\n45","csv":"题目,A,B,C,D,答案,解析,课程\n一刻钟等于多少分钟？,10,15,20,25,B,一小时的四分之一是 15 分钟。,第一讲\n哪些数是偶数？,2,3,4,7,AC,能被 2 整除的整数是偶数。,第一讲\n一小时等于 3600 秒。,,,,,正确,60 分钟乘以 60 秒。,第二讲\n25 × (8 - 2) = ?,,,,,,,第二讲\n一周有几天？请填阿拉伯数字。,,,,,7,一周共 7 天。,\n","captions":"WEBVTT\n\n00:00.000 --> 00:08.000\nGuide.md 和 guide.md，只有第一个字母的大小写不同。\n\n00:08.000 --> 00:16.000\n在不区分大小写的磁盘上，这两个名字可能指向同一个位置。\n\n00:16.000 --> 00:24.000\n例如用 Guide.md 和 Setup.md。文件各有用途，名字也要能区分。","terms":"磁盘\n大小写\nSetup.md"};
+// One batch belongs to one generated paper. Imported report contents never
+// replace the single-card result, questions, answers or retry progress.
+function attachBatch({$,el,download,getPaper,onBusy}) {
+  let token=0,active=false;
+  const panel=$('batch'),picker=$('batchFiles'),message=$('batchState');
+  const controls=[$('batchRead'),$('batchExample')];
+  const links=[$('batchPage'),$('batchCsv'),$('batchZip')];
+  function exportControls(result,filenames){
+    for(const [i,b]of links.entries()){
+      b.onclick=()=>{
+        if(!getPaper()||active)return;
+        download(filenames[i],i===2?packetBytes(result):result.get(i===0?'summary.html':'by-question.csv'));
+      };
+    }
+  }
+  function clearResult(){
+    $('batchOutput').hidden=true;
+    $('batchTable').replaceChildren();
+    $('batchSummary').textContent='';
+    $('batchHint').textContent='';
+    $('batchFailures').hidden=true;
+    $('batchFailures').open=false;
+    $('batchList').replaceChildren();
+    $('batchReasons').textContent='';
+    for(const b of links)b.onclick=null;
+  }
+  function clear(){
+    token++;
+    panel.open=false;
+    active=false;
+    message.className='';
+    message.textContent='';
+    clearResult();
+  }
+  function chart(rows){
+    const body=$('batchTable');
+    const fragment=document.createDocumentFragment();
+    for(const r of rows) {
+      const tr=el('tr'),th=el('th','',r.number),band=el('td'),meter=el('div','meter');
+      th.scope='row';meter.setAttribute('aria-hidden','true');
+      tr.append(th);
+      for(const field of ['correct','wrong','skip']) {
+        const value=r[field],column=el('td','',value),segment=el('i',field);
+        segment.style.flex=String(value);
+        tr.append(column);meter.append(segment);
+      }
+      band.append(meter);
+      tr.append(band);fragment.append(tr);
+    }
+    body.replaceChildren(fragment);
+    $('batchScroll').scrollTop=0;
+  }
+  function showFailures(report,files) {
+    const issues=report.slips.filter(r=>r.status!=='included');
+    $('batchReasons').textContent='查看未计入的 '+issues.length+' 份';
+    const list=$('batchList');
+    for(const row of issues) {
+      const item=el('li');
+      const label=files[row.number-1].name.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/gu,'');
+      item.append(el('bdi','',label),el('span','',row.reason));
+      list.append(item);
+    }
+    $('batchFailures').hidden=!issues.length;
+  }
+  async function run(files,example=false) {
+    const paper=getPaper();
+    if(active||!paper||!files.length||controls.some(b=>b.disabled))return;
+    const id=++token;
+    active=true;
+    onBusy();
+    message.className='';
+    message.textContent='正在核对试卷编号…';
+    for(const b of links)b.disabled=true;
+    const check=()=>{if(token!==id||paper!==getPaper())throw Error('当前试卷已更换。');};
+    try {
+      const report=await collectCards(paper.files.get('questions.json'),files,(i,n)=>{
+        check();
+        message.textContent='正在核对 '+i+' / '+n+' 份…';
+      });
+      check();
+      if(report.code!==paper.code)throw Error('题目顺序有变化，请重新生成试卷。');
+      if(!report.included)throw Error('没有计入任何作答。'+countNotes(report)+'。');
+      const result=countFiles(report,example);
+      const prefix=example?'example-':'';
+      const filenames=[prefix+'summary-'+report.code+'.html',prefix+'by-question-'+report.code+'.csv',prefix+'summary-'+report.code+'.zip'];
+      clearResult();
+      $('batchSummary').textContent=(example?'示例 · ':'')+report.included+' / '+report.selected+' 份计入汇总';
+      $('batchHint').textContent='答错最多　'+mostMissed(report.rows,'wrong')+'。未答最多　'+mostMissed(report.rows,'skip')+'。';
+      showFailures(report,files);
+      chart(report.rows);
+      exportControls(result,filenames);
+      $('batchOutput').hidden=false;
+      message.textContent=example?'演示用的四份文件中，有一份重复副本。':
+        '汇总已更新。'+(report.excluded?countNotes(report)+'。':'');
+    } catch(error){
+      if(id!==token)return;
+      message.className='warn';
+      message.textContent=error.message+($('batchOutput').hidden?'':'下方仍是上一次成功的汇总。');
+    } finally {
+      if(id===token){
+        active=false;
+        for(const b of links)b.disabled=false;
+        onBusy();
+      }
+    }
+  }
+  function demo() {
+    if($('batchExample').hidden||!getPaper())return;
+    const code=getPaper().code;
+    const file=(id,answers,copy='')=>new File([JSON.stringify(answers)],
+      'responses-'+code+'-'+id.padStart(12,'0')+copy+'.json',{type:'application/json'});
+    panel.open=true;
+    const second=['B','C',null];
+    return run([file('1',['B','A','C']),file('2',second),file('3',['B','C','A']),file('2',second,' (1)')],true);
+  }
+  $('batchExample').onclick=demo;
+  $('batchRead').onclick=()=>picker.click();
+  picker.onchange=()=>{
+    const files=[...picker.files];
+    picker.value='';
+    if(!$('batchRead').disabled)run(files);
+  };
+  return {
+    clear,demo,
+    refresh(canShowSample){$('batchExample').hidden=!canShowSample;},
+    busy(locked){for(const b of controls)b.disabled=locked||active;return active;}
+  };
+}
+
 const $=id=>document.getElementById(id);
 const el=(name,css,text)=>{
   const node=document.createElement(name);
@@ -1495,14 +2255,18 @@ function message(text='') {
   $('error').textContent=text.replace('未作答请保留空行或填 null','未答请在文本里留空行，或在 JSON 数组里填 null');
   $('error').hidden=!text;
 }
+const batch=attachBatch({$,el,download,getPaper:()=>current,onBusy:busy});
 function busy() {
   $('prepare').disabled=captionMode?reading[2]:reading[0] || (graded && reading[1]);
-  $('receiveBtn').disabled=receiving||reading.some(Boolean);
+  const blocked=receiving||reading.some(Boolean);
+  const active=batch.busy(blocked);
+  $('receiveBtn').disabled=blocked||active;
 }
-function invalidate() {
+function invalidate(keepBatch=false) {
   ++receiveId;
   receiving=false;
   current=null;
+  if(!keepBatch)batch.clear();
   $('paper').textContent='';
   busy();
   $('received').textContent='';
@@ -1611,6 +2375,7 @@ function render(report,returned=false) {
   if(graded)showGrade(report);else showPreview(report.rows);
   $('score').setAttribute('aria-label',report.summary);
   $('paper').textContent=report.code;
+  batch.refresh(captionMode&&sampleCaptions);
   $('received').textContent=returned?'已批改这份作答。再次载入可批改下一份。':'选择答题卡导出的 JSON。改题或调换选项会改变试卷编号，请留好配套题库。';
   $('received').className='';
   $('review').hidden=!report.review;
@@ -1794,7 +2559,10 @@ $('returnFile').onchange=async()=>{
       answerName=file.name;
       example=false;
     }
-    invalidate();refreshMode();current=result;render(current,true);
+    // A single returned card does not change an aggregate for the exact same bank.
+    // The public paper code alone cannot detect edits to private answer keys.
+    const sameBank=current.files.get('questions.json')===result.files.get('questions.json');
+    invalidate(sameBank);refreshMode();current=result;render(current,true);
   }catch(error){
     if(id===receiveId){
       note.className='warn';
@@ -1816,7 +2584,8 @@ $('download').onclick=()=>{
 $('template').onclick=()=>captionMode?download('intro.vtt',sample.captions+'\n'):download('questions.csv','\ufeff'+sample.csv);
 inputs[2].value=sample.captions;inputs[3].value=sample.terms;
 reset(true,true);
-if(location.hash==='#captions')changeMode('caption');
+if(location.hash==='#captions'||location.hash==='#batch')changeMode('caption');
+if(location.hash==='#batch'&&current)batch.demo();
 window.addEventListener('hashchange',()=>{if(location.hash==='#captions')changeMode('caption');});
 
 })();</script>

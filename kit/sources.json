@@ -1,5 +1,5 @@
 {
-  "kitVersion": "0.2.0",
+  "kitVersion": "0.3.0",
   "sources": [
     {
       "name": "relay-handoff",
@@ -27,27 +27,27 @@
     },
     {
       "name": "treeferry",
-      "version": "0.4.0",
-      "hash": "93a7af776dba117c0af54ca9feca4664c818f39d2b33cd0453b7b3505d2e17c5",
+      "version": "0.5.0",
+      "hash": "c04cba824d9b25e5ccf13acd42d92458e1ea67b787ca720fcf106bb900b3c31c",
       "url": "https://cjy-cwj.github.io/treeferry/treeferry-skill.zip",
       "archive": "treeferry-skill.zip",
-      "pinned": "https://raw.githubusercontent.com/cjy-cwj/treeferry/d15abba9554d4831682c80521c27e850636f1376/treeferry-skill.zip"
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/treeferry/1be1dbdfa323f5e89034870e4663db743f5154a7/treeferry-skill.zip"
     },
     {
       "name": "studyloop",
-      "version": "0.2.0",
-      "hash": "7f8cbe7015c3b41edf08b73c1edd4194818c231a56b0c6dc30983068da55f37a",
+      "version": "0.3.0",
+      "hash": "f138d38d73378fff3fbb116eab96c2fee29a50121aedd97d8e58c1830545984a",
       "url": "https://cjy-cwj.github.io/studyloop/studyloop-skill.zip",
       "archive": "studyloop-skill.zip",
-      "pinned": "https://raw.githubusercontent.com/cjy-cwj/studyloop/cdb03d67316ab519b8e6b128f47f3fcd775baec9/studyloop-skill.zip"
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/studyloop/4eca7355ca1ea2d0f154b76bf971e2d68942e49b/studyloop-skill.zip"
     }
   ],
   "generated": [
     {
       "name": "relay-worksheet",
-      "version": "0.2.0",
-      "archive": "relay-worksheet-0.2.0.zip",
-      "hash": "135d7c373a82e09af6e98ef799921881fc583c1c095bb8403632756a4127c664"
+      "version": "0.3.0",
+      "archive": "relay-worksheet-0.3.0.zip",
+      "hash": "feeb19324b9ebda3c5ebd3bcc1c9b91abfe901b4f99cd9d43b06e0fcbe3c00cb"
     }
   ]
 }
