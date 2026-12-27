@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f7fb">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2/wzvMTocyB77ZoF36GTqeS+GM1LQ/FM9tngBnwsHSQ='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-md9PWCs0xa1RtdVSIyjXEWMXuoKMxM53YVU+tym3Og0='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>复习包生成器 · DeskRelay Kit</title>
-  <meta name="description" content="用本地题库和作答生成可打印的空白卷、批改报告、错题和未答题。可下载五个独立 Skill。">
+  <meta name="description" content="用本地题库、算式或字幕制作离线答题卡与打印卷。载入作答后分别导出错题和未答题。可下载六个 Skill。">
   <style>:root{font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--ink:#222438;--muted:#646679;--paper:#f7f7fb;--line:#e3e4ef;--brand:#5544b7;--green:#23644d;--orange:#a94725;--grey:#81869b;color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55}
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
@@ -48,11 +48,32 @@ nav>a:not(.button){color:var(--muted)}
 .text-tools{color:var(--muted);font-size:13px;gap:18px}
 .text-tools .ico{width:16px;height:16px}
 .text-tools button{min-height:30px}
-.modes{display:grid;grid-template-columns:1fr 1fr;margin:23px 0 20px;background:#f0f0f7;padding:4px;gap:4px;border-radius:11px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:23px 0 20px;background:#f0f0f7;padding:4px;gap:4px;border-radius:11px}
 .modes button{padding:8px;font-weight:610;font-size:14px;color:var(--muted);border-radius:8px}
 .modes button[aria-pressed=true]{background:white;color:var(--brand);box-shadow:0 1px 5px #3433581a}
 .fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(145px,1fr);gap:15px}
 .fields.single{grid-template-columns:1fr}
+.captionFields{grid-template-columns:minmax(0,2fr) minmax(114px,1fr)}
+.captionFields small{font-size:12px;color:var(--muted)}
+.captionFields .row{min-height:28px}
+.captionFields textarea{font-size:14px;line-height:1.55;min-height:13rem;overflow-wrap:anywhere}
+#receive{margin:.9rem 0 .5rem;background:#f5f4fb;color:#4d4d69;padding:10px 13px;border-radius:10px;font-size:13px}
+#receive>.row{flex-wrap:wrap;gap:6px}
+#paper{color:#453b89;font-weight:650;letter-spacing:.07em}
+#received{font-size:12.5px;overflow-wrap:anywhere}
+#received:not(:empty){margin-top:5px}
+#received.warn{color:#953a1a}
+.file .card{color:#32326b;background:#e4e7fc}
+#trySample{display:inline-block;margin-top:.55rem;font-size:13px;font-weight:620;text-decoration:underline;text-underline-offset:3px}
+.ownerLabel{display:flex;align-items:center;gap:12px;margin:13px 0 3px;font-size:13px;letter-spacing:.01em;color:var(--muted);font-weight:600}
+.ownerLabel:first-child{color:var(--green)}
+.ownerLabel::after{content:"";flex:1;border-top:1px solid var(--line)}
+.result.preview{display:block;padding:16px 18px;background:#f5f3ff}
+.preview>.row{flex-wrap:wrap;gap:6px;color:var(--brand);font-size:13px}
+.paperText,.previewOptions{max-height:8rem;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55}
+.paperText{margin:8px 0 0;color:var(--ink);font-size:15px;font-weight:600}
+.previewOptions{display:flex;align-items:flex-start;gap:6px 14px;margin-top:9px;font-size:13px;color:#514b73;flex-wrap:wrap}
+.previewOptions span{min-width:0;max-width:100%}
 .field{min-width:0}
 .field .row{gap:4px;margin-bottom:10px}
 label{font-size:14px;font-weight:620}
@@ -116,7 +137,7 @@ details p{margin-top:8px}summary{font-size:13px;color:var(--muted)}
 #pending p{font-size:14px}
 #skills{margin:46px 0 36px;scroll-margin-top:32px}
 #skills h2{font-size:25px}
-.catalog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:21px}
+.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:21px}
 .catalog a{padding:20px;background:white;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
 .catalog a:hover{border-color:#a09acf}
 .catalog strong{color:var(--ink);font-size:16px;font-weight:650}
@@ -133,7 +154,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);f
  .frame{width:min(630px,calc(100% - 44px))}
  .desk{grid-template-columns:minmax(0,1fr)}nav{gap:14px}nav a:first-child{display:none}
  .heading{padding:26px 0 20px}.private{display:none}
- .catalog{grid-template-columns:1fr 1fr}.catalog a:last-child{grid-column:1/-1}#skills{margin-top:34px}
+ .catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog code{overflow-wrap:anywhere}#skills{margin-top:34px}
 }
 @media(max-width:550px){
  .bar{height:60px}.brand{font-size:20px;gap:7px}.brand svg{width:29px;height:29px}nav a:not(.button){display:none}
@@ -150,11 +171,23 @@ footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);f
  #skills>.row{flex-wrap:wrap}#skills h2{font-size:22px}.catalog a{padding:14px}.catalog strong{font-size:15px}
 }
 @media(max-width:380px){
+ .modes button{padding:9px 2px;font-size:13px}
  .frame{width:calc(100% - 22px)}.brand{font-size:18px}.bar{gap:5px}.bar .button{padding:8px}
  .box{padding:14px}.text-tools{font-size:12px;gap:8px}.fields{gap:8px;grid-template-columns:minmax(0,1fr) 84px}
  #responses label span{display:none}textarea{padding:10px 7px}
  .field .row{min-height:29px}.mini .ico{display:none}.file small{display:none}.catalog a{padding:13px}
  .controls .button{padding:10px}.controls .button,.quiet{font-size:13px}
+}
+@media(max-width:550px){
+ .fields.captionFields{grid-template-columns:1fr;gap:14px}
+ .captionFields textarea{font-size:16px;min-height:9rem;height:10.5rem}
+ .captionFields #terms{height:6.5rem;min-height:6.5rem}
+ .captionFields .row{min-height:24px}
+ .file strong{overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .catalog{grid-template-columns:1fr}
+ .text-tools button{font-size:12px}
 }
 @media(min-width:831px) and (max-height:780px){
  .bar{height:62px}.heading{padding:22px 0 17px}.heading h1{font-size:32px}
@@ -245,13 +278,13 @@ SOFTWARE.
     <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#5645be"/><path d="M9 10h9q8 0 8 8t-8 8H9" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="M9 18h9m-3-3 3 3-3 3" fill="none" stroke="#d8f89e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
     DeskRelay <span>Kit</span>
   </a>
-  <nav><a href="#skills">五个 Skill</a><a href="https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md" target="_blank" rel="noreferrer">安装说明</a>
-    <a class="button ink" href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.1.0.zip" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
+  <nav><a href="#skills">六个 Skill</a><a href="https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md" target="_blank" rel="noreferrer">安装说明</a>
+    <a class="button ink" href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.2.0.zip" download><svg class="ico"><use href="#i-download"/></svg>下载插件合集</a>
   </nav>
 </div></header>
 <main class="frame">
   <div class="heading row">
-    <div><h1>复习包生成器</h1><p>一份题库，分开生成空白练习卷和个人批改报告。</p></div>
+    <div><h1>复习包生成器</h1><p>用题库或字幕制作离线答题卡，收回作答后批改。</p></div>
     <div class="private"><svg class="ico"><use href="#i-lock"/></svg>仅在本机处理</div>
   </div>
   <div class="desk">
@@ -265,9 +298,10 @@ SOFTWARE.
       </div>
       <div class="modes" aria-label="用途" role="group">
         <button id="gradeMode" aria-pressed="true">批改练习</button>
-        <button id="sheetMode" aria-pressed="false">只出卷</button>
+        <button id="sheetMode" aria-pressed="false">题库出卷</button>
+        <button id="captionMode" aria-pressed="false">字幕出卷</button>
       </div>
-      <div class="fields">
+      <div class="fields" id="bankFields">
         <div class="field">
           <div class="row"><label for="bank">题库</label><button id="chooseBank" class="mini"><svg class="ico"><use href="#i-up"/></svg>选文件</button></div>
           <textarea id="bank" rows="6" wrap="off" spellcheck="false" placeholder="每行一个算式，或粘贴表格和 JSON"></textarea>
@@ -279,22 +313,41 @@ SOFTWARE.
           <input type="file" hidden id="answerFile" accept=".txt,.json">
         </div>
       </div>
+      <div class="fields captionFields" id="captionFields" hidden>
+        <div class="field">
+          <div class="row"><label for="captionText">字幕</label><button id="chooseCaption" class="mini"><svg class="ico"><use href="#i-up"/></svg>选字幕</button></div>
+          <textarea id="captionText" rows="8" spellcheck="false" autocapitalize="off" placeholder="粘贴带时间的 SRT 或 WebVTT，或选择字幕文件"></textarea>
+          <input type="file" hidden id="captionFile" accept=".srt,.vtt">
+        </div>
+        <div class="field">
+          <div class="row"><label for="terms">原词</label><small>2 至 8 个</small></div>
+          <textarea id="terms" rows="8" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="每行一个&#10;磁盘&#10;大小写"></textarea>
+        </div>
+      </div>
       <p class="hint" id="inputHelp">作答按题号排列。第四行留空，代表第四题未答。</p>
+      <a id="trySample" href="https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html" target="_blank" rel="noreferrer" hidden>在线试答这三题 ↗</a>
       <div class="row controls">
-        <button id="template" class="quiet"><svg class="ico"><use href="#i-file"/></svg>题库模板</button>
-        <button id="prepare" class="button prime">生成复习包<svg class="ico"><use href="#i-next"/></svg></button>
+        <button id="template" class="quiet"><svg class="ico"><use href="#i-file"/></svg><span id="templateText">题库模板</span></button>
+        <button id="prepare" class="button prime"><span id="makeLabel">生成复习包</span><svg class="ico"><use href="#i-next"/></svg></button>
       </div>
       <p id="error" hidden role="alert"></p>
       <details><summary>支持什么题目和文件？</summary>
         <p>题库可用 UTF-8 的 CSV、TSV、JSON 或每行一个算式的 TXT。支持四则运算、分数、括号和百分号。普通文字题需要参考答案。最多 600 题，每个输入最多 1 MiB。内容很长时请分批处理。</p>
         <p>选择题写字母，多选如 AC。判断题写正确或错误。作答可用逐行文字，或用 JSON 数组并以 null 标记未答。批改不会写进其他页面的学习记录。</p>
+        <p>字幕出卷需要 UTF-8 的 SRT 或 WebVTT，最多 5000 句。每行写一个不同的原词，保留大小写。程序从不同句子中挖空，选项来自你填写的词。想听原声可用 <a href="https://cjy-cwj.github.io/studyloop/#listen" target="_blank" rel="noreferrer">StudyLoop 逐句复听 ↗</a>。</p>
+        <p>只交给答题人「离线答题卡」或「空白练习卷」。答题卡可导出 JSON。原题库或字幕生成的试卷上，点击「载入作答并批改」，选择文件即可。保留原文件名方便核对试卷编号。普通文本没有编号，请先核对题目顺序。</p>
       </details>
     </section>
     <section class="box output" aria-labelledby="resultHead">
       <div class="row"><h2 id="resultHead">生成结果</h2><span class="tag" id="sampleFlag">示例数据</span></div>
-      <div id="pending" hidden><svg class="ico"><use href="#i-file"/></svg><h3>等待生成</h3><p>确认题目和作答后，再生成本轮文件。</p></div>
+      <div id="pending" hidden><svg class="ico"><use href="#i-file"/></svg><h3>等待生成</h3><p>确认输入内容后，再生成本轮文件。</p></div>
       <div id="ready">
         <div class="result" id="score" aria-live="polite"></div>
+        <div id="receive">
+          <div class="row"><span>试卷 <code id="paper"></code></span><button id="receiveBtn" class="mini">载入作答并批改</button></div>
+          <input id="returnFile" type="file" hidden accept=".json">
+          <p id="received" role="status"></p>
+        </div>
         <details id="review" hidden>
           <summary id="reviewHeading">重练错题和未答题</summary>
           <div class="retry">
@@ -317,15 +370,16 @@ SOFTWARE.
           </div>
         </details>
         <div id="results" class="files"></div>
-        <button id="download" class="button ink"><svg class="ico"><use href="#i-download"/></svg>下载复习包 ZIP</button>
-        <p class="hint" id="privacy">分享练习时只发送空白卷。批改报告和重练题库含参考答案。</p>
+        <button id="download" class="button ink"><svg class="ico"><use href="#i-download"/></svg>下载完整 ZIP（含答案）</button>
+        <p class="hint" id="privacy">完整 ZIP 含参考答案。只分享答题卡或空白卷，发送前请查看题目。</p>
       </div>
     </section>
   </div>
   <section id="skills">
-    <div class="row"><div><h2>带到你的编程助手里</h2><p>五个独立 Skill，也可以整套安装。脚本需要 Node.js 22 或更新版本。</p></div>
-      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.1.0.zip" class="button outline" download>下载五件套<svg class="ico"><use href="#i-download"/></svg></a></div>
+    <div class="row"><div><h2>带到你的编程助手里</h2><p>六个本地 Skill。脚本需要 Node.js 22 或更新版本。</p></div>
+      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/DeskRelay-Kit-0.2.0.zip" class="button outline" download>下载六件套<svg class="ico"><use href="#i-download"/></svg></a></div>
     <div class="catalog">
+      <a href="https://cjy-cwj.github.io/deskrelay-skills/kit/relay-worksheet-0.2.0.zip" download><strong>下载答题卡 Skill ↓</strong><code>relay-worksheet</code><p>独立生成、收卷与批改。</p></a>
       <a href="https://cjy-cwj.github.io/studyloop/#math" target="_blank" rel="noreferrer"><strong>练习批改 ↗</strong><code>studyloop</code><p>分步解算式，重练错题。</p></a>
       <a href="https://cjy-cwj.github.io/treeferry/zh/" target="_blank" rel="noreferrer"><strong>文件名检查 ↗</strong><code>treeferry</code><p>先找出 ZIP 里的重名。</p></a>
       <a href="https://cjy-cwj.github.io/deskrelay-skills/#diff" target="_blank" rel="noreferrer"><strong>表格对比 ↗</strong><code>relay-diff</code><p>按编号对比两版表格。</p></a>
@@ -334,10 +388,10 @@ SOFTWARE.
     </div>
   </section>
 </main>
-<footer class="frame row"><span>DeskRelay Kit · v0.1.0 · MIT</span><a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/kit" target="_blank" rel="noreferrer">查看源码 ↗</a></footer>
+<footer class="frame row"><span>DeskRelay Kit · v0.2.0 · MIT</span><a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/kit" target="_blank" rel="noreferrer">查看源码 ↗</a></footer>
 <noscript>请启用 JavaScript 后重新打开此页面。</noscript>
 <script>(()=>{'use strict';
-const {parseBank,parseResponses,evaluateBank,sourceQuestion}=(()=>{
+const {parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions}=(()=>{
 // lib/arithmetic
 // Exact, bounded, four-operation arithmetic. No evaluation of user code.
 function fraction(top, bottom = 1n) {
@@ -697,8 +751,185 @@ function renderReport(report,format='text') {
   return lines.join('\n');
 }
 
+// lib/captions
+// Treat captions as local text. No browser track loader, external styles or HTML.
+const CAPTION_LIMIT = 1024 * 1024;
+const MAX_CUES = 5000;
 
-return {parseBank,parseResponses,evaluateBank,sourceQuestion};
+function timestamp(part) {
+  const m = /^(?:(\d{1,3}):)?([0-5]\d):([0-5]\d)[.,](\d{3})$/u.exec(part);
+  if (!m) return NaN;
+  return ((+(m[1] || 0)*60 + +m[2])*60 + +m[3])*1000 + +m[4];
+}
+
+function cueLabel(value) {
+  const ms = Math.max(0,Math.round(value));
+  const fields = [Math.floor(ms/60000)%60,Math.floor(ms/1000)%60];
+  if (ms>=3600000) fields.unshift(Math.floor(ms/3600000));
+  return fields.map(n=>String(n).padStart(2,'0')).join(':')+'.'+String(ms%1000).padStart(3,'0');
+}
+
+function captionText(value) {
+  const entities = {amp:'&',lt:'<',gt:'>',nbsp:' ',quot:'"',apos:"'"};
+  return value
+    .replace(/<\/?(?:b|i|u|c|ruby|rt|v|lang)(?:[ .\t][^<>\n]{0,120})?>/giu,'')
+    .replace(/<(?:\d{1,3}:)?\d\d:\d\d\.\d{3}>/gu,'')
+    .replace(/&(amp|lt|gt|nbsp|quot|apos);/gu,(_,name)=>entities[name])
+    .replace(/\s+/gu,' ').trim();
+}
+
+// Times stay in integer milliseconds until the player seeks.
+function parseCaptions(input) {
+  if (typeof input !== 'string') throw Error('请提供 UTF-8 字幕文本');
+  if (input.length>CAPTION_LIMIT || new TextEncoder().encode(input).length>CAPTION_LIMIT) throw Error('字幕最多 1 MiB');
+  if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/u.test(input)) throw Error('字幕含有控制字符，请另存为 UTF-8 文本');
+  const raw = input.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').trim();
+  const blocks = raw.split(/\n(?:[ \t]*\n)+/u);
+  const vtt = /^WEBVTT(?:[ \t\n]|$)/u.test(raw);
+  if (vtt) {
+    if (blocks[0].includes('-->')) throw Error('WEBVTT 文件头和第一句之间需要空行');
+    blocks.shift();
+  }
+  const cues = [];
+  for (let i=0;i<blocks.length;i++) {
+    const fail = reason => { throw Error('第 '+(i+1)+' 段字幕'+reason); };
+    const block = blocks[i].trim();
+    if (!block) continue;
+    if (vtt && (/^NOTE(?:[ \t\n]|$)/u.test(block) || /^(?:STYLE|REGION)(?:\n|$)/u.test(block))) continue;
+    const lines = block.split('\n');
+    const at = lines[0].includes('-->') ? 0 : 1;
+    if (at && !vtt && !/^\d+$/u.test(lines[0].trim())) fail('缺少时间行或序号');
+    const line = lines[at]?.trim() || '';
+    const timing = /^(\S+)[ \t]+-->[ \t]+(\S+)(?:[ \t]+(.*))?$/u.exec(line);
+    if (!timing || timing[3]?.includes('-->')) fail('时间行无效，请使用 00:00:01,000 --> 00:00:03,000');
+    const startMs = timestamp(timing[1]), endMs = timestamp(timing[2]);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) fail('时间无效，请检查分、秒和三位毫秒');
+    if (endMs<=startMs) fail('结束时间必须晚于开始时间');
+    const body = lines.slice(at+1).join('\n');
+    if (/^[ \t]*\d[\d:,.]*[ \t]+-->/mu.test(body)) fail('和下一段之间需要空行');
+    const text = captionText(body);
+    if (!text) fail('缺少文字');
+    if (text.length>2000) fail('文字过长，单段最多 2000 个字符');
+    cues.push({startMs,endMs,text});
+    if (cues.length>MAX_CUES) throw Error('最多导入 5000 句字幕');
+  }
+  if (!cues.length) throw Error('没有找到可用字幕，请选择 SRT 或 WebVTT 文件');
+  return cues.sort((a,b)=>a.startMs-b.startMs);
+}
+
+const normalizeCue = s=>s.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ').trim();
+
+function cueIndex(cues) {
+  const searchable = cues.map(c=>normalizeCue(c.text));
+  // A later, shorter cue may finish while an older line is still active.
+  const lastEnd = [];
+  for (const cue of cues) lastEnd.push(Math.max(lastEnd.at(-1) || 0,cue.endMs));
+  function active(ms) {
+    if (!Number.isFinite(ms) || ms<0) return -1;
+    let lo=0, hi=cues.length;
+    while (lo<hi) {
+      const mid = (lo+hi)>>>1;
+      if (cues[mid].startMs<=ms) lo=mid+1; else hi=mid;
+    }
+    for (let i=lo-1;i>=0 && ms<lastEnd[i];i--) if (ms<cues[i].endMs) return i;
+    return -1;
+  }
+  function find(query='') {
+    if (typeof query !== 'string' || query.length>128) throw Error('字幕搜索词最多 128 个字符');
+    const keys = normalizeCue(query).split(' ').filter(Boolean);
+    const hits = [];
+    searchable.forEach((s,i)=>{ if(keys.every(t=>s.includes(t))) hits.push(i); });
+    return hits;
+  }
+  return {active,find};
+}
+
+function cueReport(cues,query='',format='text') {
+  const matches = cueIndex(cues).find(query).map(i=>cues[i]);
+  if (format==='json') return JSON.stringify({total:cues.length,matched:matches.length,cues:matches},null,2);
+  if (!['text','md'].includes(format)) throw Error('字幕只支持 text、md、json');
+  const md = format==='md';
+  const header = '字幕摘录 · '+matches.length+' / '+cues.length+' 句';
+  const lines = matches.map(c=>{
+    const range = cueLabel(c.startMs)+' – '+cueLabel(c.endMs);
+    if (!md) return range+'  '+c.text;
+    const safe = c.text.replace(/[\\`*_[\]~<>|&!]/gu,'\\$&');
+    return '- **'+range+'**  '+safe;
+  });
+  return [(md?'# ':'')+header,'',...lines].join('\n').trimEnd();
+}
+
+function cueClip(cue,duration,count) {
+  if (![1,2,3,5].includes(count)) throw Error('请选择复听次数');
+  if (!Number.isFinite(duration) || duration<=0) throw Error('等音视频加载完成后再复听');
+  const start=cue.startMs/1000, end=Math.min(duration,cue.endMs/1000);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start<0 || start>=duration) throw Error('这句超出了课程时长，请核对字幕');
+  if (end-start<0.199999) throw Error('这句不足 0.2 秒，请用时间按钮定位');
+  return {start,end,count,pass:1};
+}
+
+// lib/cloze
+// Match the exact words supplied by the learner. Keep the original cue as
+// the answer explanation and never invent a missing line or a distractor.
+function captionQuestions(cues,terms) {
+  if (!Array.isArray(terms) || terms.length<2 || terms.length>8) throw Error('请选择 2 至 8 个词，每行写一个');
+  const words=terms.map((raw,i)=>{
+    const word=typeof raw==='string'?raw.trim().normalize('NFC'):'';
+    if (!word || word.length>60 || !word.isWellFormed() || /[\0-\x1f\x7f-\x9f]/u.test(word) || !/[\p{L}\p{N}]/u.test(word)) {
+      throw Error('第 '+(i+1)+' 个词需要包含文字或数字，最长 60 个字符');
+    }
+    return word;
+  });
+  const folded=words.map(w=>w.normalize('NFKC').toLowerCase());
+  for (let i=0;i<words.length;i++) {
+    for (let j=0;j<i;j++) {
+      if (folded[i].includes(folded[j]) || folded[j].includes(folded[i])) throw Error('第 '+(j+1)+' 和第 '+(i+1)+' 个词重复或互相包含，请换一个词');
+    }
+  }
+
+  const source=cues.map(c=>c.text.normalize('NFC'));
+  const choices=words.map((word,i)=>{
+    const matches=[];
+    for (let j=0;j<source.length;j++) {
+      const text=source[j];
+      if (!text.includes(word) || text.length>540 || text.includes('____')) continue;
+      const rest=text.replaceAll(word,'');
+      if (!/[\p{L}\p{N}]/u.test(rest) || rest.toLowerCase().includes(word.toLowerCase())) continue;
+      matches.push(j);
+    }
+    if (!matches.length) throw Error('第 '+(i+1)+' 个词找不到合适的原句。请核对大小写，选有上下文的短句');
+    return matches;
+  });
+  // If two words share a line, try to move the earlier choice to another
+  // matching cue before asking the learner to pick different words.
+  const used = new Map();
+  function fit(i,tried) {
+    for (const row of choices[i]) {
+      if (tried.has(row)) continue;
+      tried.add(row);
+      if (!used.has(row) || fit(used.get(row),tried)) {
+        used.set(row,i);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (let i=0;i<words.length;i++) {
+    if (!fit(i,new Set())) throw Error('找不到足够多的不同原句。请从另一句字幕选词，每句只出一题');
+  }
+  const blanks = [...used.entries()].sort(([a],[b])=>a-b);
+  const items=blanks.map(([row,i])=>{
+    const cue=cues[row], original=source[row], word=words[i];
+    const when=cueLabel(cue.startMs);
+    const question='根据 '+when+' 的字幕补全原句。'+original.replaceAll(word,'____');
+    const explanation='原句（'+when+' – '+cueLabel(cue.endMs)+'）'+original;
+    return {question,answer:LETTERS[i],options:words.slice(),explanation};
+  });
+  return validateBank(items);
+}
+
+
+return {parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions};
 })();
 const {page}=(()=>{
 // Small, explicit Markdown subset. Only our renderer constructs markup.
@@ -1035,7 +1266,7 @@ function materials(questions,report,{page,handoff,sourceQuestion}) {
     if (!todo.length) todo.push('本轮没有错题或未答题。可用 worksheet.html 再做一次限时自测。');
     const summaryDoc=handoff({
       goal:'独立复习本轮中尚未掌握的题目。',
-      constraints:'复习题库含参考答案。给同学出题时，只分享不含答案的 worksheet.html，并先查看题面。',
+      constraints:'复习题库含参考答案。给同学发题前先看题面，只分享打印卷 worksheet.html 或离线答题卡 answer-card.html。',
       decisions:'错题和未答题分别记录。未答不归入答错。',
       done:summary, evidence:['答错　'+labelIds(wrong)+'。','未答　'+labelIds(skipped)+'。'],
       pending:wrong.length+skipped.length?'复习后再核实掌握情况。':'本轮已全部答对。',
@@ -1082,9 +1313,9 @@ function beginReview(questions, report, {parseResponses,evaluateBank}) {
   };
 }
 
-// Browser/Node ZIP writer for the six fixed export names. Only UTF-8 text
+// Browser/Node ZIP writer for the fixed export names. Only UTF-8 text
 // produced by the packet builder enters this uncompressed ZIP.
-const allowed=new Set(['worksheet.html','answers.html','report.html','mistakes.json','skipped.json','review.md']);
+const allowed=new Set(['worksheet.html','answer-card.html','questions.json','answers.html','report.html','mistakes.json','skipped.json','review.md']);
 const crcTable = Uint32Array.from({length:256},(_,i)=>{
   for (let n=0;n<8;n++) i=(i>>>1)^((i&1)?0xedb88320:0);
   return i>>>0;
@@ -1134,16 +1365,92 @@ function packetBytes(files) {
   return all;
 }
 
-function createPacket(bank,answers=null) {
-  const questions=parseBank(bank);
-  if (answers!==null && !answers.trim()) throw Error("请填写作答，或选择只出卷。");
-  const picked=answers===null?null:parseResponses(answers,questions);
-  const report=evaluateBank(questions,picked);
-  const result=materials(questions,report,{page,handoff,sourceQuestion});
-  result.review=beginReview(questions,report,{parseResponses,evaluateBank});
-  return result;
+// The public card only receives a projection of the prompt, question type
+// and ordered choices. It never receives an answer key or a learner's work.
+function faceText(text) {
+  if (typeof text!=='string' || !text.isWellFormed()) throw Error('题面文字无效');
+  return text.replace(/\r\n?/gu,'\n').replace(/[\u202a-\u202e\u2066-\u2069]/gu,'');
 }
-const sample={"bank":"12 × (8 - 3) = ?\n180 × 15%\n0.1 + 0.2\n1 ÷ 3\n(23 + 7) × 1.5","answers":"60\n27\n0.31\n\n45","csv":"题目,A,B,C,D,答案,解析,课程\n一刻钟等于多少分钟？,10,15,20,25,B,一小时的四分之一是 15 分钟。,第一讲\n哪些数是偶数？,2,3,4,7,AC,能被 2 整除的整数是偶数。,第一讲\n一小时等于 3600 秒。,,,,,正确,60 分钟乘以 60 秒。,第二讲\n25 × (8 - 2) = ?,,,,,,,第二讲\n一周有几天？请填阿拉伯数字。,,,,,7,一周共 7 天。,\n"};
+function faceRows(questions) {
+  if (!Array.isArray(questions) || !questions.length || questions.length>600) throw Error('答题卡需要 1 至 600 题');
+  return questions.map(q=>{
+    const body=faceText(q.question);
+    if (!body.trim() || !Array.isArray(q.options) || q.options.length>8 || q.options.length===1) throw Error('题干或选项无效');
+    const mode=q.options.length?(q.kind==='multiple'?'multiple':'single'):'text';
+    return {body,mode,choices:q.options.map(faceText)};
+  });
+}
+function paperCode(faces,crc) {
+  // This is a convenience check for accidental mixups, not authentication.
+  return crc(new TextEncoder().encode(JSON.stringify(faces))).toString(16).padStart(8,'0').toUpperCase();
+}
+function matchPaper(name,code) {
+  const base=String(name||'').split(/[\\/]/u).at(-1);
+  const match=/^responses-([0-9a-f]{8})(?=[-_\s.(]|$)/iu.exec(base);
+  if (match && match[1].toUpperCase()!==code) throw Error('作答文件对应另一份试卷。请核对题干、选项和顺序，或重新载入配套题库。');
+  return Boolean(match);
+}
+const encodeFace=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+function answerCard(faces,code,template) {
+  if (!/^[A-F0-9]{8}$/u.test(code) || !template.includes('@@QUESTIONS@@')) throw Error('答题卡模板不完整');
+  const rows=faces.map(({body,mode,choices},i)=>{
+    const name='q'+(i+1),multi=mode==='multiple';
+    const control=mode==='text'?
+      '<input class="write" type="text" aria-label="第 '+(i+1)+' 题作答" maxlength="260" autocomplete="off" spellcheck="false" placeholder="输入作答，可留空">':
+      choices.map((value,j)=>{
+        const letter=String.fromCharCode(65+j);
+        return '<label><input type="'+(multi?'checkbox':'radio')+'" name="'+name+'" value="'+letter+'">'+
+          '<span class="letter">'+letter+'</span><span class="word">'+encodeFace(value)+'</span></label>';
+      }).join('\n');
+    return '<fieldset data-type="'+mode+'"><legend>第 '+(i+1)+' 题　'+
+      ({single:'单选',multiple:'多选',text:'填写'})[mode]+'</legend>'+
+      '<p class="question">'+encodeFace(body)+'</p><div class="options">'+control+'</div>'+
+      '<div class="row foot"><span class="state">未答</span><button type="button" class="erase" aria-label="清空第 '+(i+1)+' 题">清空本题</button></div></fieldset>';
+  });
+  const replacements={PAPER:code,TOTAL:rows.length,QUESTIONS:rows.join('\n')};
+  // A single pass keeps marker-like text in the user's prompt literal.
+  return template.replace(/@@(PAPER|TOTAL|QUESTIONS)@@/gu,(_,k)=>replacements[k]);
+}
+
+// Both the CLI and the offline page use this exact pipeline.
+function workbook(tools,template) {
+  const {parseCaptions,captionQuestions,parseBank,parseResponses,evaluateBank,
+    sourceQuestion,page,handoff,materials,beginReview,faceRows,paperCode,matchPaper,answerCard,checksum}=tools;
+  function prepare(questions,answers,filename) {
+    if(answers!==null && (typeof answers!=='string'||!answers.trim())) throw Error('请填写作答，或选择「题库出卷」。');
+    const faces=faceRows(questions);
+    const code=paperCode(faces,checksum);
+    if(answers!==null)matchPaper(filename,code);
+    const picked=answers===null?null:parseResponses(answers,questions);
+    const report=evaluateBank(questions,picked);
+    const result=materials(questions,report,{page,handoff,sourceQuestion});
+    const card=answerCard(faces,code,template);
+    // Put the two shareable files first. Neither has a solution field.
+    const files=new Map([['worksheet.html',result.files.get('worksheet.html')],['answer-card.html',card]]);
+    for(const [name,data] of result.files)files.set(name,data);
+    // Keep the exact question order in the owner's ZIP so returned cards
+    // can still be graded if the original spreadsheet changes later.
+    const bank=JSON.stringify({questions:questions.map(sourceQuestion)})+'\n';
+    if(new TextEncoder().encode(bank).length>1048576)throw Error('生成的配套题库超过 1 MiB，请将练习分成两组。');
+    files.set('questions.json',bank);
+    result.files=files;
+    result.code=code;
+    result.review=beginReview(questions,report,{parseResponses,evaluateBank});
+    return result;
+  }
+  function createPacket(bank,answers=null,filename='') {
+    return prepare(parseBank(bank),answers,filename);
+  }
+  function createCaptionPacket(text,terms,answers=null,filename='') {
+    const cues=parseCaptions(text);
+    const questions=captionQuestions(cues,terms);
+    return prepare(questions,answers,filename);
+  }
+  return {createPacket,createCaptionPacket};
+}
+
+const {createPacket,createCaptionPacket}=workbook({parseBank,parseResponses,evaluateBank,sourceQuestion,parseCaptions,captionQuestions,page,handoff,materials,beginReview,faceRows,paperCode,matchPaper,answerCard,checksum},"\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n\u003cmeta name=\"referrer\" content=\"no-referrer\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';script-src 'sha256-mG7pTo0THPAZ9jrtSXIo28+OQgrXLOjA5Trp+TiRnJM=';style-src 'unsafe-inline';connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'\">\n\u003ctitle>自测答题卡 · \u0040\u0040PAPER\u0040\u0040\u003c/title>\n\u003cstyle>\n:root{--ink:#242535;--brand:#5442b4;--muted:#626379;--edge:#dedfeb;--back:#f6f6fa;--green:#23624a;color:var(--ink);background:var(--back);font:16px/1.6 \"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif}\n*{box-sizing:border-box}body,p,h1,fieldset,legend{margin:0;padding:0}body{min-height:100vh}button,input{font:inherit;color:inherit}button,label{cursor:pointer;touch-action:manipulation}button{background:white;border:1px solid var(--edge);border-radius:9px;min-height:41px;padding:.48rem .95rem;font-size:14px;font-weight:600}button:hover{border-color:var(--brand)}button:disabled{opacity:.56;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ce812c;outline-offset:3px}button.primary{background:var(--brand);color:white;border-color:var(--brand)}button.primary:hover{background:#422e9e}.wrap{width:min(752px,calc(100% - 40px));margin:auto}\n.row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.brand{display:inline-flex;gap:9px;align-items:center;font-weight:750;letter-spacing:-.02em}.brand span{display:grid;place-items:center;width:30px;height:30px;color:#fff;background:var(--brand);border-radius:10px;font-size:18px}header{padding:1.7rem 0 .9rem}header small{color:var(--muted)}code{letter-spacing:.04em;font-weight:bold;color:var(--ink);font-size:14px}h1{font-size:clamp(1.7rem,3vw,2.1rem);line-height:1.25;margin:1.7rem 0 .65rem;letter-spacing:-.04em}header p,footer,#status{color:var(--muted);font-size:.9rem}.tools{position:sticky;top:0;background:var(--back);z-index:2;padding:.7rem 0 .1rem}.tools .row{gap:.55rem}.tools b{font-size:.95rem;white-space:nowrap;font-variant-numeric:tabular-nums}.group{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}progress{appearance:none;display:block;width:100%;height:6px;margin:.9rem 0 .35rem;border:0;background:#e1e1ef;border-radius:10px;overflow:hidden;accent-color:var(--brand)}progress::-webkit-progress-bar{background:#e1e1ef}progress::-webkit-progress-value{background:var(--brand);border-radius:10px}#status{color:#513eab;overflow-wrap:anywhere}#status:not(:empty){padding:.33rem 0 .5rem}\nfieldset{min-width:0;margin-top:1.35rem;padding:0 1.45rem .8rem;border:1px solid var(--edge);background:white;border-radius:16px;scroll-margin-top:130px;box-shadow:0 2px 5px #28234505}legend{float:left;padding-top:1.2rem;font-weight:650;color:var(--brand);font-size:.88rem}legend+.question{clear:both;padding:.56rem 0 1rem;font-size:1.08rem;font-weight:600;line-height:1.7}.question,.word{overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}.options label{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:start;gap:.65rem;border:1px solid var(--edge);border-radius:10px;padding:.75rem .9rem}.options label:has(:checked){border-color:#7663d1;background:#f2efff;box-shadow:0 0 0 1px #7663d1}.options label:hover{border-color:var(--brand)}input[type=checkbox],input[type=radio]{margin:.25rem 0 0;width:17px;height:17px;accent-color:var(--brand)}.letter{font-weight:650;color:var(--brand)}.write{font-size:1rem;grid-column:1/-1;width:100%;padding:.73rem .9rem;border:1px solid #c9cedd;border-radius:10px;background:#fafbff}fieldset.filled .state{color:var(--green);font-weight:600}.foot{margin-top:.6rem;color:var(--muted);font-size:.83rem}.erase{color:var(--muted);padding:.4rem 0;font-size:.83rem;background:none;border:0;min-height:36px}.erase:hover{text-decoration:underline}footer{margin-top:1.35rem;padding-bottom:3rem}\n\u0040media(max-width:640px){.wrap{width:calc(100% - 28px)}.options{grid-template-columns:1fr}.tools .group{width:100%}.tools button{padding:.48rem .62rem;font-size:13px;flex:1 1 0;white-space:nowrap}fieldset{padding:0 1rem .6rem}.question{font-size:1rem}header{padding-top:1.1rem}.tools{padding-top:.5rem}.tools b{font-size:.9rem}.row{gap:.5rem}h1{margin-top:1.2rem}progress{margin-top:.7rem}.tools .group{gap:.35rem}}\n\u0040media(max-width:370px){.wrap{width:calc(100% - 22px)}.tools button{font-size:12px;padding:.5rem .3rem}.brand{font-size:14px}fieldset{padding:0 .85rem .5rem}}\n\u0040media print{body,.wrap{color:#000;background:white;width:auto}.tools,.foot,footer,header p{display:none}fieldset{break-inside:avoid;padding-bottom:1rem;box-shadow:none}header{padding:0}h1{margin-top:.5rem}input{print-color-adjust:exact}}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cheader class=\"wrap\">\n  \u003cdiv class=\"row\">\u003cdiv class=\"brand\">\u003cspan aria-hidden=\"true\">D\u003c/span>DeskRelay\u003c/div>\u003csmall>试卷编号　\u003ccode id=\"code\">\u0040\u0040PAPER\u0040\u0040\u003c/code>\u003c/small>\u003c/div>\n  \u003ch1>自测答题卡\u003c/h1>\n  \u003cp>关页前点「导出作答」，下次可用「载入作答」接着做。完成后把导出的文件交给出题人，或导回复习包生成器。\u003c/p>\n\u003c/header>\n\u003cdiv class=\"tools wrap\">\n  \u003cdiv class=\"row\">\n    \u003cb>已答 \u003cspan id=\"done\">0\u003c/span> / \u0040\u0040TOTAL\u0040\u0040 题\u003c/b>\n    \u003cdiv class=\"group\">\n      \u003cbutton id=\"blank\">找未答题\u003c/button>\u003cbutton id=\"load\">载入作答\u003c/button>\n      \u003cinput id=\"file\" type=\"file\" hidden accept=\".json\">\n      \u003cbutton class=\"primary\" id=\"save\">导出作答\u003c/button>\n    \u003c/div>\n  \u003c/div>\n  \u003cprogress id=\"progress\" max=\"\u0040\u0040TOTAL\u0040\u0040\" value=\"0\" aria-label=\"作答进度\">\u003c/progress>\n  \u003cp role=\"status\" id=\"status\">\u003c/p>\n\u003c/div>\n\u003cmain class=\"wrap\">\n\u003cnoscript>当前浏览器未启用 JavaScript，不能导出作答。你可以直接打印这份练习。\u003c/noscript>\n\u0040\u0040QUESTIONS\u0040\u0040\n\u003c/main>\n\u003cfooter class=\"wrap\">本页不会自动保存。导出的 JSON 按题号排列，空题用 null 表示。文件名含试卷编号和一次性随机后缀，方便区分同名文件。请保留原文件名，只交回最后一份。\u003c/footer>\n\u003cscript>(()=>{'use strict';\nfunction matchPaper(name,code) {\n  const base=String(name||'').split(/[\\\\/]/u).at(-1);\n  const match=/^responses-([0-9a-f]{8})(?=[-_\\s.(]|$)/iu.exec(base);\n  if (match && match[1].toUpperCase()!==code) throw Error('作答文件对应另一份试卷。请核对题干、选项和顺序，或重新载入配套题库。');\n  return Boolean(match);\n}\n// Validate the whole import before touching any form controls.\nfunction validateDraft(raw,layout) {\n  if(typeof raw!=='string' || new TextEncoder().encode(raw).length>1048576) throw Error('作答文件最多 1 MiB。');\n  let values;\n  try {values=JSON.parse(raw.replace(/^\\ufeff/u,''));}\n  catch {throw Error('请选择之前导出的 JSON 作答。');}\n  if(!Array.isArray(values)||values.length!==layout.length) throw Error('作答数量和试卷不一致。');\n  return values.map((entry,i)=>{\n    if(entry===null)return '';\n    const fail=()=>{throw Error('第 '+(i+1)+' 个作答不符合题目格式。');};\n    if(typeof entry!=='string'||entry.length>260||!entry.isWellFormed()||/[\\u0000-\\u001f]/u.test(entry))fail();\n    const value=entry.normalize('NFC').trim();\n    if(value.length>260)fail();\n    if(!value || layout[i].mode==='text')return value;\n    const keys=value.toUpperCase();\n    if(!/^[A-H]{1,8}$/u.test(keys) || (layout[i].mode==='single'&&keys.length!==1) ||\n      new Set(keys).size!==keys.length || [...keys].some(l=>l.charCodeAt(0)-65>=layout[i].count))fail();\n    return [...keys].sort().join('');\n  });\n}\n\nconst byId=id=>document.getElementById(id);\nconst code=byId('code').textContent;\nconst sets=Array.from(document.querySelectorAll('fieldset'));\nconst inputs=sets.map(field=>Array.from(field.querySelectorAll('input')));\nconst layout=sets.map((field,i)=>({mode:field.dataset.type,count:inputs[i].length}));\nconst status=byId('status');\nconst readAt=i=>layout[i].mode==='text'?inputs[i][0].value.trim():inputs[i].filter(e=>e.checked).map(e=>e.value).join('');\nconst readAll=()=>sets.map((_,i)=>readAt(i)||null);\nlet version=0;\nlet answered=0;\nfunction setAt(i,value) {\n  if(layout[i].mode==='text')inputs[i][0].value=value;\n  else for(const e of inputs[i])e.checked=value.includes(e.value);\n}\nfunction paint(i){\n  const present=!!readAt(i),box=sets[i];\n  const was=box.classList.contains('filled');\n  if(present!==was)answered+=present?1:-1;\n  box.classList.toggle('filled',present);\n  box.querySelector('.state').textContent=present?'已答':'未答';\n}\nfunction update(i){\n  ++version;\n  status.textContent='';\n  if(i===undefined)sets.forEach((_,index)=>paint(index));else paint(i);\n  byId('done').textContent=answered;\n  byId('progress').value=answered;\n  byId('blank').disabled=answered===sets.length;\n}\nsets.forEach((box,i)=>{\n  box.oninput=()=>update(i);\n  box.querySelector('.erase').onclick=()=>{\n    setAt(i,'');update(i);inputs[i][0].focus();\n  };\n});\nbyId('blank').onclick=()=>{\n  const at=sets.findIndex((_,i)=>!readAt(i));\n  if(at\u003c0)return;\n  sets[at].scrollIntoView({block:'center'});\n  inputs[at][0].focus({preventScroll:true});\n};\nbyId('save').onclick=()=>{\n  try {\n    const values=validateDraft(JSON.stringify(readAll()),layout).map(v=>v||null);\n    const json=JSON.stringify(values)+'\\n';\n    if(new TextEncoder().encode(json).length>1048576)throw Error('作答较长，请精简后导出。');\n    const a=document.createElement('a');\n    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));\n    // A new, non-persistent suffix reduces collisions when collecting\n    // multiple anonymous files in one directory. Never store it with a user.\n    const suffix=Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,'0')).join('');\n    a.download='responses-'+code+'-'+suffix+'.json';\n    document.body.append(a);a.click();a.remove();\n    setTimeout(()=>URL.revokeObjectURL(a.href),30000);\n    status.textContent='已请求下载 '+a.download+'。'+(values.some(v=>!v)?'未答位置保留为空。':'已全部填写。');\n  }catch(e){status.textContent=e.message;}\n};\nbyId('load').onclick=()=>byId('file').click();\nbyId('file').onchange=async()=>{\n  const f=byId('file').files[0];\n  byId('file').value='';\n  if(!f)return;\n  const at=++version;\n  try{\n    if(!matchPaper(f.name,code))throw Error('请选择文件名以 responses-'+code+' 开头的 JSON 作答。');\n    if(!f.size||f.size>1048576)throw Error('作答文件应为非空的 JSON，最多 1 MiB。');\n    const raw=new TextDecoder('utf8',{fatal:true}).decode(await f.arrayBuffer());\n    if(at!==version)return;\n    const values=validateDraft(raw,layout);\n    if(answered && !window.confirm('载入后会替换本页作答，确定继续吗？'))return;\n    values.forEach((v,i)=>setAt(i,v));\n    update();\n    status.textContent='已载入 '+answered+' 道作答。';\n  }catch(e){\n    if(at===version)status.textContent=e instanceof TypeError?'请选择 UTF-8 编码的作答文件。':e.message;\n  }\n};\nupdate();\n\n})();\u003c/script>\n\u003c/body>\n\u003c/html>\n");
+const sample={"bank":"12 × (8 - 3) = ?\n180 × 15%\n0.1 + 0.2\n1 ÷ 3\n(23 + 7) × 1.5","answers":"60\n27\n0.31\n\n45","csv":"题目,A,B,C,D,答案,解析,课程\n一刻钟等于多少分钟？,10,15,20,25,B,一小时的四分之一是 15 分钟。,第一讲\n哪些数是偶数？,2,3,4,7,AC,能被 2 整除的整数是偶数。,第一讲\n一小时等于 3600 秒。,,,,,正确,60 分钟乘以 60 秒。,第二讲\n25 × (8 - 2) = ?,,,,,,,第二讲\n一周有几天？请填阿拉伯数字。,,,,,7,一周共 7 天。,\n","captions":"WEBVTT\n\n00:00.000 --> 00:08.000\nGuide.md 和 guide.md，只有第一个字母的大小写不同。\n\n00:08.000 --> 00:16.000\n在不区分大小写的磁盘上，这两个名字可能指向同一个位置。\n\n00:16.000 --> 00:24.000\n例如用 Guide.md 和 Setup.md。文件各有用途，名字也要能区分。","terms":"磁盘\n大小写\nSetup.md"};
 const $=id=>document.getElementById(id);
 const el=(name,css,text)=>{
   const node=document.createElement(name);
@@ -1153,16 +1460,20 @@ const el=(name,css,text)=>{
 };
 const info={
   'worksheet.html':['空白练习卷','HTML','worksheet'],
+  'answer-card.html':['离线答题卡','HTML','card'],
+  'questions.json':['配套题库（含答案）','JSON','json'],
   'answers.html':['答案与解法','HTML','answer'],
   'report.html':['批改报告','HTML','answer'],
   'mistakes.json':['错题重练','JSON','json'],
   'skipped.json':['未答题','JSON','json'],
   'review.md':['复习交接单','MD','md']
 };
-const inputs=[$('bank'),$('answers')];
-let graded=true, example=true, current=null;
-const tokens=[0,0], reading=[false,false];
-for (const [i,area] of inputs.entries()) {
+const inputs=[$('bank'),$('answers'),$('captionText'),$('terms')];
+let graded=true, captionMode=false, example=true, sampleCaptions=true, current=null;
+const tokens=[0,0,0,0], reading=[false,false,false,false];
+let answerName='',receiveId=0,receiving=false;
+const presetActive=()=>captionMode?sampleCaptions:example;
+for (const [i,area] of inputs.slice(0,2).entries()) {
   area.onscroll=()=>{
     const other=inputs[1-i];
     const max=other.scrollHeight-other.clientHeight;
@@ -1173,7 +1484,7 @@ for (const [i,area] of inputs.entries()) {
 }
 
 function download(file,data) {
-  const type={html:'text/html',json:'application/json',md:'text/markdown',csv:'text/csv',zip:'application/zip'}[file.split('.').at(-1)];
+  const type={html:'text/html',json:'application/json',md:'text/markdown',csv:'text/csv',zip:'application/zip',vtt:'text/vtt'}[file.split('.').at(-1)];
   const ref=URL.createObjectURL(new Blob([data],{type}));
   const a=el('a');
   a.href=ref; a.download=file;
@@ -1185,13 +1496,20 @@ function message(text='') {
   $('error').hidden=!text;
 }
 function busy() {
-  $('prepare').disabled=reading[0] || (graded && reading[1]);
+  $('prepare').disabled=captionMode?reading[2]:reading[0] || (graded && reading[1]);
+  $('receiveBtn').disabled=receiving||reading.some(Boolean);
 }
 function invalidate() {
+  ++receiveId;
+  receiving=false;
   current=null;
+  $('paper').textContent='';
+  busy();
+  $('received').textContent='';
+  $('received').className='';
   $('pending').hidden=false;
   $('ready').hidden=true;
-  $('sampleFlag').hidden=!example;
+  $('sampleFlag').hidden=!presetActive();
   $('results').replaceChildren();
   $('score').replaceChildren();
   $('score').removeAttribute('aria-label');
@@ -1251,28 +1569,57 @@ $('trial').oninput=()=>{$('feedback').textContent='';};
 $('explain').onclick=()=>showSolution($('solution').hidden);
 $('prev').onclick=()=>showQuestion(-1);
 $('next').onclick=()=>showQuestion(1);
-function render(report) {
+function showPreview(rows) {
+  const bar=el('div','row'),mark=el('strong'),next=el('button','mini','下一题预览');
+  const question=el('p','paperText'),options=el('div','previewOptions');
+  let index=0;
+  function draw(){
+    const row=rows[index];
+    mark.textContent='题面预览　'+(index+1)+' / '+rows.length;
+    question.textContent=row.question;
+    options.replaceChildren(...row.options.map((v,i)=>el('span','',String.fromCharCode(65+i)+'. '+v)));
+    options.hidden=!row.options.length;
+    question.scrollTop=0;
+    options.scrollTop=0;
+  }
+  bar.append(mark);
+  if(rows.length>1){
+    bar.append(next);next.onclick=()=>{index=(index+1)%rows.length;draw();};
+  }
+  $('score').replaceChildren(bar,question,options);
+  draw();
+}
+function showGrade(report) {
   const {stats:s}=report;
   const circle=el('div','donut'), middle=el('div','middle');
-  circle.style.setProperty('--right',(100*(graded?s.correct:s.calculated)/s.total)+'%');
-  circle.style.setProperty('--answered',(100*(graded?s.attempted:s.calculated)/s.total)+'%');
+  circle.style.setProperty('--right',(100*s.correct/s.total)+'%');
+  circle.style.setProperty('--answered',(100*s.attempted/s.total)+'%');
   middle.append(el('strong','',s.total),el('small','','道题'));
   circle.append(middle);
   const legend=el('div','legend');
-  const series=graded?[['答对',s.correct,'good'],['答错',s.wrong,'bad'],['未答',s.skipped,'other']]:
-    [['自动计算',s.calculated,'good'],['题库答案',s.total-s.calculated,'other']];
+  const series=[['答对',s.correct,'good'],['答错',s.wrong,'bad'],['未答',s.skipped,'other']];
   for (const [label,value,tone] of series) {
     const row=el('div','row');
     row.append(el('i',tone),el('span','',label),el('strong','num',value));
     legend.append(row);
   }
   $('score').replaceChildren(circle,legend);
+}
+function render(report,returned=false) {
+  const graded=report.files.has('report.html');
+  $('score').classList.toggle('preview',!graded);
+  if(graded)showGrade(report);else showPreview(report.rows);
   $('score').setAttribute('aria-label',report.summary);
+  $('paper').textContent=report.code;
+  $('received').textContent=returned?'已批改这份作答。再次载入可批改下一份。':'选择答题卡导出的 JSON。改题或调换选项会改变试卷编号，请留好配套题库。';
+  $('received').className='';
   $('review').hidden=!report.review;
   if (report.review) showQuestion();
   const files=$('results');
   files.replaceChildren();
   for (const [name,content] of report.files) {
+    if(name==='worksheet.html'||name==='answers.html'||name==='report.html')files.append(
+      el('div','ownerLabel',name==='worksheet.html'?'发给答题人':'自己保留 · 含答案'));
     const [title,extension,css]=info[name], b=el('button','file');
     const slot=el('span'), mark=el('span','stamp '+css,extension==='HTML'?'H':extension==='JSON'?'{}':'M');
     mark.setAttribute('aria-hidden','true');
@@ -1286,14 +1633,19 @@ function render(report) {
   }
   $('ready').hidden=false;
   $('pending').hidden=true;
-  $('sampleFlag').hidden=!example;
-  $('privacy').textContent=graded?'分享练习时只发送空白卷。报告和重练题库含答案。':'空白卷与答案已分开。分享前请核对题干和选项。';
+  $('sampleFlag').hidden=returned||!presetActive();
+  $('privacy').textContent=graded?'完整 ZIP 含答案和个人作答。只分享答题卡或空白卷，发送前请查看题面。':'完整 ZIP 含答案。只分享答题卡或空白卷，发送前请查看题面。';
+}
+function makeReport(answers,filename=''){
+  if(!captionMode)return createPacket(inputs[0].value,answers,filename);
+  const terms=inputs[3].value.split(/\r?\n/u).map(v=>v.trim()).filter(Boolean);
+  return createCaptionPacket(inputs[2].value,terms,answers,filename);
 }
 function prepare(scroll=true) {
   if ($('prepare').disabled) return;
   invalidate();
   try {
-    const next=createPacket(inputs[0].value,graded?inputs[1].value:null);
+    const next=makeReport(graded?inputs[1].value:null,graded?answerName:'');
     current=next;
     render(next);
     if (scroll && window.innerWidth<=830) $('resultHead').scrollIntoView({block:'start'});
@@ -1303,27 +1655,37 @@ function prepare(scroll=true) {
 }
 function refreshMode() {
   $('gradeMode').setAttribute('aria-pressed',String(graded));
-  $('sheetMode').setAttribute('aria-pressed',String(!graded));
+  $('sheetMode').setAttribute('aria-pressed',String(!graded&&!captionMode));
+  $('captionMode').setAttribute('aria-pressed',String(captionMode));
+  $('captionFields').hidden=!captionMode;
+  $('bankFields').hidden=captionMode;
   $('responses').hidden=!graded;
-  $('bank').closest('.fields').classList.toggle('single',!graded);
-  $('inputHead').textContent=graded?'题目和作答':'题目';
-  $('inputHelp').textContent=!graded?'出卷会生成两个文件。答案与解法只在答案页显示。':
+  $('bankFields').classList.toggle('single',!graded);
+  $('inputHead').textContent=captionMode?'字幕和原词':graded?'题目和作答':'题库';
+  $('templateText').textContent=captionMode?'字幕示例':'题库模板';
+  $('trySample').hidden=!(captionMode&&sampleCaptions);
+  $('makeLabel').textContent=graded?'生成复习包':'生成试卷';
+  $('inputHelp').textContent=captionMode?'选 2 至 8 个原词，每行一个，保留大小写。每个词要能对应不同的句子。配套题库含答案，请自己保留。':
+    !graded?'生成打印卷、离线答题卡和单独的答案页。收到作答后可在同一份卷上直接批改。':
     example?'作答按题号排列。第四行留空，代表第四题未答。':'每行一个作答，未答请保留空行。也支持含 null 的 JSON 数组。';
   busy();
 }
-function changeMode(value) {
-  if (graded===value) return;
-  graded=value;
+function changeMode(mode) {
+  if (graded===(mode==='grade') && captionMode===(mode==='caption')) return;
+  for (let i=0;i<tokens.length;i++) {++tokens[i];reading[i]=false;}
+  graded=mode==='grade';
+  captionMode=mode==='caption';
   invalidate();refreshMode();
-  if (example) prepare(false);
+  if (presetActive()) prepare(false);
 }
 function clearPreset() {
   if (!example) return;
   example=false;
+  answerName='';
   inputs[0].value='';
   inputs[1].value='';
 }
-for (const [i,field] of inputs.entries()) {
+for (const [i,field] of inputs.slice(0,2).entries()) {
   // Typing in the example edits it. Pasting a new bank starts a fresh pair.
   field.onbeforeinput=event=>{
     if (!example) return;
@@ -1334,9 +1696,27 @@ for (const [i,field] of inputs.entries()) {
   };
   field.oninput=()=>{
     ++tokens[i];reading[i]=false;
+    if(i===1)answerName='';
     if (example) {example=false;inputs[1-i].value='';}
     invalidate();refreshMode();
   };
+}
+for(const i of [2,3]){
+  inputs[i].onbeforeinput=e=>{
+    if(i===2 && sampleCaptions && ['insertFromPaste','insertFromDrop'].includes(e.inputType)){
+      inputs[2].value='';inputs[3].value='';
+    }
+  };
+  inputs[i].oninput=()=>{
+    ++tokens[i];reading[i]=false;sampleCaptions=false;
+    invalidate();refreshMode();
+  };
+}
+async function localText(file){
+  if (!file.size || file.size>1048576) throw Error('请选择非空的文件，每个文件最多 1 MiB。');
+  const text=new TextDecoder('utf8',{fatal:true}).decode(await file.arrayBuffer());
+  if (!text.trim()) throw Error('文件里没有可用内容。');
+  return text;
 }
 function connect(i,picker,button) {
   button.onclick=()=>picker.click();
@@ -1344,49 +1724,100 @@ function connect(i,picker,button) {
     const file=picker.files[0];
     picker.value='';
     if (!file) return;
+    ++receiveId;
+    receiving=false;
     const token=++tokens[i];
     reading[i]=true;
-    invalidate();busy();
+    message();busy();
     try {
-      if (!file.size || file.size>1048576) throw Error('请选择非空的文件，每个文件最多 1 MiB。');
-      const text=new TextDecoder('utf8',{fatal:true}).decode(await file.arrayBuffer());
+      const text=await localText(file);
       if (token!==tokens[i]) return;
-      if (!text.trim()) throw Error('文件里没有可用内容。');
-      clearPreset();
+      if(i===2){
+        parseCaptions(text);
+        if(sampleCaptions)inputs[3].value='';
+        sampleCaptions=false;
+      }else{
+        clearPreset();
+        if(i===1)answerName=file.name;
+      }
       inputs[i].value=text;
       invalidate();
     } catch(error) {
-      if (token===tokens[i]) message(error instanceof TypeError?'请将文件另存为 UTF-8 编码。':error.message);
+      if (token===tokens[i]) message((error instanceof TypeError?'请将文件另存为 UTF-8 编码。':error.message)+' 未替换当前内容。');
     } finally {
       if (token===tokens[i]) {reading[i]=false;refreshMode();}
     }
   };
 }
 function reset(preset,first=false) {
-  if (!first && !example && inputs.some(a=>a.value) &&
-    !window.confirm(preset?'载入示例会替换当前题库和作答，确定继续吗？':'确定清空这次输入吗？')) return;
-  for (let i=0;i<2;i++) {++tokens[i];reading[i]=false;}
-  inputs[0].value=preset?sample.bank:'';
-  inputs[1].value=preset?sample.answers:'';
-  graded=true;example=preset;
+  const offset=captionMode?2:0;
+  const label=captionMode?'字幕和原词':'题库和作答';
+  if (!first && !presetActive() && inputs.slice(offset,offset+2).some(a=>a.value) &&
+    !window.confirm((preset?'载入示例会替换当前':'确定清空当前')+label+'，继续吗？')) return;
+  for (let i=0;i<tokens.length;i++) {++tokens[i];reading[i]=false;}
+  if(captionMode){
+    inputs[2].value=preset?sample.captions:'';
+    inputs[3].value=preset?sample.terms:'';
+    sampleCaptions=preset;
+  }else{
+    inputs[0].value=preset?sample.bank:'';
+    inputs[1].value=preset?sample.answers:'';
+    answerName='';
+    example=preset;
+  }
   invalidate();refreshMode();
   if (preset) prepare(false);
-  else inputs[0].focus();
+  else inputs[offset].focus();
 }
 connect(0,$('bankFile'),$('chooseBank'));
 connect(1,$('answerFile'),$('chooseAnswers'));
+connect(2,$('captionFile'),$('chooseCaption'));
+$('receiveBtn').onclick=()=>$('returnFile').click();
+$('returnFile').onchange=async()=>{
+  const file=$('returnFile').files[0];
+  $('returnFile').value='';
+  if(!file||!current||reading.some(Boolean))return;
+  const id=++receiveId;
+  receiving=true;busy();
+  const note=$('received');
+  try{
+    if(!matchPaper(file.name,current.code))throw Error('请保留文件名中的试卷编号，或在「批改练习」中按顺序导入普通作答。');
+    const text=await localText(file);
+    if(id!==receiveId)return;
+    if(!text.trimStart().startsWith('['))throw Error('请选择答题卡导出的 JSON 数组。');
+    const result=makeReport(text,file.name);
+    if(result.code!==current.code)throw Error('当前题目有改动，请重新生成试卷。');
+    // Regenerating a graded review must use the answers just received,
+    // not the sample (or previous learner's work) still in the text area.
+    if(graded){
+      inputs[1].value=text;
+      answerName=file.name;
+      example=false;
+    }
+    invalidate();refreshMode();current=result;render(current,true);
+  }catch(error){
+    if(id===receiveId){
+      note.className='warn';
+      note.textContent=(error instanceof TypeError?'作答文件需要 UTF-8 编码。':error.message)+' 保留了上一次结果。';
+    }
+  }finally{if(id===receiveId){receiving=false;busy();}}
+};
 $('sample').onclick=()=>reset(true);
 $('empty').onclick=()=>reset(false);
-$('gradeMode').onclick=()=>changeMode(true);
-$('sheetMode').onclick=()=>changeMode(false);
+$('gradeMode').onclick=()=>changeMode('grade');
+$('sheetMode').onclick=()=>changeMode('sheet');
+$('captionMode').onclick=()=>changeMode('caption');
 $('prepare').onclick=()=>prepare();
 $('download').onclick=()=>{
   if (!current) return;
-  try {download(graded?'review.zip':'worksheet.zip',packetBytes(current.files));}
+  try {download(current.files.has('report.html')?'review.zip':'worksheet.zip',packetBytes(current.files));}
   catch(error){message(error.message);}
 };
-$('template').onclick=()=>download('questions.csv','\ufeff'+sample.csv);
+$('template').onclick=()=>captionMode?download('intro.vtt',sample.captions+'\n'):download('questions.csv','\ufeff'+sample.csv);
+inputs[2].value=sample.captions;inputs[3].value=sample.terms;
 reset(true,true);
+if(location.hash==='#captions')changeMode('caption');
+window.addEventListener('hashchange',()=>{if(location.hash==='#captions')changeMode('caption');});
 
 })();</script>
 </body></html>

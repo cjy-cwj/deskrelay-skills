@@ -1,40 +1,53 @@
 {
-  "kitVersion": "0.1.0",
+  "kitVersion": "0.2.0",
   "sources": [
     {
       "name": "relay-handoff",
       "version": "0.1.2",
       "hash": "1faa404e5b9b2ddbd5b869b77ac720da90764dd37c7cfd9362f2084b5a36ff23",
       "url": "https://cjy-cwj.github.io/deskrelay-skills/relay-handoff-0.1.2.zip",
-      "archive": "relay-handoff-0.1.2.zip"
+      "archive": "relay-handoff-0.1.2.zip",
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/deskrelay-skills/5498c1434982605ad933f6d5dbd5e5a6c0e1954f/relay-handoff-0.1.2.zip"
     },
     {
       "name": "relay-diff",
       "version": "0.1.2",
       "hash": "f8b0acc2c19a02e703a98cdd74dd96acd6d9c9823bf1d993213ff17b8e8a1b52",
       "url": "https://cjy-cwj.github.io/deskrelay-skills/relay-diff-0.1.2.zip",
-      "archive": "relay-diff-0.1.2.zip"
+      "archive": "relay-diff-0.1.2.zip",
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/deskrelay-skills/5498c1434982605ad933f6d5dbd5e5a6c0e1954f/relay-diff-0.1.2.zip"
     },
     {
       "name": "relay-page",
       "version": "0.1.2",
       "hash": "c2f3f8a77b9ebfc5239379288c06b8eb72750dcaf1ae9f3bc1ad3bea256f59b9",
       "url": "https://cjy-cwj.github.io/deskrelay-skills/relay-page-0.1.2.zip",
-      "archive": "relay-page-0.1.2.zip"
+      "archive": "relay-page-0.1.2.zip",
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/deskrelay-skills/5498c1434982605ad933f6d5dbd5e5a6c0e1954f/relay-page-0.1.2.zip"
     },
     {
       "name": "treeferry",
-      "version": "0.3.1",
-      "hash": "9a6b7999a9f31af61a8b6955ab8687792971d79b1570a3e3591b487c39696c87",
+      "version": "0.4.0",
+      "hash": "93a7af776dba117c0af54ca9feca4664c818f39d2b33cd0453b7b3505d2e17c5",
       "url": "https://cjy-cwj.github.io/treeferry/treeferry-skill.zip",
-      "archive": "treeferry-skill.zip"
+      "archive": "treeferry-skill.zip",
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/treeferry/d15abba9554d4831682c80521c27e850636f1376/treeferry-skill.zip"
     },
     {
       "name": "studyloop",
-      "version": "0.1.0",
-      "hash": "887a0782f115413fc7de19fff8525908831cef4aeac5423ef0cf937ff32b8630",
+      "version": "0.2.0",
+      "hash": "7f8cbe7015c3b41edf08b73c1edd4194818c231a56b0c6dc30983068da55f37a",
       "url": "https://cjy-cwj.github.io/studyloop/studyloop-skill.zip",
-      "archive": "studyloop-skill.zip"
+      "archive": "studyloop-skill.zip",
+      "pinned": "https://raw.githubusercontent.com/cjy-cwj/studyloop/cdb03d67316ab519b8e6b128f47f3fcd775baec9/studyloop-skill.zip"
+    }
+  ],
+  "generated": [
+    {
+      "name": "relay-worksheet",
+      "version": "0.2.0",
+      "archive": "relay-worksheet-0.2.0.zip",
+      "hash": "135d7c373a82e09af6e98ef799921881fc583c1c095bb8403632756a4127c664"
     }
   ]
 }
