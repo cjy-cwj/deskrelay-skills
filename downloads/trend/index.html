@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare GitHub Release download snapshots locally. Separate existing gains, new files, replacements and removed counters.">
+<meta name="theme-color" content="#f6f6f9">
+<title>下载变化 · DeskRelay</title>
+<link rel="canonical" href="https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/">
+<link rel="icon" href="data:image/svg+xml;base64,@@MARK@@">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="wrap header">
+    <a class="logo" href="https://cjy-cwj.github.io/deskrelay-skills/"><img width="32" height="32" alt="" src="data:image/svg+xml;base64,@@MARK@@">DeskRelay</a>
+    <nav>
+      <a class="text" href="https://cjy-cwj.github.io/deskrelay-skills/downloads/" target="_blank" rel="noreferrer" data-en="Get data ↗">获取记录 ↗</a>
+      <button id="lang" lang="en">English</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1 data-en="What changed the download count?">下载量为什么变了？</h1>
+      <p data-en="Compare 2–60 DeskRelay snapshots of GitHub Releases. Your files stay in the browser.">选 2 至 60 份 DeskRelay 导出的 GitHub 下载记录，按时间核对变化。文件只在本机读取。</p>
+    </div>
+    <div class="open">
+      <button class="primary" id="choose">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 14v5h14v-5"/></svg>
+        <span data-en="Choose JSON files">选择多份 JSON</span>
+      </button>
+      <input type="file" id="files" multiple accept=".json,application/json" hidden>
+      <button id="sample" class="text" data-en="Load example" hidden>回到示例</button>
+      <button id="saveSamples" class="text" data-en="Download example ZIP">下载示例 ZIP</button>
+    </div>
+  </section>
+  <p id="message" role="status" aria-live="polite"></p>
+  <noscript>请启用 JavaScript。此页只在浏览器中读取所选 JSON。Enable JavaScript to use the local viewer.</noscript>
+  <div id="view" hidden>
+    <section class="filters">
+      <div class="identity">
+        <span id="source"></span>
+        <strong id="owner"></strong>
+        <span id="size"></span>
+      </div>
+      <label><span data-en="Repository">仓库</span><select id="repo"></select></label>
+      <label><span data-en="Start (UTC)">起点 (UTC)</span><select id="start"></select></label>
+      <label class="toggle"><input id="only" type="checkbox"><span data-en="Skip checksums and metadata">排除校验和清单</span></label>
+    </section>
+    <div class="cards">
+      <section class="chart" aria-labelledby="countTitle">
+        <div class="top">
+          <h2 id="countTitle" data-en="Release asset downloads">发布附件累计下载</h2>
+          <span class="timestamp" id="lastTime"></span>
+        </div>
+        <div class="total" aria-live="polite"><b id="total"></b><span id="delta"></span></div>
+        <div id="bars" role="group" aria-labelledby="countTitle" aria-describedby="barHelp"></div>
+        <div class="barLink"><span id="selection"></span><button class="text" id="jump" data-en="See changes ↓">看附件变化 ↓</button></div>
+        <p id="barHelp" data-en="Select a bar to change the interval. Time between snapshots varies.">点柱子切换时段。各次记录之间的实际间隔可能不同。</p>
+      </section>
+      <section class="panel ledger" aria-labelledby="ledgerTitle">
+        <div class="top">
+          <h2 id="ledgerTitle" data-en="How the total changed">增减明细</h2>
+          <button class="text save" id="saveTrend" data-en="Intervals CSV ↓">导出时段 CSV ↓</button>
+        </div>
+        <p id="period"></p>
+        <div id="lines"></div>
+        <div class="result"><strong data-en="Net change">净变化</strong><b id="balance"></b></div>
+      </section>
+    </div>
+    <p id="caution" role="status"></p>
+    <section class="panel detail" id="detail" aria-labelledby="changes">
+      <div class="top">
+        <h2 id="changes" tabindex="-1" data-en="File changes">附件变化</h2>
+        <button id="saveFiles" class="text save" data-en="Changes CSV ↓">导出文件变化 CSV ↓</button>
+      </div>
+      <div class="selectRow">
+        <div class="step">
+          <button id="prev" aria-label="前一段">←</button>
+          <select id="interval" aria-label="按结束时间选择时段"></select>
+          <button id="next" aria-label="后一段">→</button>
+        </div>
+        <p id="span"></p>
+      </div>
+      <p id="outcome" aria-live="polite"></p>
+      <div class="titles change">
+        <span data-en="Asset / release">附件与版本</span><span data-en="Change">状态</span>
+        <span data-en="Before → after">起点 → 终点</span><span data-en="Net">增减</span>
+      </div>
+      <div id="rows"></div>
+      <div class="pagination" id="pager" hidden><button id="back" data-en="Previous">上一页</button><span id="page"></span><button id="more" data-en="Next">下一页</button></div>
+    </section>
+    <p class="footnote" id="matching"></p>
+  </div>
+  <details>
+    <summary data-en="Where do the files come from? How do I read the totals?">从哪里获取记录？怎样看这些数字？</summary>
+    <ol>
+      <li><a href="https://cjy-cwj.github.io/deskrelay-skills/downloads/" target="_blank" rel="noreferrer" data-en="Open the release counter ↗">打开下载量对比工具 ↗</a><span data-en=" and query one account's public repositories. Save a snapshot JSON, then repeat later with the same repositories. You can also use relay-releases with --format snapshot.">，查询同一账号下的公开仓库，保存一份记录 JSON。稍后对同一组仓库再做一次。也可以用 relay-releases 的 --format snapshot。</span></li>
+      <li data-en="Select the JSON files together. Each file can be up to 2 MiB. The batch limit is 12 MiB and 80,000 asset entries. Duplicate snapshots at the same instant are merged. Conflicting records are rejected.">一次选齐多份 JSON，每份最多 2 MiB，合计最多 12 MiB、8 万条附件记录。相同时刻的等价记录会合并。数据冲突会提示重新选择。</li>
+      <li data-en="Each interval compares two adjacent snapshots. If a counter goes from 0 to 3, all three count as gains from zero. If it then goes from 3 to 5, the next interval gains two on a positive counter. For a new file we can only see the count when first recorded.">每段比较相邻两份记录。从 0 次变到 3 次，这 3 次都计入「从零增加」。下次从 3 变到 5，后面的 2 次计入「已有下载后继续增加」。新出现的附件只能按初次记录时的次数计算。</li>
+      <li data-en="Checksums, signatures and manifests are identified by filename. A renamed file may switch categories. Counts can include retries or automatic requests. They cannot measure users or installs. Git clones, direct website downloads and source archives are outside this report.">校验文件、签名和来源清单按名称识别。改名可能改变分类。计数可能包含重复或自动请求，无法换算为用户数或安装量。这里不含 Git 克隆、网站直链和源码归档下载。</li>
+      <li data-en="CSV files contain repository, time and count data. The file change export also includes release tags, filenames and available asset IDs. Check these before sharing. All times are UTC.">CSV 包含仓库、时间和计数，文件变化表还包含版本、文件名和可用的附件 ID。分享前请核对内容。时间统一用 UTC。</li>
+    </ol>
+  </details>
+</main>
+<footer class="wrap">
+  <span>DeskRelay · MIT</span>
+  <a class="text" id="offline" href="./index.html" download="DeskRelay-Download-Trends.html" hidden data-en="Save offline viewer ↓">保存离线页 ↓</a>
+  <a class="text" href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/downloads/trend" rel="noreferrer" target="_blank" data-en="Source ↗">查看源码 ↗</a>
+</footer>
+<script>@@JS@@</script>
+</body>
+</html>

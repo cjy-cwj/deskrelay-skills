@@ -24,7 +24,13 @@ export async function build() {
   const offline=await dashboard();
   const site=new Map([['Downloads.html',offline],[skillName,archive(pack)]]);
   site.set('SHA256SUMS-'+version+'.txt',sums(site));
-  site.set('index.html',await dashboard({hosted:true}));
+  // Link the history viewer from the website only. Keep the standalone
+  // app, archived skill and versioned checksum list byte-for-byte stable.
+  const live=await dashboard({hosted:true});
+  const lead='查看每个版本的下载次数。对比两份记录，分清新发附件、原有文件和同名换包的影响。';
+  if(live.split(lead).length!==2)throw Error('Update the hosted introduction');
+  site.set('index.html',live.replace(lead,lead+
+    ' <a href="./trend/" target="_blank" rel="noreferrer">用多份记录查看趋势 ↗</a>'));
   site.set('SHA256SUMS.txt',sums(site));
   return {site,pack};
 }

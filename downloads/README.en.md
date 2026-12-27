@@ -1,5 +1,7 @@
 # DeskRelay · GitHub release download counts
 
+Already have multiple snapshots? Open the [download history viewer](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/#en) and choose 2–60 JSON files. Inspect each interval, review replacements and export CSV locally. [CLI examples](trend/README.md)
+
 [Try the browser tool](https://cjy-cwj.github.io/deskrelay-skills/downloads/) · [Offline HTML](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) · [Skill ZIP](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [Checksums](https://cjy-cwj.github.io/deskrelay-skills/downloads/SHA256SUMS-0.1.0.txt) · [中文](README.md)
 
 Compare uploaded release assets across two observations. The web interface and CLI messages are in Simplified Chinese. The standalone `relay-releases` skill includes machine-readable output. It is independent of the original DeskRelay and DeskRelay Kit bundles.
