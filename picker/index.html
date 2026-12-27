@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f6f9">
+  <meta name="description" content="为 Codex、DeepSeek Harness 和 Antigravity 项目挑选 7 个开源 Skill。浏览器本地生成 ZIP，保留示例、许可和安装说明。">
+  <title>按需打包 Skill · DeskRelay</title>
+  <link rel="canonical" href="https://cjy-cwj.github.io/deskrelay-skills/pick/">
+  <link rel="icon" href="data:image/svg+xml;base64,@@MARK@@">
+  <style>@@CSS@@</style>
+</head>
+<body>
+  <header><div class="wrap mast">
+    <a class="brand" href="https://cjy-cwj.github.io/deskrelay-skills/" rel="noreferrer">
+      <img src="data:image/svg+xml;base64,@@MARK@@" alt="" width="34" height="34"> DeskRelay
+    </a>
+    <nav>
+      <a href="https://github.com/cjy-cwj/deskrelay-skills/tree/main/picker" class="repo" target="_blank" rel="noreferrer">GitHub ↗</a>
+      <button type="button" id="language" lang="en">English</button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <h1 data-en="Pick skills for your project">按需打包 Skill</h1>
+      <p data-en="Choose from seven open-source skills for Codex, DeepSeek Harness and Antigravity. Build a ZIP in your browser.">从 7 个开源 Skill 里挑选需要的工具，在浏览器里生成 ZIP。可用于 Codex、DeepSeek Harness 和 Antigravity 项目。</p>
+    </div>
+    <noscript>请启用 JavaScript，或在 GitHub 仓库中按需下载单件。Enable JavaScript or get individual packages on GitHub.</noscript>
+    <div id="workspace" hidden>
+      <section aria-labelledby="choose">
+        <h2 class="sr" id="choose" data-en="Choose skills">选择 Skill</h2>
+        <div class="controls">
+          <div id="presets" role="group" aria-label="常用组合"></div>
+          <button type="button" id="toggle" class="text"></button>
+        </div>
+        <div id="cards"></div>
+        <p class="fine" data-en="Presets replace your selection. Each demo opens a separate page. The picker never reads your documents or installs anything.">点选组合会替换当前选择。「试用」会打开对应网页。打包时不读取个人文件，不安装程序。</p>
+      </section>
+      <aside>
+        <section class="package" aria-labelledby="heading">
+          <div class="packBar">
+            <h2 id="heading" tabindex="-1" data-en="Your ZIP">我的压缩包</h2>
+            <button class="share" type="button" id="share" data-en="Copy selection link">复制组合链接</button>
+          </div>
+          <div id="summary" role="status"></div>
+          <div id="chosen"></div>
+          <button type="button" class="primary" id="download">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+            <span data-en="Download ZIP">下载所选 ZIP</span>
+          </button>
+          <p id="zipStatus" role="status"></p>
+        </section>
+        <section class="instructions" aria-labelledby="install">
+          <h2 id="install" data-en="Install in one project">只装进当前项目</h2>
+          <ol>
+            <li data-en="Extract to a new folder. Open skills/ and review the instructions and scripts.">解压到新目录，打开 skills/，先阅读说明和脚本。</li>
+            <li><span data-en="Copy the skill folders you need into">把所选子目录复制到项目的</span> <code>.agents/skills/</code><span data-en=". Skip names you already have.">，跳过已安装的同名项。</span></li>
+            <li data-en="Start a new session and try a prompt below. Scripts need Node.js 22 or later.">在项目里新开会话，试试下方示例。脚本需要 Node.js 22 或更新版本。</li>
+          </ol>
+          <div id="starter">
+            <div class="exampleHead"><label for="example" data-en="Try a sample">试用示例</label><button type="button" class="text" id="copy" data-en="Copy prompt">复制提示词</button></div>
+            <select id="example"></select>
+            <p id="prompt"></p>
+          </div>
+          <p class="fine" data-en="Project discovery depends on the client and its settings. If a plugin already supplies a skill, keep one copy.">项目技能能否被发现取决于客户端版本和配置。插件里已有的 Skill 只需保留一份。</p>
+        </section>
+        <p id="copyStatus" role="status"></p>
+        <textarea hidden readonly id="manual" aria-label="手动复制"></textarea>
+      </aside>
+    </div>
+    <div id="mobile" hidden>
+      <button type="button" id="jump"></button>
+      <button type="button" id="quick" class="primary" data-en="Download ZIP">下载所选 ZIP</button>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>DeskRelay · MIT</span>
+    <a href="./index.html" id="offline" download="DeskRelay-Skill-Picker.html" hidden data-en="Save the offline picker ↓">保存离线选择页 ↓</a>
+    <a id="plugins" href="https://github.com/cjy-cwj/deskrelay-skills/blob/main/kit/README.md" target="_blank" rel="noreferrer" data-en="Full plugin installation ↗">整套插件安装指南 ↗</a>
+  </footer>
+  <script>@@JS@@</script>
+</body>
+</html>

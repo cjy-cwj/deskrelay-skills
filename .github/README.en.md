@@ -4,6 +4,10 @@
 
 Compare two exports, prepare a handoff or make an offline worksheet. The browser demos use Chinese labels and include examples. Individual skills work with Codex, DeepSeek Harness and Antigravity.
 
+**[Pick from seven skills and download one ZIP](https://cjy-cwj.github.io/deskrelay-skills/pick/#en)**
+
+For release work, try [download tracking and ZIP checks](https://cjy-cwj.github.io/deskrelay-skills/pick/#en/relay-releases,treeferry). Your browser builds a ZIP with those two folders, examples and checksums. Extract to a new directory and copy only the skills your project is missing. [Setup and build guide](../picker/README.md)
+
 | Task | Try it in a browser | Download |
 | --- | --- | --- |
 | Find out which older files still get downloads after a release | [Compare two snapshots](https://cjy-cwj.github.io/deskrelay-skills/downloads/) | [Release skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [Offline HTML](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) |

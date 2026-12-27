@@ -4,6 +4,10 @@
 
 用一对示例文件先看结果，再决定要不要装 Skill。浏览器可以直接试用。项目技能支持 Codex、DeepSeek Harness 和 Antigravity。
 
+**[从七个 Skill 里按需打包](https://cjy-cwj.github.io/deskrelay-skills/pick/#zh)**
+
+维护开源项目时，可以只选[下载量对比和 ZIP 检查](https://cjy-cwj.github.io/deskrelay-skills/pick/#zh/relay-releases,treeferry)。浏览器会生成一份 ZIP，内含选中的两个目录、使用示例和校验值。解压到新目录，确认后只复制项目里缺少的 Skill。[使用与构建说明](../picker/README.md)
+
 | 你想做什么 | 在浏览器里试 | 下载 |
 | --- | --- | --- |
 | 看新版发布以后，旧文件还有多少下载 | [对比两次记录](https://cjy-cwj.github.io/deskrelay-skills/downloads/) | [统计 Skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [离线网页](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) |

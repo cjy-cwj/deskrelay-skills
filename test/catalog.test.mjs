@@ -16,7 +16,17 @@ const links=doc=>[...doc.matchAll(/\]\(([^)]+)\)/gu)].map(m=>m[1]);
 const hosted=doc=>links(doc).filter(l=>l.startsWith('https://')).sort();
 
 test('the two project guides point to the same downloads, examples and issue form',()=>{
-  assert.deepEqual(hosted(docs[0]),hosted(docs[1]));
+  const picker='https://cjy-cwj.github.io/deskrelay-skills/pick/#';
+  // The only locale-specific part is the picker language. Compare all
+  // selections and keep comparing every other URL (including fragments).
+  const listings=docs.map((doc,index)=>{
+    const lang=index===0?'zh':'en';
+    const urls=hosted(doc);
+    assert.deepEqual(urls.filter(u=>u.startsWith(picker)),
+      [picker+lang,picker+lang+'/relay-releases,treeferry']);
+    return urls.map(u=>u.startsWith(picker)?u.replace(picker+lang,picker):u).sort();
+  });
+  assert.deepEqual(listings[0],listings[1]);
   const base='https://github.com/cjy-cwj/deskrelay-skills/releases/download/';
   for(const doc of docs){
     const urls=hosted(doc);
