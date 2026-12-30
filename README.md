@@ -27,7 +27,7 @@ npm test
 
 - `verify` rebuilds all five images from [six fictional cards](cards) and the [two edits](scripts/edits.mjs), checks bytes and pins, mounts each over real stdio MCP, reruns both queries and compares every saved receipt, citation and decision with the live result.
 - `demo` builds fresh images, calls `knolo_status`, `knolo_verify`, `knolo_search` and `knolo_get`, then runs CLI `receipt export --redact`, `verify` and `cite` ten times in scratch space. New timestamps and receipt IDs are expected. Neither command rewrites the example.
-- `test` also exercises wrong-image and wrong-query mix-ups, multiline and multilingual cases, missing results, partial matches the checker's exit codes and the subset search. An expected hold in the example is a passing test.
+- `test` also exercises wrong-image and wrong-query mix-ups, multiline and multilingual cases, missing results, partial matches, the checker's exit codes and the subset search. An expected hold in the example is a passing test.
 
 ### Find the smallest combination that breaks a query
 
@@ -39,7 +39,13 @@ Try a staged release. [A third edit](staged.json) now includes the words “proj
 npm run isolate -- cards staged.json cases.json local-repair
 ```
 
-Open `local-repair/index.html`. The command builds all eight subsets in separate scratch directories and checks sixteen receipts. It reports `handoff: masked` and exits 0 because the full set passes. [Run the two-edit failure, replay the receipts or try your own edits](EDITS.md).
+Open `local-repair/index.html` or the [saved report](example/orders.html) in a browser. The command checks sixteen receipts across eight versions. It reports `handoff: masked` and exits 0 because the full set passes. **Four of six release orders pass at every step.** Both orders that leave `index` until last lose the guide at step 2. Select either failure to see the two hits.
+
+```sh
+npm run isolate -- --replay --order desk,index,floor cards staged.json cases.json local-repair
+```
+
+That order exits 0. Switch the last two IDs to make the check exit 1 at the first broken handoff. [Check a deployment plan, verify the evidence or try your own edits](EDITS.md).
 
 ## Check a pack of your own
 

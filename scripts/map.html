@@ -19,7 +19,7 @@ blockquote{padding:.4em .9em;background:#f4f6f2;border-left:4px solid #569884}ol
 footer{padding:1rem 0 2.5rem;font-size:.9rem}#grid{scroll-margin-top:.5rem}
 @media(max-width:540px){td,th{padding:.65rem .5rem}.top{padding:1.6rem 0 .6rem}article,.finding,.record,.advice{padding:1rem}.tags{display:block;margin:0}h1{letter-spacing:-.02em}}
 @media print{body{background:white;color:black}h1{font-size:24pt}label,.ruler a{display:none}.record,article{break-inside:avoid}.advice,thead th{background:#eee;color:#222}.advice p{color:#333}.scroller{overflow:visible}td,th{white-space:normal}.record:target{box-shadow:none}}
-</style>
+@@routecss@@</style>
 <body>
 <input id="zh" type="checkbox" aria-label="中文 / English"@@zh@@>
 <header><span>DeskRelay　/　Knolo</span><label for="zh"><span lang="en">中文</span><span lang="zh-Hans">English</span></label></header>
@@ -27,7 +27,7 @@ footer{padding:1rem 0 2.5rem;font-size:.9rem}#grid{scroll-margin-top:.5rem}
 <div class="top"><h1><span lang="en">Which edits changed the search results?</span><span lang="zh-Hans">哪些改动让检索漏掉了原文？</span></h1><span class="headline @@state@@">@@verdict@@</span></div>
 <p><span lang="en">@@count@@ local images · @@receipts@@ checked receipts. The verdict applies to the full set of edits.</span><span lang="zh-Hans">@@count@@ 个本地镜像，@@receipts@@ 份已核验回执。页首结论针对合并全部改动后的版本。</span></p>
 <div class="cards">@@cards@@</div>
-<h2 id="grid"><span lang="en">Every combination</span><span lang="zh-Hans">全部改动组合</span></h2>
+@@routes@@<h2 id="grid"><span lang="en">Every combination</span><span lang="zh-Hans">全部改动组合</span></h2>
 <p><span lang="en">Select a result to see which sources the agent found. A pass requires the line and an approved path in the same result, with all query terms matched.</span><span lang="zh-Hans">点击结果看命中来源。通过需要全部查询词匹配，并在同一条结果中找到指定来源和指定原句。</span></p>
 <div class="scroller" tabindex="0"><table><thead><tr><th scope="col"><span lang="en">Edits applied</span><span lang="zh-Hans">应用的改动</span></th>@@columns@@</tr></thead><tbody>@@cells@@</tbody></table></div>
 <h2><span lang="en">What changed for each query?</span><span lang="zh-Hans">每条查询在哪一步受影响？</span></h2>

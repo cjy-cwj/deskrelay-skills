@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { orders } from './orders.mjs';
 import { selected } from './combinations.mjs';
 
 const template=readFileSync(new URL('./map.html',import.meta.url),'utf8').replaceAll('\r\n','\n');
@@ -20,7 +21,41 @@ const reasons={
   'incomplete-match':tr('Incomplete query match','查询词未全部命中')
 };
 
-export function renderPage({changes,cases,runs,decision},{links=true,zh=false}={}) {
+const routecss=`.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:.6rem;margin-top:.8rem}
+.route{display:grid;align-content:start;gap:.32rem;padding:.82rem 1rem;background:white;border:1px solid #d3dfd9;border-radius:10px}
+.route .path,.atomic{font:600 .93rem/1.65 ui-monospace,Consolas,monospace}.route .path strong{background:#ffe0c7;color:#772c0b;border-radius:4px;padding:.13em .25em}
+.route small{margin:0;font-size:.88rem;color:#14604f}.route .stop,.route a{color:#8f330e}
+@media print{.route{break-inside:avoid}.routes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
+
+function releaseView(changes,cases,runs,names) {
+  const {serial,passing,best}=orders(changes,cases,runs);
+  const count=passing+'/'+serial.length;
+  const heading='<h2 id="orders">'+tr('Which order keeps every query working?','按什么顺序发布，才能一直查到？')+'</h2>';
+  const summary='<p>'+tr('<b>'+count+'</b> single-edit orders pass all checks at every step.',
+    '逐项发布有 '+serial.length+' 种顺序，其中 <b>'+passing+' 种</b> 能让所有查询从头到尾通过。')+'</p>';
+  const route=({steps,firstFailure})=>steps.map((ids,i)=>{
+    const part=names(ids);
+    return firstFailure?.step===i+1?'<strong>'+part+'</strong>':part;
+  }).join(' → ');
+  function explain({step,mask,failed}) {
+    const at=step===0?tr('Original fails · ','原稿未通过 · '):
+      tr('Step '+step+' fails · ','第 '+step+' 步首次未通过 · ');
+    const links=failed.map(id=>'<a href="#r'+mask+'-'+cases.findIndex(t=>t.id===id)+'">'+esc(id)+' ↘</a>');
+    return '<small class="stop">'+at+links.join(' · ')+'</small>';
+  }
+  if (!best) return heading+summary+explain(serial[0].firstFailure);
+  const hint=best.width===1?'':'<div class="advice"><div class="atomic">'+route(best)+'</div>'+
+    tr('This plan needs a batch of '+best.width+' edits. Smaller batches cannot pass. Publish each + group atomically. Only the boundaries are checked.',
+       '至少有一步要同时发布 '+best.width+' 处改动。加号连接的改动必须同时生效，此方案只检查每批生效前后的版本。')+'</div>';
+  const rows=serial.map(plan=>'<div class="route"><div class="path">'+route(plan)+'</div>'+
+    (plan.pass?'<small>'+tr('Pass at every step','每一步都通过')+'</small>':explain(plan.firstFailure))+'</div>');
+  const list='<div class="routes">'+rows.join('')+'</div>';
+  return heading+summary+hint+(rows.length<=6?list:'<details><summary>'+
+    tr('Inspect all 24 orders','查看全部 24 种顺序')+'</summary>'+list+'</details>');
+}
+
+export function renderPage({changes,cases,runs,decision},{snapshot=false,links=!snapshot,zh=false}={}) {
   const full=runs.length-1;
   const names=ids=>ids.map(id=>'<bdi>'+esc(id)+'</bdi>').join(' + ');
   const label=mask=>mask===0?tr('Original','原稿'):names(selected(changes,mask));
@@ -58,7 +93,9 @@ export function renderPage({changes,cases,runs,decision},{links=true,zh=false}={
       ' · '+(hit.hasLine?tr('Line present','含原句'):tr('No line','无原句'))+'</span></li>').join('');
     const detail='<details><summary>'+tr('Image and receipt','镜像和回执')+'</summary>'+
       '<code>sha256 '+esc(run.pin.sha256)+'</code><code>stateRoot '+esc(run.pin.stateRoot)+'</code>'+
-      '<code>receiptId '+esc(row.receiptId)+'</code><code>bundleSha256 '+esc(row.bundleSha256)+'</code>'+
+      (snapshot?tr('Run the staged example locally for fresh receipt IDs and CLI output.',
+        '在本机运行分步发布示例，可生成新的回执编号和命令行核验输出。'):
+        '<code>receiptId '+esc(row.receiptId)+'</code><code>bundleSha256 '+esc(row.bundleSha256)+'</code>')+
       (links?'<a href="'+path+'.receipt.json">'+tr('Receipt JSON','回执原文')+'</a> · <a href="'+path+
       '.output.json">'+tr('Verify and cite','核验与引用输出')+'</a>':'')+'</details>';
     return '<section class="record" id="r'+run.mask+'-'+index+'"><div class="ruler"><b>'+
@@ -69,7 +106,8 @@ export function renderPage({changes,cases,runs,decision},{links=true,zh=false}={
       (items?'<ol>'+items+'</ol>':'<p>'+tr('No results','无结果')+'</p>')+detail+'</section>';
   }
   const records=runs.map(run=>cases.map((item,i)=>evidence(run,item,i)).join('')).join('');
-  const slots={columns,cells,cards,findings,records,advice,zh:zh?' checked':'',lang:zh?'zh-Hans':'en',
+  const routes=decision.green && changes.length>=2 ? releaseView(changes,cases,runs,names) : '';
+  const slots={routes,routecss:routes?routecss:'',columns,cells,cards,findings,records,advice,zh:zh?' checked':'',lang:zh?'zh-Hans':'en',
     state:decision.green?'ok':'no',verdict:decision.green?tr('Pass','通过'):tr('Hold','拦下'),
     count:runs.length,receipts:runs.length*cases.length};
   return template.replace(/@@([a-z]+)@@/g,(_,key)=>{
