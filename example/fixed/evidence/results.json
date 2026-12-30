@@ -1,0 +1,53 @@
+{
+  "pin": {
+    "sha256": "2ba661976c7e5722905effdeab2b8c5b98277a290714a7c51d60e64aef26ba7f",
+    "stateRoot": "sha256-212e152667c26cc51021c1c12437838fc5781f625c820a591bc1825ce9118d34"
+  },
+  "cases": {
+    "handoff": {
+      "pass": true,
+      "reason": "covered",
+      "match": "all",
+      "hits": [
+        {
+          "rank": 1,
+          "objectId": "sha256-6209d8f3ffda25b72fc17e809d72bac85b013bfd7e3ca754db1067e0c4c4c5e0",
+          "source": "cards/projector-desk.md",
+          "locator": "lines 1-7",
+          "approved": true,
+          "hasLine": true,
+          "eligible": true
+        },
+        {
+          "rank": 2,
+          "objectId": "sha256-0bcb5b13f1d3cd3b3c4252bc79443c9db9e47b3fe5c5c004a5f4e1910d27a783",
+          "source": "cards/workshop.md",
+          "locator": "lines 1-6",
+          "approved": false,
+          "hasLine": true,
+          "eligible": false
+        }
+      ],
+      "receiptId": "qr_fb4bf71b4de24f9fb47c9e49",
+      "bundleSha256": "sha256-d455417400d6cb23839353c89114490252aa4fb84f5f1fe23834e9179d645ed7"
+    },
+    "control": {
+      "pass": true,
+      "reason": "covered",
+      "match": "all",
+      "hits": [
+        {
+          "rank": 1,
+          "objectId": "sha256-4deee4793f5600291262fe1e9001bbd4944a2fb30866111d439139f8c0604c16",
+          "source": "cards/focus.md",
+          "locator": "lines 1-6",
+          "approved": true,
+          "hasLine": true,
+          "eligible": true
+        }
+      ],
+      "receiptId": "qr_22288a0c469445e0a18fdb3c",
+      "bundleSha256": "sha256-fc163648773b937ff301824c873cbacb3ad864ce0f01af480009e8750aac22e1"
+    }
+  }
+}

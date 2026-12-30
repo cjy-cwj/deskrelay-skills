@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>DeskRelay • Knolo retrieval review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#182e32;font:16px/1.48 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1090px,92%);margin:auto;padding:22px 0 46px}button,select{font:inherit;cursor:pointer;color:inherit}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #009d96;outline-offset:4px}
+header,.row,.title{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #9daaa3;padding-bottom:14px}header b{display:flex;gap:9px;align-items:center;font-size:18px;letter-spacing:-.35px}
+.mark{width:25px;height:23px;display:inline-block;background:linear-gradient(135deg,#08756b 0 34%,transparent 34% 43%,#08756b 43% 63%,transparent 63% 72%,#d1552e 72%);border-radius:4px}
+#language,select{background:transparent;border:1px solid #9daaa3;padding:6px 11px;border-radius:5px;font-size:14px}
+.eyebrow,small{font:bold 12px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#526565}
+.eyebrow{margin:28px 0 7px;color:#007466}h1{font:bold clamp(30px,4.1vw,48px)/1.13 Georgia,"Microsoft YaHei",serif;letter-spacing:-1.4px;margin:0}p{margin:10px 0;max-width:820px}p.sub{line-height:1.58;color:#4b5c5b}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:24px 0 18px}
+#tabs button{padding:14px;border:1px solid #c9d0c9;background:#fffef9;text-align:left;border-radius:7px;display:flex;flex-direction:column;gap:3px}
+#tabs button[aria-pressed=true]{box-shadow:0 0 0 2px currentColor;border-color:transparent;background:#effaf5;color:#046254}
+#tabs button[aria-pressed=true].bad{background:#fff3e9;color:#ac390d}#tabs button b{font-size:18px}
+#tabs span{color:#067464;font-size:14px}#tabs .bad span{color:#ae3c18}
+.surface{border-radius:10px;background:#fffef9;border:1px solid #c9d0c9;overflow:hidden}
+.top{background:#163b40;color:#fffef9;text-align:left;padding:18px 23px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.top small{color:#bbdbd5} .top strong{font-size:22px;font-weight:580;display:block}
+select{background:#f5f4ed;color:#162f34;min-width:178px;font:15px Consolas,monospace}
+.panel{display:grid;grid-template-columns: .94fr 1.35fr}
+section{padding:23px;min-width:0}section+section{border-left:1px solid #d4d4cd}
+h2{font-size:19px;line-height:1.24;margin:9px 0 9px}h3{font-size:15px;line-height:1.4;margin:0;font-weight:600}table{border-collapse:collapse;width:100%;margin-top:20px;font-size:14px}
+td{border-top:1px solid #e0dfd9;padding:10px 4px 10px 0;vertical-align:top}td+td{text-align:right;font-weight:600;color:#037365}
+code,pre{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}code{color:#1c4d50}pre{white-space:pre-wrap;margin:6px 0 18px;font-size:13px}
+.good{color:#007565}.bad{color:#af3811}
+.tag{border:1px solid currentColor;font-size:12px;padding:2px 6px;font-weight:600;border-radius:4px}
+.hit{margin:10px 0 0;padding:14px 15px;border-radius:5px;background:#f3f3ed;font-size:14px}
+.hit .row{gap:6px}.hit p{margin:8px 0 0;line-height:1.45}.hit summary{font-size:13px;font-weight:500;margin-top:8px}
+mark{background:#ffe293;color:#1e3c39;padding:0 3px}
+details{margin-top:12px}summary{cursor:pointer;color:#244948;font-weight:600}details p{font-size:14px}
+.proof{border-top:1px solid #e0dfd9;padding:13px 23px 16px;margin:0}.proof pre{max-height:330px;overflow:auto;background:#f1f4ee;padding:15px}
+footer{color:#485e5e;font-size:13px;margin-top:16px}
+#descrip{font-size:15px;color:#4e5b5b}.num{color:#758684}#gate{letter-spacing:-.15px}
+@media(max-width:760px){.panel{display:block}section+section{border:0;border-top:1px solid #d4d4cd}#tabs{grid-template-columns:repeat(6,1fr);gap:6px}#tabs button{grid-column:span 2;padding:9px}#tabs button:nth-child(n+4){grid-column:span 3}#tabs button b{font-size:14px}#tabs button span{font-size:12px}#tabs button small{font-size:11px}.top,.proof,section{padding:15px}header small{display:none}.top strong{font-size:20px}}
+@media print{.panel{display:block}#language{display:none}.hit,.surface{break-inside:avoid}body{background:white}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><b><i class="mark"></i>DeskRelay</b><small id="sup"></small><button id="language"></button></header>
+<div id="kicker" class="eyebrow"></div><h1 id="heading"></h1><p id="intro" class="sub"></p>
+<div id="tabs" role="group" aria-label="Compare pack revisions"></div>
+<div class="surface"><div class="top"><div><small id="cap"></small><strong id="gate" aria-live="polite"></strong></div>
+<label><small id="qlabel"></small> &nbsp;<select id="query" aria-label="Query"></select></label></div>
+<div class="panel">
+<section><small id="change"></small><h2 id="revision"></h2><p id="descrip"></p><table id="checks"></table></section>
+<section><div class="row"><small id="returned"></small><code id="count"></code></div><div id="hits"></div></section>
+</div>
+<details class="proof"><summary id="proofTitle"></summary><p id="note"></p><pre id="details"></pre></details>
+</div>
+<footer id="footer"></footer>
+</main>
+<script>
+'use strict';
+const {report,cards,evidence}=/* EXAMPLE_DATA */;
+const get=id=>document.getElementById(id);
+const keys=Object.keys(report.runs);
+let rev='merged',which='handoff',zh=navigator.language.toLowerCase().startsWith('zh');
+const t=(en,cn)=>zh?cn:en;
+function el(tag,parent,txt,cls){
+  const e=document.createElement(tag); if(cls)e.className=cls;
+  if(txt!==null)e.textContent=txt; parent.append(e);return e;
+}
+function put(key,txt){get(key).textContent=txt;}
+function show(){
+  document.documentElement.lang=zh?'zh-CN':'en';
+  const names=t(['Original','Desk edit','Floor edit','Merge','Repair'],['改动前','前台改名','放映厅改名','两处合并','补回关键词']);
+  const explanations=t([
+    'Both working guides use “return”. Each gives the same instruction for a borrowed projector.',
+    'The desk now calls this “check-in”. The floor guide can still answer the original query.',
+    'The floor guide now says “handback”. The desk guide still uses the word people search for.',
+    'The two edits touch different files. Together they hide both live guides. A training card still repeats the exact sentence.',
+    'The desk guide keeps its new heading and adds “and return”. The original query finds an approved source again.'
+  ],[
+    '借用投影仪的两份正式指南都使用 return，指明遥控器放在 17 号抽屉。',
+    '前台把归还改称 check-in。放映厅指南保留了原搜索词，可以找到正式指引。',
+    '放映厅改用 handback。前台指南仍包含 return。',
+    '两个人改的是不同文件。合并后两份正式指南同时消失，培训材料里却还留着完全相同的句子。',
+    '保留新标题，补回 and return，旧查询就能重新找到正式指引。'
+  ]);
+  put('language',t('中文','English'));
+  put('sup',t('KNOWLEDGE IMAGE  /  VERSION REVIEW','知识包版本对照  /  本地回放'));
+  put('kicker',t('Knolo   /   A film club handoff','Knolo  /  放映社器材交接'));
+  put('heading',t('Two edits. Two hits. No working guide.','合并后仍有两条结果，操作手册却不见了'));
+  put('intro',t('Where does the remote go? A volunteer needs a working guide, and a training card quotes the same sentence. Pick a revision to see which sources the agent actually retrieved.',
+    '遥控器放哪儿？培训卡上也印着正确答案，但值班员需要正式指南。点选不同版本，看看助手实际找到了哪些来源。'));
+  put('tabs',''); keys.forEach((key,i)=>{
+    const item=report.runs[key].results[which],n=item.hits.filter(h=>h.eligible).length;
+    const b=el('button',get('tabs'),null,item.pass?'':'bad');
+    b.setAttribute('aria-pressed',String(rev===key));
+    el('small',b,'0'+(i+1));el('b',b,names[i]);el('span',b,n+' / '+item.hits.length+t(' eligible',' 条可用'));
+    b.onclick=()=>{rev=key;show();get('tabs').children[i].focus({preventScroll:true})};
+  });
+  put('query','');for(const c of report.cases){const o=el('option',get('query'),c.query);o.value=c.id;o.selected=c.id===which;}
+  const test=report.cases.find(c=>c.id===which),run=report.runs[rev],r=run.results[which],j=keys.indexOf(rev);
+  put('cap',t('Retrieval decision','检索判定'));put('qlabel',t('QUERY','查询词'));
+  put('gate',r.pass?t('An approved guide contains the line','有正式指南支持该操作'):t('Hold the answer. The source is missing.','暂停作答，缺少正式来源'));
+  put('change',t('Change in this version','当前变动'));put('revision',names[j]);
+  put('descrip',which==='handoff'?explanations[j]:t('Control query. The focus chart lives in a separate card. It stays available in all five revisions.','对照查询。对焦图表使用单独的一张卡，五个版本中都能检索到。'));
+  put('checks','');
+  const body=el('tbody',get('checks'),null);
+  for(const [label,value,ok] of [[t('Receipt replay','回执复核'),evidence[rev][which].verify.ok?t('Verified','有效'):'—',true],
+    [t('All search terms','搜索词完全匹配'),r.match,true],
+    [t('Exact line found','命中指定原句'),r.hits.some(h=>h.hasLine)?t('Yes','是'):t('No','否'),r.hits.some(h=>h.hasLine)],
+    [t('Line in a working guide','原句来自正式指南'),r.pass?t('Yes','是'):t('No','否'),r.pass]]){
+      const tr=el('tr',body,null); el('td',tr,label);el('td',tr,value,ok?'good':'bad');
+  }
+  put('returned',t('Ranked sources','检索结果'));put('count','top '+test.limit);put('hits','');
+  for(const hit of r.hits) {
+    const name=hit.source.split('/').at(-1),text=cards[rev][name];
+    const card=el('div',get('hits'),null,'hit'),row=el('div',card,null,'row');
+    el('code',row,'#'+hit.rank+'  '+name);
+    el('span',row, hit.approved?t('Approved','正式来源'):t('Outside scope','非指定来源'),'tag '+(hit.approved?'good':'bad'));
+    if(hit.hasLine) el('mark',el('p',card,null),test.line);
+    else el('p',card,t('The required line is absent.','没有找到所需原句。'),'bad');
+    const d=el('details',card,null);el('summary',d,t('Read source','展开原文')+'  ·  '+hit.locator);el('pre',d,text);
+  }
+  put('proofTitle',t('Inspect receipt verify and cite output','查看回执验证及引用结果')+'   ·   '+r.receiptId.slice(0,13)+'…');
+  put('note',t('Saved CLI output. Run npm run verify in the source checkout for a fresh local replay.','以下为保存的原始输出。可在解压后的源码目录安装依赖，再用 npm run verify 重新回放。'));
+  put('details',JSON.stringify(evidence[rev][which],null,2));
+  put('footer',t('Offline snapshot · Synthetic records · A verified receipt establishes retrieval integrity. The source and line test is a separate rule. Neither establishes that the club policy is true.',
+    '离线快照 · 虚构案例 · 回执验证检索记录的完整性。指定来源和原句另行判断，两者都不能证明现实中的规定是否正确。'));
+}
+get('language').onclick=()=>{zh=!zh;show()};get('query').onchange=e=>{which=e.target.value;show()};show();
+</script></html>

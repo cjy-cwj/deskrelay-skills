@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 64 64" role="img" aria-label="DeskRelay">
-  <rect width="64" height="64" rx="16" fill="#5745bd"/>
-  <path d="M14 15h16a17 17 0 1 1 0 34h-7v-8h7a9 9 0 1 0 0-18H14Z" fill="#fff"/>
-  <path d="M10 32h18m-5-5 5 5-5 5" fill="none" stroke="#d7f89b" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>

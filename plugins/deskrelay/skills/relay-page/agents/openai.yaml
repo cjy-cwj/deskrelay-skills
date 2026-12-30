@@ -1,4 +1,0 @@
-interface:
-  display_name: "DeskRelay · 离线排版"
-  short_description: "将 Markdown 笔记排成一个可阅读、可打印的独立 HTML 文件"
-  default_prompt: "用 $relay-page 把我的 Markdown 笔记做成一份适合手机阅读和打印的离线网页。"

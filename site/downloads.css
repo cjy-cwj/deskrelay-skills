@@ -1,7 +1,0 @@
-.mirror-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px;margin-top:18px;font-size:14px;color:var(--muted)}
-.mirror-links a{padding-block:8px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:420px){
-  .mirror-links span{flex-basis:100%}
-  .footnote .btn{flex-basis:100%;justify-content:center}
-  .footnote a:not(.btn){padding-block:7px}
-}

@@ -1,4 +1,0 @@
-interface:
-  display_name: "DeskRelay · 下载量对比"
-  short_description: "查看 GitHub 公开发布附件下载次数，分清新包、替换附件和原有文件的变化"
-  default_prompt: "用 $relay-releases 查询指定公开 GitHub 仓库的发布附件下载量，与上次保存的记录对比，单列校验文件。"

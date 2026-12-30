@@ -1,0 +1,21 @@
+[
+  {
+    "id": "handoff",
+    "query": "projector return",
+    "limit": 2,
+    "sources": [
+      "cards/projector-desk.md",
+      "cards/projector-floor.md"
+    ],
+    "line": "Put the remote in drawer 17."
+  },
+  {
+    "id": "control",
+    "query": "focus chart",
+    "limit": 2,
+    "sources": [
+      "cards/focus.md"
+    ],
+    "line": "Clip the chart flat before judging focus."
+  }
+]

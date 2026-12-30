@@ -1,4 +1,0 @@
-interface:
-  display_name: "DeskRelay · 离线答题卡"
-  short_description: "把题库或字幕做成离线答题卡，逐份批改或汇总每题答对、答错和未答份数"
-  default_prompt: "用 $relay-worksheet 把示例字幕里的磁盘、大小写和 Setup.md 做成一张不含解答的离线答题卡。"
