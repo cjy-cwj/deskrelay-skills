@@ -11,7 +11,7 @@
 | 你想做什么 | 在浏览器里试 | 下载 |
 | --- | --- | --- |
 | 看新版发布以后，旧文件还有多少下载 | [对比两次记录](https://cjy-cwj.github.io/deskrelay-skills/downloads/) | [统计 Skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [离线网页](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) |
-| 解释下载总数为何先升后降 | [逐段查看 2 至 60 份记录](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/) | 页面底部可保存离线版 · [命令行用法](../downloads/trend/README.md) |
+| 找出下载总数下降的原因 | [逐段查看 2 至 60 份记录](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/) | 打开历史 ZIP，加选新 JSON 后另存 · [命令行用法](../downloads/trend/README.md) |
 | 找出报名表里换了场次的人 | [按编号比较 CSV](https://cjy-cwj.github.io/deskrelay-skills/#diff) | [三件套 0.1.2](https://github.com/cjy-cwj/deskrelay-skills/releases/download/v0.1.2/DeskRelay-0.1.2.zip) |
 | 把长任务交给下一段对话 | [整理交接单](https://cjy-cwj.github.io/deskrelay-skills/#handoff) · [排版 Markdown](https://cjy-cwj.github.io/deskrelay-skills/#page) | [按需安装](../README.md) |
 | 用字幕出题，逐份批改或汇总多份作答 | [试答三题](https://cjy-cwj.github.io/deskrelay-skills/kit/Practice.html) · [出题和批改](https://cjy-cwj.github.io/deskrelay-skills/kit/#captions) · [汇总示例](https://cjy-cwj.github.io/deskrelay-skills/kit/#batch) | [答题卡 Skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.3.0/relay-worksheet-0.3.0.zip) · [六件套 0.3.0](https://github.com/cjy-cwj/deskrelay-skills/releases/download/kit-v0.3.0/DeskRelay-Kit-0.3.0.zip) |

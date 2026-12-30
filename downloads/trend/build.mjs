@@ -21,14 +21,15 @@ export async function buildTrend(){
   const pack=new Map(data.records.map((r,i)=>['snapshot-'+(i+1)+'-'+r.sampledAt.slice(0,10)+'.json',encodeRecord(r)]));
   const zip=archive(pack);
   const parts=["(()=>{'use strict';","const trendEngine=(()=>{"];
-  for(const name of ['../relay-releases/scripts/record.mjs','../relay-releases/scripts/compare.mjs','flow.mjs','model.mjs']){
+  for(const name of ['../relay-releases/scripts/record.mjs','../relay-releases/scripts/compare.mjs','flow.mjs','archive.mjs','model.mjs']){
     const plain=(await text(name)).replace(/^import \{[^\n]*\} from '[./a-z-]+\.mjs';\n/gmu,'')
+      .replace(/^export \{[a-zA-Z,]+\};\n/gmu,'')
       .replace(/^export (?=(?:async )?(?:function|const) )/gmu,'');
     if(/^(?:export|import)\s/mu.test(plain))throw Error('Unresolved module '+name);
     parts.push(plain);
   }
   const source=JSON.stringify(data.records).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
-  parts.push('return {prepare,readSeries,seriesFor,rangeFor,inspectInterval,segmentTable,changesTable};})();',
+  parts.push('return {prepare,readSeries,historyBytes,seriesFor,rangeFor,inspectInterval,segmentTable,changesTable};})();',
     'const fixtures='+source+';','const exampleZip="'+zip.toString('base64')+'";',await text('client.js'),'})();');
   const js=parts.join('\n');
   new Script(js);

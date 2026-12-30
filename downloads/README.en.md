@@ -1,6 +1,6 @@
 # DeskRelay · GitHub release download counts
 
-Already have multiple snapshots? Open the [download history viewer](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/#en) and choose 2–60 JSON files. Inspect each interval, review replacements and export CSV locally. [CLI examples](trend/README.md)
+Open the [download history viewer](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/#en) and choose 2–60 snapshots. Inspect replacements and export CSV locally. Save all snapshots in one ZIP, then reopen it alongside new JSON files next time. [CLI examples](trend/README.md)
 
 [Try the browser tool](https://cjy-cwj.github.io/deskrelay-skills/downloads/) · [Offline HTML](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) · [Skill ZIP](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [Checksums](https://cjy-cwj.github.io/deskrelay-skills/downloads/SHA256SUMS-0.1.0.txt) · [中文](README.md)
 

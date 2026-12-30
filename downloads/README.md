@@ -1,6 +1,6 @@
 # DeskRelay · GitHub 下载量对比
 
-已经保存了多份 JSON？在[下载趋势页](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/#zh)一次选 2 至 60 份记录，查看哪些附件从零增加、哪些继续增长。这个页面不联网查询，也可[从命令行使用](trend/README.md)。
+在[下载趋势页](https://cjy-cwj.github.io/deskrelay-skills/downloads/trend/#zh)选择 2 至 60 份记录，查看哪些附件从零增加、哪些继续增长。可将全部记录保存为 ZIP，下次和新的 JSON 一起打开。文件只在本机读取，也可[从命令行使用](trend/README.md)。
 
 [在线试用](https://cjy-cwj.github.io/deskrelay-skills/downloads/) · [离线网页](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/Downloads.html) · [下载 Skill](https://github.com/cjy-cwj/deskrelay-skills/releases/download/downloads-v0.1.0/relay-releases-0.1.0.zip) · [校验值](https://cjy-cwj.github.io/deskrelay-skills/downloads/SHA256SUMS-0.1.0.txt) · [English](README.en.md)
 

@@ -26,20 +26,22 @@
   <section class="intro">
     <div>
       <h1 data-en="What changed the download count?">下载量为什么变了？</h1>
-      <p data-en="Compare 2–60 DeskRelay snapshots of GitHub Releases. Your files stay in the browser.">选 2 至 60 份 DeskRelay 导出的 GitHub 下载记录，按时间核对变化。文件只在本机读取。</p>
+      <p data-en="Compare 2–60 GitHub download snapshots locally. Open JSON files or one DeskRelay ZIP. You can select new JSON files alongside it.">在本机对比 2 至 60 份 GitHub 下载记录。选多份 JSON，或选一个 DeskRelay 记录 ZIP，也可以同时加选新的 JSON。</p>
     </div>
     <div class="open">
       <button class="primary" id="choose">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 14v5h14v-5"/></svg>
-        <span data-en="Choose JSON files">选择多份 JSON</span>
+        <span data-en="Choose JSON or ZIP">选择 JSON 或 ZIP</span>
       </button>
-      <input type="file" id="files" multiple accept=".json,application/json" hidden>
+      <input type="file" id="files" multiple accept=".json,.zip,application/json,application/zip" hidden>
       <button id="sample" class="text" data-en="Load example" hidden>回到示例</button>
       <button id="saveSamples" class="text" data-en="Download example ZIP">下载示例 ZIP</button>
+      <button id="saveHistory" class="text" data-en="Save all snapshots as ZIP" hidden>保存全部记录 ZIP</button>
     </div>
   </section>
+  <p id="archiveInfo" hidden data-en="The ZIP contains all imported snapshots and repositories, regardless of filters. Check names and IDs before sharing.">记录包会保存全部时点和仓库，不受筛选条件影响。分享前请核对仓库名、文件名和附件 ID。</p>
   <p id="message" role="status" aria-live="polite"></p>
-  <noscript>请启用 JavaScript。此页只在浏览器中读取所选 JSON。Enable JavaScript to use the local viewer.</noscript>
+  <noscript>请启用 JavaScript。此页只在浏览器中读取所选文件。Enable JavaScript to use the local viewer.</noscript>
   <div id="view" hidden>
     <section class="filters">
       <div class="identity">
@@ -100,7 +102,8 @@
     <summary data-en="Where do the files come from? How do I read the totals?">从哪里获取记录？怎样看这些数字？</summary>
     <ol>
       <li><a href="https://cjy-cwj.github.io/deskrelay-skills/downloads/" target="_blank" rel="noreferrer" data-en="Open the release counter ↗">打开下载量对比工具 ↗</a><span data-en=" and query one account's public repositories. Save a snapshot JSON, then repeat later with the same repositories. You can also use relay-releases with --format snapshot.">，查询同一账号下的公开仓库，保存一份记录 JSON。稍后对同一组仓库再做一次。也可以用 relay-releases 的 --format snapshot。</span></li>
-      <li data-en="Select the JSON files together. Each file can be up to 2 MiB. The batch limit is 12 MiB and 80,000 asset entries. Duplicate snapshots at the same instant are merged. Conflicting records are rejected.">一次选齐多份 JSON，每份最多 2 MiB，合计最多 12 MiB、8 万条附件记录。相同时刻的等价记录会合并。数据冲突会提示重新选择。</li>
+      <li data-en="Open the example ZIP or a ZIP saved here. Select that ZIP and any new JSON files together, then save the updated ZIP. For other archives, extract the JSON first. Only stored DeskRelay bundles are supported.">可以直接选示例 ZIP 或此页保存的记录 ZIP。下次把记录包和新的 JSON 一起选中，更新后另存一份。只支持 DeskRelay 生成的无压缩记录包，其他 ZIP 请先解压再选 JSON。</li>
+      <li data-en="Each JSON can be up to 2 MiB. The batch limit is 12 MiB and 80,000 asset entries. Equivalent snapshots at the same instant are merged. Conflicting records are rejected.">每份 JSON 最多 2 MiB，合计最多 12 MiB、8 万条附件记录。相同时刻的等价记录会合并。数据冲突会提示重新选择。</li>
       <li data-en="Each interval compares two adjacent snapshots. If a counter goes from 0 to 3, all three count as gains from zero. If it then goes from 3 to 5, the next interval gains two on a positive counter. For a new file we can only see the count when first recorded.">每段比较相邻两份记录。从 0 次变到 3 次，这 3 次都计入「从零增加」。下次从 3 变到 5，后面的 2 次计入「已有下载后继续增加」。新出现的附件只能按初次记录时的次数计算。</li>
       <li data-en="Checksums, signatures and manifests are identified by filename. A renamed file may switch categories. Counts can include retries or automatic requests. They cannot measure users or installs. Git clones, direct website downloads and source archives are outside this report.">校验文件、签名和来源清单按名称识别。改名可能改变分类。计数可能包含重复或自动请求，无法换算为用户数或安装量。这里不含 Git 克隆、网站直链和源码归档下载。</li>
       <li data-en="CSV files contain repository, time and count data. The file change export also includes release tags, filenames and available asset IDs. Check these before sharing. All times are UTC.">CSV 包含仓库、时间和计数，文件变化表还包含版本、文件名和可用的附件 ID。分享前请核对内容。时间统一用 UTC。</li>

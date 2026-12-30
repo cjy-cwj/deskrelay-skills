@@ -1,4 +1,4 @@
-// Local JSON only. The relay-releases CLI collects public snapshots.
+// Local snapshots and record bundles only. The relay-releases CLI collects public snapshots.
 import {lstat,open} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -8,15 +8,18 @@ import {examples} from './samples.mjs';
 
 const usage=[
   'node downloads/trend/run.mjs --sample',
+  'node downloads/trend/run.mjs history.zip [new.json ...]',
   'node downloads/trend/run.mjs [--tools] [--repo slug] old.json middle.json new.json',
   'node downloads/trend/run.mjs --format intervals old.json new.json',
   'node downloads/trend/run.mjs --format changes [--step 1] old.json new.json',
-  'Read 2–60 snapshot JSON files locally. Output goes to stdout. No network or file writes.',
+  'Read 2–60 snapshots as JSON or one DeskRelay ZIP with optional JSON. No network or file writes.',
   '按时间排序。--step 从 1 开始，省略时选最后一段。支持 --lang zh 或 --lang en。'
 ].join('\n');
 const messages={
-  quantity:'Select 2–60 files. / 一次选择 2 至 60 份 JSON。',
-  unreadable:'Check each local JSON file. / 请检查本机记录文件。',
+  quantity:'Select 2–60 snapshots. / 一次选择 2 至 60 份记录。',
+  archive:'Use an intact DeskRelay ZIP or extract the JSON files first. / 请选择完整的 DeskRelay 记录包，其他 ZIP 请先解压后选择 JSON。',
+  multiple:'Choose one ZIP and optional JSON files. / 一次最多选一个记录 ZIP，可同时加选 JSON。',
+  unreadable:'Check each local file. / 请检查本机记录文件。',
   scope:'Use the same owner and repositories. / 每份记录的账号和仓库需一致。',
   size:'Each file must be 1 byte to 2 MiB. / 每份记录需非空且不超过 2 MiB。',
   totalSize:'Choose up to 12 MiB. / 文件合计不能超过 12 MiB。',
@@ -29,10 +32,10 @@ const messages={
 };
 async function localSource(path){
   const file=resolve(path);
-  if(!/\.json$/iu.test(file)||/^[\\/]{2}/u.test(file))throw Error('Invalid file');
+  if(!/\.(?:json|zip)$/iu.test(file)||/^[\\/]{2}/u.test(file))throw Error('Invalid file');
   const info=await lstat(file);
   if(!info.isFile())throw Error('Expected a regular file');
-  return {size:info.size,async arrayBuffer(){
+  return {name:/\.zip$/iu.test(file)?'history.zip':'record.json',size:info.size,async arrayBuffer(){
     const handle=await open(file,'r');
     try{
       const current=await handle.stat();
@@ -62,7 +65,8 @@ export async function run(args){
   if(new Set(names).size!==names.length||!['text','intervals','changes'].includes(format)||
      !['zh','en'].includes(v.lang??'zh')||v.repo===''||
      (v.step!==undefined&&(format!=='changes'||!/^[1-9]\d?$/u.test(v.step)))||
-     (v.sample?positionals.length:positionals.length<2||positionals.length>maxRecords))throw Error(usage);
+     (v.sample?positionals.length:!positionals.length||positionals.length>maxRecords||
+       (positionals.length===1&&!/\.zip$/iu.test(positionals[0]))))throw Error(usage);
   let set;
   if(v.sample)set=prepare(await examples());
   else{

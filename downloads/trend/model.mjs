@@ -2,11 +2,10 @@ import {validated,decodeRecord,instant,MAX_BYTES} from '../relay-releases/script
 import {reportFor} from '../relay-releases/scripts/compare.mjs';
 import {counterFlow,intervalFlow,contributions} from './flow.mjs';
 
-export const maxRecords=60;
-export const maxInputBytes=12*1024*1024;
+import {maxRecords,maxInputBytes,failure,zipAllowance,packSnapshots,unpackSnapshots} from './archive.mjs';
+export {maxRecords,maxInputBytes,failure};
 export const maxEntries=80000;
 export const fieldNames=['appeared','fromZero','continued','decreased','gone','intoTools','outOfTools'];
-export const failure=(code,position)=>Object.assign(new Error(code),{code,position});
 
 function normalized(item){
   const record=validated(item);
@@ -52,29 +51,53 @@ export function prepare(input){
   return {records,owner:records[0].owner,slugs:records[0].repos.map(r=>r.slug),duplicates:input.length-records.length};
 }
 
+async function readBytes(source,position){
+  try{
+    const bytes=new Uint8Array(await source.arrayBuffer());
+    if(bytes.length===source.size)return bytes;
+  }catch{}
+  throw failure('unreadable',position);
+}
+
 export async function readSeries(sources){
-  validQuantity(sources?.length);
+  if(!Number.isInteger(sources?.length)||sources.length<1||sources.length>maxRecords)throw failure('quantity');
+  const inputs=Array.from(sources);
+  const isZip=file=>/\.zip$/iu.test(file?.name??'');
+  const bundles=inputs.filter(isZip);
+  if(bundles.length>1)throw failure('multiple');
+  const loose=inputs.filter(file=>!isZip(file));
+  validQuantity(loose.length+2*bundles.length);
   let total=0;
-  for(let index=0;index<sources.length;index++){
-    const n=sources[index]?.size;
-    if(!Number.isSafeInteger(n)||n<1||n>MAX_BYTES)throw failure('size',index+1);
-    total+=n;
+  for(const [i,file] of loose.entries()){
+    if(!Number.isSafeInteger(file?.size)||file.size<1||file.size>MAX_BYTES)throw failure('size',i+1);
+    total+=file.size;
   }
   if(total>maxInputBytes)throw failure('totalSize');
+  let packed=[];
+  if(bundles.length){
+    const zip=bundles[0];
+    if(!Number.isSafeInteger(zip.size)||zip.size<22)throw failure('archive');
+    if(zip.size+total>maxInputBytes+zipAllowance)throw failure('totalSize');
+    packed=unpackSnapshots(await readBytes(zip));
+    validQuantity(packed.length+loose.length);
+    if(packed.reduce((n,b)=>n+b.length,total)>maxInputBytes)throw failure('totalSize');
+  }
   const records=[];
   let files=0;
-  for(const [index,source] of Array.from(sources).entries()){
-    let bytes;
-    try{bytes=new Uint8Array(await source.arrayBuffer());}
-    catch{throw failure('unreadable',index+1);}
-    if(source.size!==bytes.length)throw failure('unreadable',index+1);
+  function append(bytes){
     let data;
-    try{data=decodeRecord(bytes);}catch{throw failure('malformed',index+1);}
+    try{data=decodeRecord(bytes);}catch{throw failure('malformed',records.length+1);}
     files+=data.totals.files;
     if(files>maxEntries)throw failure('entries');
     records.push(data);
   }
+  for(const bytes of packed)append(bytes);
+  for(const file of loose)append(await readBytes(file,records.length+1));
   return prepare(records);
+}
+
+export function historyBytes(set){
+  return packSnapshots(prepare(set.records).records);
 }
 
 function project(report,slug){

@@ -17,7 +17,9 @@ function short(value){
 }
 const copy=Array.from(document.querySelectorAll('[data-en]'),e=>[e,e.textContent,e.dataset.en]);
 const errors={
-  quantity:['一次选择 2 至 60 份记录 JSON。','Select 2–60 snapshot JSON files together.'],
+  quantity:['合计需要 2 至 60 份记录，可选多份 JSON 或一个记录 ZIP。','Choose 2–60 snapshots as JSON files or a record ZIP.'],
+  archive:['请选择完整的 DeskRelay 记录包，其他 ZIP 请先解压再选 JSON。','Use an intact DeskRelay history ZIP. For other archives, extract the JSON files first.'],
+  multiple:['一次最多选一个记录 ZIP，可以同时加选 JSON。','Select at most one ZIP, optionally with more JSON files.'],
   scope:['每份记录必须来自同一账号，且覆盖相同的仓库。','All snapshots must cover the same account and repositories.'],
   conflict:['同一时刻的记录内容不同。请核对后重新选择。','Snapshots with the same time disagree. Check them and retry.'],
   times:['仅发现一个记录时刻。请再选至少一个不同时间的记录。','These copies represent only one instant. Include another time.'],
@@ -78,6 +80,8 @@ function drawControls(){
   $('owner').textContent=data.owner;
   $('size').textContent=t(series.length+' 份记录',series.length+' snapshots');
   $('saveSamples').hidden=!demo;
+  $('saveHistory').hidden=demo;
+  $('archiveInfo').hidden=demo;
   $('sample').hidden=demo;
   $('repo').replaceChildren(option('',t('全部仓库','All repositories')),...data.slugs.map(s=>option(s,s)));
   $('repo').value=slug;
@@ -234,12 +238,10 @@ $('jump').onclick=()=>{
   $('changes').focus({preventScroll:true});
   $('detail').scrollIntoView({block:'start'});
 };
-$('files').onchange=async e=>{
-  const chosen=Array.from(e.target.files);
-  e.target.value='';
+async function loadFiles(chosen){
   if(!chosen.length||busy)return;
   busy=true;
-  for(const key of ['choose','sample','lang'])$(key).disabled=true;
+  for(const key of ['choose','sample','saveHistory','lang'])$(key).disabled=true;
   note(t('正在本机读取文件…','Reading files locally…'));
   try{
     const set=await trendEngine.readSeries(chosen);
@@ -247,12 +249,17 @@ $('files').onchange=async e=>{
     const duplicates=set.duplicates?t('，已合并 '+set.duplicates+' 份重复记录',' · '+set.duplicates+' duplicate(s) merged'):'';
     note(t('已载入 '+set.records.length+' 个时点','Loaded '+set.records.length+' snapshots')+duplicates+t('。','.'));
   }catch(error){
-    const source=error.position?t('第 '+error.position+' 份文件 · ','File '+error.position+' · '):'';
+    const source=error.position?t('第 '+error.position+' 份记录 · ','Snapshot '+error.position+' · '):'';
     note(source+t(...(errors[error.code]??errors.unknown))+t('已保留原来的结果。',' Previous results kept.'),true);
   }finally{
     busy=false;
-    for(const key of ['choose','sample','lang'])$(key).disabled=false;
+    for(const key of ['choose','sample','saveHistory','lang'])$(key).disabled=false;
   }
+}
+$('files').onchange=e=>{
+  const chosen=Array.from(e.target.files);
+  e.target.value='';
+  return loadFiles(chosen);
 };
 $('sample').onclick=()=>{note('');include=true;loadSet(initial);};
 $('repo').onchange=e=>{
@@ -287,5 +294,15 @@ function csv(text,name){
 $('saveTrend').onclick=()=>csv(trendEngine.segmentTable(data,series,{start,include,slug}),'intervals');
 $('saveFiles').onclick=()=>csv(trendEngine.changesTable(data,index,slug,include),'files');
 $('saveSamples').onclick=()=>save(new Blob([Uint8Array.from(atob(exampleZip),s=>s.charCodeAt(0))],{type:'application/zip'}),'DeskRelay-trend-samples.zip');
+$('saveHistory').onclick=()=>{
+  if(busy||data===initial)return;
+  try{
+    const date=data.records.at(-1).sampledAt.replace(/\D/gu,'');
+    const bytes=trendEngine.historyBytes(data);
+    save(new Blob([bytes],{type:'application/zip'}),'DeskRelay-history-'+date+'Z.zip');
+  }catch(error){
+    note(t('无法保存记录包。','Could not save the archive. ')+t(...(errors[error.code]??errors.unknown)),true);
+  }
+};
 language();
 loadSet(initial);
