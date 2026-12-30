@@ -1,0 +1,25 @@
+{
+  "license": "Apache-2.0",
+  "cards": [
+    "focus.md",
+    "projector-desk.md",
+    "projector-floor.md",
+    "sleeve.md",
+    "stock.md",
+    "workshop.md"
+  ],
+  "edits": [
+    {
+      "id": "desk",
+      "card": "projector-desk.md",
+      "from": "# Projector return at the desk",
+      "to": "# Projector check-in at the desk"
+    },
+    {
+      "id": "floor",
+      "card": "projector-floor.md",
+      "from": "# Projector return after closing",
+      "to": "# Projector handback after closing"
+    }
+  ]
+}

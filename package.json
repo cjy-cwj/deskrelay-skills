@@ -9,10 +9,11 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "node --test test/suite.test.mjs",
+    "test": "node --test test/suite.test.mjs test/edits.test.mjs",
     "verify": "node scripts/replay.mjs",
     "demo": "node scripts/demo.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "isolate": "node scripts/isolate.mjs"
   },
   "overrides": {
     "@knolo/core": "6.2.4",

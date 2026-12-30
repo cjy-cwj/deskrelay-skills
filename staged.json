@@ -1,0 +1,31 @@
+{
+  "license": "Apache-2.0",
+  "cards": [
+    "focus.md",
+    "projector-desk.md",
+    "projector-floor.md",
+    "sleeve.md",
+    "stock.md",
+    "workshop.md"
+  ],
+  "edits": [
+    {
+      "id": "desk",
+      "card": "projector-desk.md",
+      "from": "# Projector return at the desk",
+      "to": "# Projector check-in at the desk"
+    },
+    {
+      "id": "floor",
+      "card": "projector-floor.md",
+      "from": "# Projector return after closing",
+      "to": "# Projector handback after closing"
+    },
+    {
+      "id": "index",
+      "card": "projector-desk.md",
+      "from": "This card covers the equipment on loan from the Lantern film club.",
+      "to": "For a projector return, use this desk guide for Lantern film club equipment."
+    }
+  ]
+}

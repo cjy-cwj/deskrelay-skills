@@ -43,7 +43,7 @@ export async function cli(cwd, ...args) {
 }
 
 // Only the small explicit manifest enters Box. No filesystem discovery.
-export async function build(home, files, dest) {
+export async function build(home, files, dest, license='Apache-2.0') {
   const source = join(home,'cards');
   await mkdir(source,{recursive:true});
   for (const [name, text] of Object.entries(files)) {
@@ -59,7 +59,7 @@ export async function build(home, files, dest) {
   assert.deepEqual(pins.skipped,[]);
   const out=join(home,'export');
   await mkdir(out);
-  const report=await exportBox({config,out,scopes:['files'],license:'Apache-2.0'});
+  const report=await exportBox({config,out,scopes:['files'],license});
   assert.equal(report.ok,true);
   assert.deepEqual(report.findings,[]);
   assert.deepEqual(report.overrides,[]);

@@ -7,6 +7,7 @@ export function validate(cases) {
   for(const entry of cases) {
     assert.deepEqual(Object.keys(entry).sort(),['id','limit','line','query','sources']);
     const {id,query,limit,sources,line}=entry;
+    assert.equal(typeof id,'string','Case id must be text');
     assert.match(id,/^[a-z][a-z0-9-]{0,39}$/);
     assert.ok(!ids.has(id),'Repeated case id: '+id);
     ids.add(id);
